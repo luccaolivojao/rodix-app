@@ -78,6 +78,16 @@ for E in EV:
             if kind in kinds: continue
             ok=up(f"scripts/events/{E['img']}_{fn}.jpg",'appEventScreenshots',{'appEventAssetType':kind},{'appEventLocalization':{'data':{'type':'appEventLocalizations','id':lid}}}); L('SHOT',E['ref'],loc,kind,ok)
         L('LOC',E['ref'],loc,'ok')
+if MODE=='evsub':
+    for eid in ev_ids: L('EV', json.dumps(api('GET',f'/v1/appEvents/{eid}')['data']['attributes'])[:900])
+    subs=api('GET',f'/v1/apps/{APP}/reviewSubmissions?limit=5')['data']; L('SUBS',[(s['id'],s['attributes']['state']) for s in subs])
+    rs=api('POST','/v1/reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})
+    if rs:
+        sid=rs['data']['id']
+        for eid in ev_ids:
+            r=requests.post(B+'/v1/reviewSubmissionItems',headers={'Authorization':'Bearer '+tok(),'Content-Type':'application/json'},data=json.dumps({'data':{'type':'reviewSubmissionItems','relationships':{'reviewSubmission':{'data':{'type':'reviewSubmissions','id':sid}},'appEvent':{'data':{'type':'appEvents','id':eid}}}}}))
+            L('ITEM',r.status_code,' '.join(r.text.split())[:2500])
+    sys.exit()
 if MODE!='go': L('EVENTS_ONLY'); sys.exit()
 # troca do build e reenvio
 for i in range(40):

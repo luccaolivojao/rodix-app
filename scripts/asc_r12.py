@@ -23,18 +23,18 @@ def api(m,path,body=None,ok=(200,201,204),quiet=False):
         break
     if not quiet: L('ERR',m,path,r.status_code,' '.join(r.text.split())[:600])
     return None
-MODE=os.environ.get('MODE','events'); VS='1.3.3'; MINB=38
+MODE=os.environ.get('MODE','events'); VS='1.3.3'; MINB=int(os.environ.get('MINB','39'))
 WN={'pt':'Novidades:\n• Evento de Natal (1 a 27/12): calendário do advento com presentes diários, Gorro de Natal, meias e chuteira natalinas, bola de Natal e cutscene da ceia.\n• Evento de Ano Novo (27/12 a 5/1): presentes diários, óculos de Réveillon, chuteira prateada, bola dourada e cutscene do Réveillon.\n• Novas cutscenes: estreia profissional, título, primeira convocação, rebaixamento/eliminação, clássico, marcas históricas e Bola de Ouro.\n• Hall da Fama na aposentadoria, com camisa aposentada e replay dos melhores gols.\n• Faltas mais justas, entrevistas menos frequentes e correções.',
  'en':"What's new:\n• Christmas Event (Dec 1–27): advent calendar with daily gifts, Santa hat, Christmas socks and boots, a festive ball and a Christmas dinner cutscene.\n• New Year's Event (Dec 27–Jan 5): daily gifts, party glasses, silver boots, a golden ball and a New Year's Eve cutscene.\n• New cutscenes: pro debut, titles, first national team call-up, relegation/elimination, derbies, milestones and the Golden Ball.\n• Hall of Fame on retirement, with retired shirt and best goal replays.\n• Fairer free kicks, fewer interviews and fixes.",
  'es':"Novedades:\n• Evento de Navidad (1–27 dic): calendario de adviento con regalos diarios, gorro navideño, medias y botas navideñas, balón festivo y escena de la cena.\n• Evento de Año Nuevo (27 dic–5 ene): regalos diarios, gafas de fiesta, botas plateadas, balón dorado y escena de Nochevieja.\n• Nuevas escenas: debut profesional, títulos, primera convocatoria, descenso/eliminación, clásicos, hitos y Balón de Oro.\n• Salón de la Fama al retirarte.\n• Tiros libres más justos, menos entrevistas y correcciones."}
-EV=[dict(ref='Natal 2026',img='xmas',pub='2026-11-29T15:00:00Z',st='2026-12-01T03:00:00Z',en='2026-12-28T02:59:00Z',
+EV=[dict(ref='Natal 2026',img='xmas',dl='rodixfootball://evento/natal',pub='2026-11-29T15:00:00Z',st='2026-12-01T03:00:00Z',en='2026-12-28T02:59:00Z',
   L={'pt':('Natal no Rodix Football','Calendário do advento com presentes diários','Abra um presente por dia até o Natal e ganhe gorro, meias e chuteira natalinas. Partidas com bola de Natal!'),
      'en':('Christmas in Rodix Football','Advent calendar with a gift every day','Open a gift each day until Christmas and unlock a Santa hat, Christmas socks and boots. Play with a festive ball!'),
      'es':('Navidad en Rodix Football','Calendario de adviento con regalos diarios','Abre un regalo cada día hasta Navidad y consigue gorro, medias y botas navideñas. ¡Juega con balón festivo!'),
      'fr':('Noël dans Rodix Football',"Calendrier de l'Avent avec un cadeau par jour","Ouvrez un cadeau chaque jour jusqu'à Noël : bonnet, chaussettes et crampons de Noël. Ballon festif en match !"),
      'de':('Weihnachten in Rodix Football','Adventskalender mit täglichen Geschenken','Öffne bis Weihnachten jeden Tag ein Geschenk: Mütze, Socken und Schuhe im Weihnachtslook. Mit Festtagsball!'),
      'tr':("Rodix Football'da Noel",'Her gün hediyeli advent takvimi',"Noel'e kadar her gün bir hediye aç; Noel şapkası, çorap ve krampon kazan. Maçlar yılbaşı topuyla!")}),
- dict(ref='Ano Novo 2027',img='ny',pub='2026-12-20T03:00:00Z',st='2026-12-27T03:00:00Z',en='2027-01-06T02:59:00Z',
+ dict(ref='Ano Novo 2027',img='ny',dl='rodixfootball://evento/ano-novo',pub='2026-12-20T03:00:00Z',st='2026-12-27T03:00:00Z',en='2027-01-06T02:59:00Z',
   L={'pt':('Réveillon no Rodix Football','Presentes diários e itens especiais de Ano Novo','De 27/12 a 5/1, resgate um presente por dia e ganhe óculos de Réveillon e chuteira prateada. Partidas com bola dourada!'),
      'en':('New Year in Rodix Football','Daily gifts and special New Year items','From Dec 27 to Jan 5, claim a gift each day and unlock party glasses and silver boots. Matches use a golden ball!'),
      'es':('Año Nuevo en Rodix Football','Regalos diarios y objetos de Año Nuevo','Del 27/12 al 5/1, reclama un regalo cada día y consigue gafas de fiesta y botas plateadas. ¡Balón dorado!'),
@@ -61,9 +61,10 @@ ev_ids=[]
 for E in EV:
     e=have.get(E['ref'])
     if not e:
-        e=api('POST','/v1/appEvents',{'data':{'type':'appEvents','attributes':{'referenceName':E['ref'],'badge':'SPECIAL_EVENT','primaryLocale':'pt-BR' if 'pt-BR' in vlocs else vlocs[0],'priority':'HIGH','purpose':'APPROPRIATE_FOR_ALL_USERS','purchaseRequirement':'NO_COST_ASSOCIATED','territorySchedules':[{'territories':terr,'publishStart':E['pub'],'eventStart':E['st'],'eventEnd':E['en']}]},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})
+        e=api('POST','/v1/appEvents',{'data':{'type':'appEvents','attributes':{'referenceName':E['ref'],'badge':'SPECIAL_EVENT','deepLink':E['dl'],'primaryLocale':'pt-BR' if 'pt-BR' in vlocs else vlocs[0],'priority':'HIGH','purpose':'APPROPRIATE_FOR_ALL_USERS','purchaseRequirement':'NO_COST_ASSOCIATED','territorySchedules':[{'territories':terr,'publishStart':E['pub'],'eventStart':E['st'],'eventEnd':E['en']}]},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})
         if not e: continue
         e=e['data']; L('CREATED',E['ref'],e['id'])
+    if not e['attributes'].get('deepLink') if 'attributes' in e else True: x=api('PATCH',f"/v1/appEvents/{e['id']}",{'data':{'type':'appEvents','id':e['id'],'attributes':{'deepLink':E['dl']}}}); L('DEEPLINK',E['ref'],'ok' if x else 'fail')
     ev_ids.append(e['id'])
     ls=(api('GET',f"/v1/appEvents/{e['id']}/localizations?limit=50") or {'data':[]})['data']; byloc={l['attributes']['locale']:l for l in ls}
     for loc in vlocs:

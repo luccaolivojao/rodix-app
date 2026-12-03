@@ -40,8 +40,8 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.5'; MINB=42
-WN='Novidades:\n• Partidas: nova animação de corrida, cruzamentos e cabeceios, narração mais viva, estatísticas do jogo e alvo do passe.\n• Rede social interativa: fotos de perfil, stories, em alta, curtir e responder comentários, repostar.\n• Modo técnico: personalize o seu técnico, moral do elenco, conversas, preleção, treino semanal, coletivas novas, metas da diretoria e Técnico do Mês.\n• Artilharia por liga, Rodix Coins mais equilibradas e simular todas as semanas quando a sua liga acaba.\n• Correções e melhorias.'
+VS='1.3.6'; MINB=50
+WN='Novidades:\n• VAR realista: replay do lance, câmera lenta, linhas de impedimento e revisão no monitor.\n• Impedimento opcional nas configurações.\n• Dribles: pedalada, elástico, caneta, chapéu, arco-íris e mais, com animações novas.\n• Partida rápida: amistoso com qualquer clube.\n• Clube dos sonhos: olheiros acompanham seus jogos e podem fazer proposta.\n• Modo técnico: Central da partida ao vivo com substituições, plano de jogo e conversa no intervalo.\n• Correções e melhorias em geral.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)

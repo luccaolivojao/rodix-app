@@ -1,5 +1,11 @@
 name: iOS TestFlight
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      src:
+        description: 'www (loja) ou creators (Edição Creators, só TestFlight)'
+        required: false
+        default: www
 permissions:
   contents: write
 jobs:
@@ -15,6 +21,9 @@ jobs:
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           test -n "$X" && sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version
+      - name: Conteúdo do app
+        if: ${{ inputs.src == 'creators' }}
+        run: cp creators/index.html www/index.html && grep -c 'Edição Creators' www/index.html
       - run: npm ci && npx cap sync ios
       - name: App Store Connect API key
         env:

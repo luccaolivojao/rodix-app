@@ -6,7 +6,8 @@ sed -i "s/Rodix Football · versão 1.3 (build $N)/Rodix Football · Edição Cr
 python3 - "$N" <<'PY'
 import sys
 n=sys.argv[1]; f=f'/home/claude/work/c{n}.html'; s=open(f).read()
-add='<style>\n'+open('/home/claude/work/onl.css').read()+'</style>\n<script>\n'+open('/home/claude/work/onl.js').read()+'\n</script>\n'
+fb=open('/home/claude/work/fbconfig.js').read() if __import__('os').path.exists('/home/claude/work/fbconfig.js') else ''
+add='<style>\n'+open('/home/claude/work/onl.css').read()+'</style>\n<script>\n/* lz-string 1.5.0 (MIT, pieroxy) */\n'+open('/home/claude/work/lz-string.min.js').read()+'\n'+fb+'\n'+open('/home/claude/work/onl.js').read()+'\n</script>\n'
 i=s.rindex('</body>'); s=s[:i]+add+s[i:]; open(f,'w').write(s)
 PY
 echo "coop=$(grep -c 'COOP.guestLoop\|COOP.hostPre' c$N.html) label=$(grep -c "Creators · build $N" c$N.html) onl=$(grep -c 'const ONL = ' c$N.html)"

@@ -1,5 +1,8 @@
 /* ===== Liga online com amigos (Edição Creators): anfitrião guarda o mundo, até 8 amigos jogam a mesma liga ===== */
 const ONL = (function () {
+  /* Firebase (liga na nuvem). Preencher com o firebaseConfig do projeto. Sem config: modo anfitrião (PeerJS). */
+  const FBC = (typeof window !== 'undefined' && window.RODIX_FB) || null;
+  const FBV = '10.12.2';
   const LSW = 'rodix_onl_w', LSID = 'rodix_onl_id', LSNAME = 'rodix_onl_name', MAXM = 8;
   const LGS = ['BRA1', 'BRA2', 'ENG1', 'ESP1', 'ITA1', 'GER1', 'FRA1', 'POR1', 'ARG1'];
   const S = { role: null, code: '', peer: null, links: [], up: null, v: null, tab: 'rod', mkt: { pos: '', q: '' }, live: null, msg: '', chatOpen: false, test: false };
@@ -31,7 +34,7 @@ const ONL = (function () {
       for (const id in NW.players) { const p = NW.players[id]; if (!keep.has(p.club)) delete NW.players[id]; }
       NW.leagues = { [lg]: NW.leagues[lg] }; NW.comps = null; NW.cups = null;
     } finally { G = sv; strCache.key = ''; }
-    W = Object.assign(NW, { onl: 1, lg, code: S.code, host: myId, round: 0, mem: {}, ctl: {}, onews: [], ooff: [], ochat: [], hall: [], last: null, nOff: 1 });
+    W = Object.assign(NW, { onl: 1, lg, code: S.code, host: myId, owner: myId, round: 0, mem: {}, ctl: {}, onews: [], ooff: [], ochat: [], hall: [], last: null, nOff: 1 });
     W.mem[myId] = memNew(myId, myName() || 'Anfitrião');
     wSave();
   }
@@ -187,7 +190,7 @@ const ONL = (function () {
           W.played.map[k] = { by: mid, hg: ev.filter(e => !e.sd).length, ag: ev.filter(e => e.sd).length, ev, rt: m.kind === 'pl' && a.pid === m.pid ? clamp(+a.rt || 0, 0, 10) || null : null, pid: m.kind === 'pl' ? m.pid : null };
           m.ready = true; sys('🎮 ' + m.name + ' jogou a partida: ' + club(f.h).name + ' ' + W.played.map[k].hg + ' × ' + W.played.map[k].ag + ' ' + club(f.a).name + '. Vale para a rodada!'); break; }
         case 'ht': if (S.ht && S.ht.need.has(mid) && MG_TAC[a.tac]) { m.tac = a.tac; S.ht.got.add(mid); if (a.tac !== 'keep') sys('🗣️ ' + m.name + ' mudou para ' + MG_TAC[a.tac].n.toLowerCase() + ' no intervalo.'); if ([...S.ht.need].every(x => S.ht.got.has(x)) && Date.now() - S.ht.t0 > HT_ANIM()) setTimeout(hostFinish, 300); } break;
-        case 'kick': if (mid === W.host && a.id !== W.host && W.mem[a.id] && !W.mem[a.id].on) { const k = W.mem[a.id]; if (k.cid) delete W.ctl[k.cid]; if (k.pid && W.players[k.pid]) delete W.players[k.pid].om; sys('🚪 ' + k.name + ' foi removido da liga.'); delete W.mem[a.id]; } break;
+        case 'kick': if (mid === (W.owner || W.host) && a.id !== mid && W.mem[a.id] && !(S.role === 'cloud' ? onlineIds().has(a.id) : W.mem[a.id].on)) { const k = W.mem[a.id]; if (k.cid) delete W.ctl[k.cid]; if (k.pid && W.players[k.pid]) delete W.players[k.pid].om; sys('🚪 ' + k.name + ' foi removido da liga.'); delete W.mem[a.id]; } break;
         case 'focus': if (TRAIN[a.k]) m.focus = a.k; break;
         case 'list': m.list = !!a.v; if (m.list) onews(m.name + ' pediu para ser negociado.'); break;
         case 'tac': if (MG_FORMS[a.form]) { if (m.form !== a.form) m.sel = []; m.form = a.form; } if (MG_TAC[a.tac]) m.tac = a.tac; break;
@@ -229,11 +232,97 @@ const ONL = (function () {
     moveClub(p, o.cid); p.bench = 0; if (p.om && W.mem[p.om]) W.mem[p.om].list = false;
     onews(`${fullName(p)} trocou o ${from ? from.name : '?'} pelo ${to.name} (${money(fee)}).`, 'good'); sys('✍️ ' + fullName(p) + ' é do ' + to.name + '!');
   }
+
+  /* ===================== liga na nuvem (Firebase Realtime Database) ===================== */
+  const cloudOn = () => !!(FBC || window.__FBMOCK);
+  const enc = w => LZString.compressToUTF16(JSON.stringify(w)), dec = z => { if (!z) return null; try { return JSON.parse(LZString.decompressFromUTF16(z)); } catch (e) { return null; } };
+  let DB = null;
+  function loadJs(src) { return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('load ' + src)); document.head.appendChild(sc); }); }
+  async function dbInit() {
+    if (DB) return DB;
+    if (window.__FBMOCK) { DB = mockDB(window.__FBMOCK); return DB; }
+    const base = 'https://www.gstatic.com/firebasejs/' + FBV + '/';
+    if (typeof firebase === 'undefined') { await loadJs(base + 'firebase-app-compat.js'); await loadJs(base + 'firebase-auth-compat.js'); await loadJs(base + 'firebase-database-compat.js'); }
+    if (!firebase.apps.length) firebase.initializeApp(FBC);
+    if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
+    const db = firebase.database(), R = p => db.ref(p);
+    DB = {
+      get: async p => (await R(p).get()).val(),
+      set: (p, v) => R(p).set(v),
+      push: (p, v) => R(p).push(v),
+      on: (p, cb, last) => { const q = last ? R(p).limitToLast(last) : R(p); const hnd = q.on('value', sn => cb(sn.val())); return () => q.off('value', hnd); },
+      txn: async (p, fn) => { const r = await R(p).transaction(fn, undefined, false); return { ok: r.committed, val: r.snapshot.val() }; },
+      presence: p => { R(p).onDisconnect().remove(); return R(p).set(Date.now()); },
+    };
+    return DB;
+  }
+  function mockDB(url) {
+    const call = (op, b) => fetch(url + '/' + op, { method: 'POST', body: JSON.stringify(b) }).then(r => r.json());
+    return {
+      get: p => call('get', { p }).then(r => r.val),
+      set: (p, v) => call('set', { p, v }), push: (p, v) => call('push', { p, v }),
+      on: (p, cb, last) => { let k = '@', stop = false; const tick = async () => { if (stop) return; try { const r = await call('get', { p, last }); const j = JSON.stringify(r.val); if (j !== k) { k = j; cb(r.val); } } catch (e) { } setTimeout(tick, 200); }; tick(); return () => { stop = true; }; },
+      txn: async (p, fn) => { for (let i = 0; i < 12; i++) { const r = await call('get', { p, ver: 1 }); const nv = fn(r.val); if (nv === undefined) return { ok: false, val: r.val }; const c = await call('cas', { p, v: nv, ver: r.ver }); if (c.ok) return { ok: true, val: nv }; } return { ok: false }; },
+      presence: p => call('set', { p, v: Date.now() }),
+    };
+  }
+  const CP = k => 'ligas/' + S.code + (k ? '/' + k : '');
+  const BLOCK_IN_ROUND = new Set(['ready', 'pick', 'newclub', 'focus', 'list', 'tac', 'pin', 'bid', 'resp', 'resign', 'played', 'kick', 'multi']);
+  function onlineIds() { const on = S.pres || {}, now = Date.now(); return new Set(Object.keys(on).filter(k => now - (+on[k] || 0) < 120000)); }
+  function cloudApplyPresence() { if (!W) return; const on = onlineIds(); Object.values(W.mem).forEach(m => { m.on = on.has(m.id) || m.id === myId; }); }
+  function cloudGotW(z) {
+    const w = dec(z); if (!w) { if (S.cwait) { S.msg = 'Liga não encontrada. Confira o código.'; render(); } return; }
+    S.cwait = false; W = w; wStore(JSON.parse(JSON.stringify(w))); cloudApplyPresence(); recvState(snap());
+    if (!W.mem[myId] && !S.joining) { S.joining = true; cloudAct({ t: 'hi', name: myName() }).then(() => { S.joining = false; }); }
+  }
+  async function cloudOpen(code, create) {
+    netReset(); cloudClose(); S.liveInit = false; S.role = 'cloud'; S.code = code; S.v = null; W = null; S.msg = 'Conectando à nuvem…'; S.cwait = !create; render();
+    try { await dbInit(); } catch (e) { console.error(e); S.msg = 'Não deu para conectar à nuvem. Confira a internet.'; S.role = null; return render(); }
+    if (create) { const ex = await DB.get(CP('w')); if (ex) { S.code = codeNew(); return cloudOpen(S.code, create); } wNew(create); W.code = S.code; W.cloud = 1; await DB.set(CP('w'), enc(W)); }
+    else { const ex = await DB.get(CP('w')); if (!ex) { S.msg = 'Liga não encontrada. Confira o código.'; S.role = null; return render(); } }
+    S.msg = '';
+    S.unsub = [DB.on(CP('w'), cloudGotW), DB.on(CP('live'), m => { if (!S.liveInit) { S.liveInit = true; if (m && m.id) S.liveSeen = m.id + ':' + m.half; return; } if (m && m.id && (!S.liveSeen || S.liveSeen !== m.id + ':' + m.half)) { S.liveSeen = m.id + ':' + m.half; if (Date.now() - (m.ts || 0) < 60000) liveStart(m); } }), DB.on(CP('chat'), c => { S.cchat = c ? Object.values(c) : []; if (W) recvState(snap()); }, 50), DB.on(CP('on'), o => { S.pres = o || {}; if (W) { cloudApplyPresence(); recvState(snap()); } })];
+    const beat = () => { if (S.role === 'cloud' && S.code === code) DB.presence(CP('on/' + myId)).catch(() => { }); }; beat(); S.beat = setInterval(beat, 45000);
+  }
+  function cloudClose() { if (DB && S.role === 'cloud' && S.code) DB.set(CP('on/' + myId), null).catch(() => { }); (S.unsub || []).forEach(f => { try { f(); } catch (e) { } }); S.unsub = []; clearInterval(S.beat); }
+  async function cloudAct(a) {
+    if (!DB) return; let blocked = false, res = null;
+    const r = await DB.txn(CP('w'), z => { const w = dec(z); if (!w) return z; W = w; blocked = false;
+      if (W.lock && W.lock.until > Date.now() && BLOCK_IN_ROUND.has(a.t)) { blocked = true; return undefined; }
+      res = act(myId, a); return enc(W); });
+    if (blocked) { toast('A rodada está sendo jogada. Espere ela terminar.'); return; }
+    if (!r.ok) { toast('Não deu para salvar agora. Tente de novo.'); return; }
+    W = dec(r.val) || W; cloudApplyPresence(); recvState(snap());
+    if (a.t === 'ready' && a.v) { const on = onlineIds(); on.add(myId); const act2 = Object.values(W.mem).filter(m => m.kind && on.has(m.id)); if (act2.length && act2.every(m => m.ready)) cloudRound(); }
+    return res;
+  }
+  async function cloudRound() {
+    if (!DB || S.running) return; S.running = true;
+    try {
+      let mine = false; const r0 = await DB.txn(CP('w'), z => { const w = dec(z); if (!w) return z; mine = false; if (w.lock && w.lock.until > Date.now()) return undefined; if (w.round >= w.leagues[w.lg].rounds.length) return undefined; w.lock = { by: myId, until: Date.now() + 90000, r: w.round }; mine = true; return enc(w); });
+      if (!r0.ok || !mine) return;
+      W = dec(r0.val); const rnd0 = W.round, rd = roundA(); if (!rd) return; const WR = W; const fx = rd.slice(), rel = fx.filter(relFx), oth = fx.filter(f => !rel.includes(f)), id = 'L' + Date.now().toString(36);
+      await DB.set(CP('ht'), null);
+      await DB.set(CP('live'), { id, half: 1, ts: Date.now(), r: rnd0, fx: rel.concat(oth).map(f => ({ h: f.h, a: f.a, ev: f._h1 || [], rel: rel.includes(f), mg: f._F ? [] : mgIn(f), jog: f._F ? f._F.by : null })) });
+      const need = new Set([].concat(...rel.filter(f => !f._F).map(mgIn))), t0 = Date.now();
+      await new Promise(ok => { const tick = async () => { const ht = (await DB.get(CP('ht')).catch(() => null)) || {}; const el = Date.now() - t0; if (el > HT_ANIM() + HT_WAIT() || (el > HT_ANIM() && [...need].every(x => ht[x]))) return ok(ht); setTimeout(tick, 1000); }; tick(); }).then(ht => { W = WR; Object.entries(ht || {}).forEach(([mid, t]) => { if (W.mem[mid] && MG_TAC[t] && need.has(mid)) { if (W.mem[mid].tac !== t) sys('🗣️ ' + W.mem[mid].name + ' mudou para ' + MG_TAC[t].n.toLowerCase() + ' no intervalo.'); W.mem[mid].tac = t; } }); });
+      W = WR; roundB(); W.lock = null; W.ver = (W.ver || 0) + 1; W.ts = Date.now(); const out = enc(W);
+      const r1 = await DB.txn(CP('w'), z => { const w = dec(z); if (!w || !w.lock || w.lock.by !== myId || w.round !== rnd0) return undefined; return out; });
+      if (!r1.ok) { toast('Outro amigo já tinha jogado a rodada.'); return; }
+      await DB.set(CP('live'), { id, half: 2, ts: Date.now(), r: rnd0, fx: rel.concat(oth).map(f => ({ h: f.h, a: f.a, ev: f.ev || [], rel: rel.includes(f), mg: [], jog: f.jog || null })) });
+    } catch (e) { console.error(e); toast('A rodada não terminou: ' + (e.message || e)); }
+    finally { S.running = false; }
+  }
+  async function cloudMulti(n) {
+    if (!DB) return; let k = 0;
+    const r = await DB.txn(CP('w'), z => { const w = dec(z); if (!w) return z; if (w.lock && w.lock.until > Date.now()) return undefined; W = w; k = 0; for (; k < n && W.round < L().rounds.length; k++) { const s0 = W.season; simRound(); if (W.season !== s0) { k++; break; } } return enc(W); });
+    if (r.ok) toast(k + ' rodada' + (k > 1 ? 's' : '') + ' simulada' + (k > 1 ? 's' : '') + '.'); else toast('A rodada está sendo jogada. Espere ela terminar.');
+  }
   /* ---------- estado enviado a todos ---------- */
   function snap() {
     withW(() => Object.values(W.mem).forEach(m => { if (m.kind === 'mg' && m.cid) m.sel = onlAuto(m.cid, m); }));
     const w = W, pl0 = Object.values(w.players).map(p => [p.id, p.fn || '', p.ln || '', p.pos, p.age, p.ovr, p.pot || p.ovr, p.club, p.nat, p.s.ap, p.s.g, p.s.a, Math.round(p.s.r * 10) / 10, p.om || 0, p.inj || 0, p.num || 0, p.om ? p.a : 0]);
-    return { t: 'st', code: w.code, host: w.host, lg: w.lg, lgn: LDEF[w.lg].n, season: w.season, round: w.round, nr: w.leagues[w.lg].rounds.length,
+    return { t: 'st', code: w.code, host: w.host, owner: w.owner || w.host, lg: w.lg, lgn: LDEF[w.lg].n, season: w.season, round: w.round, nr: w.leagues[w.lg].rounds.length,
       clubs: Object.values(w.clubs).map(c => ({ id: c.id, name: c.name, sh: c.sh, c1: c.c1, c2: c.c2, rep: c.rep, pk: c.pk, co: c.co })),
       pl: pl0, rd: w.leagues[w.lg].rounds.map(r => r.map(f => [f.h, f.a, f.hg, f.ag])), mem: w.mem, ctl: w.ctl, news: w.onews.slice(0, 30), off: w.ooff, chat: w.ochat.slice(-40), hall: w.hall, last: w.last, played: w.played || null,
       lastFx: w.lastFx || null };
@@ -281,7 +370,7 @@ const ONL = (function () {
     setTimeout(() => { if (S.role === 'guest' && !S.up) { S.msg = 'Não conectou. Confira o código e a internet.'; render(); } }, 15000);
   }
   function guestRecv(m) { if (!m) return; if (m.t === 'wpart') { gotPart(m, w => { wStore(w); S.hasCopy = true; }); return; } if (m.t === 'pull') { const cp = wLoad(S.code); if (cp && S.up) sendFull({ send: x => S.up.send(x) }, cp); return; } if (m.t === 'st') recvState(m); else if (m.t === 'live') liveStart(m); else if (m.t === 'full') { S.msg = 'A liga está cheia (8 pessoas).'; render(); } }
-  function send(a) { if (S.role === 'host') { if (a.t === 'start') return hostStartRound(); if (a.t === 'multi') return hostMulti(a.n || 5); act(myId, a); broadcast(); maybeAuto(); } else if (S.up) S.up.send({ t: 'act', a }); }
+  function send(a) { if (S.role === 'cloud') { if (a.t === 'start') return cloudRound(); if (a.t === 'multi') return cloudMulti(a.n || 5); if (a.t === 'ht') return DB && DB.set(CP('ht/' + myId), a.tac); if (a.t === 'chat') { const t = String(a.x || '').slice(0, 140).trim(); if (t) DB.push(CP('chat'), { f: myId, t, ts: Date.now() }); return; } if (a.t === 'clrerr') { if (me()) me().err = null; return render(); } return cloudAct(a); } if (S.role === 'host') { if (a.t === 'start') return hostStartRound(); if (a.t === 'multi') return hostMulti(a.n || 5); act(myId, a); broadcast(); maybeAuto(); } else if (S.up) S.up.send({ t: 'act', a }); }
   function maybeAuto() { copySoon(); }
   function copySoon() { clearTimeout(S.ct); S.ct = setTimeout(sendFullAll, S.test ? 10 : 20000); }
   const HT_ANIM = () => S.test ? 400 : 11000, HT_WAIT = () => S.test ? 300 : 12000;
@@ -331,22 +420,22 @@ const ONL = (function () {
   function open() { ensureScreen(); show('s-onl'); render(); }
   function render() {
     ensureScreen(); const main = $o('#onl-main'), head = $o('#onl-head'); if (!main) return; const v = V(), m = me();
+    if ((S.role === 'host' && !W) || S.creating) { head.innerHTML = `<button class="btn ghost sm" data-onl="exit">‹ Menu</button><b class="onltitle">Liga online</b>`; main.innerHTML = createHtml(); return; }
     if (!S.role || (S.role === 'guest' && !v)) { head.innerHTML = `<button class="btn ghost sm" data-onl="exit">‹ Menu</button><b class="onltitle">Liga online</b>`; main.innerHTML = lobbyHtml(); return; }
-    if (S.role === 'host' && !W) { head.innerHTML = `<button class="btn ghost sm" data-onl="exit">‹ Menu</button><b class="onltitle">Liga online</b>`; main.innerHTML = createHtml(); return; }
     if (!v) { main.innerHTML = '<p class="mut">Carregando…</p>'; return; }
     const tabs = [['rod', 'Rodada'], ['eu', m && m.kind === 'mg' ? 'Meu clube' : 'Meu jogador'], ['mer', 'Mercado'], ['tab', 'Tabela'], ['amg', 'Amigos']];
     const pend = (v.off || []).filter(o => o.to === myId).length, unread = S.chatSeen != null ? Math.max(0, v.chat.length - S.chatSeen) : 0;
-    head.innerHTML = `<button class="btn ghost sm" data-onl="exit">‹ Menu</button><div class="onlh"><b class="onltitle">${h(v.lgn)}</b><small>Temporada ${v.season} · Rodada ${Math.min(v.round + 1, v.nr)}/${v.nr} · código <b class="acc">${h(v.code)}</b>${S.role === 'host' ? ' · você é o anfitrião' : ''}</small></div>`;
+    head.innerHTML = `<button class="btn ghost sm" data-onl="exit">‹ Menu</button><div class="onlh"><b class="onltitle">${h(v.lgn)}</b><small>Temporada ${v.season} · Rodada ${Math.min(v.round + 1, v.nr)}/${v.nr} · código <b class="acc">${h(v.code)}</b>${S.role === 'host' ? ' · você é o anfitrião' : S.role === 'cloud' ? ' · ☁️ na nuvem' : ''}</small></div>`;
     if (!m || !m.kind || (m.kind === 'mg' && !m.cid)) { main.innerHTML = setupHtml(m); return; }
     main.innerHTML = `<nav class="onltabs">${tabs.map(t => `<button data-onl="tab" data-v="${t[0]}" aria-pressed="${S.tab === t[0]}">${t[1]}${t[0] === 'mer' && pend ? ` <i class="onldot">${pend}</i>` : ''}${t[0] === 'amg' && unread ? ` <i class="onldot">${unread}</i>` : ''}</button>`).join('')}</nav>${S.msg ? `<p class="onlerr">${h(S.msg)}</p>` : ''}${m.err ? `<p class="onlerr">${h(m.err)} <button class="btn sm ghost" data-onl="clr">OK</button></p>` : ''}<div id="onl-view">${({ rod: vRod, eu: vEu, mer: vMer, tab: vTab, amg: vAmg })[S.tab]()}</div>`;
     if (S.tab === 'amg') { S.chatSeen = v.chat.length; const cb = $o('#onl-chatlog'); if (cb) cb.scrollTop = cb.scrollHeight; }
   }
   function lobbyHtml() {
     const ls = wList();
-    return `<div class="onlwrap"><div class="card stack onlhero"><h2>Liga online com amigos</h2><p class="mut">Até 8 amigos na mesma liga. Cada um escolhe ser <b>jogador</b> ou <b>técnico</b>, e a temporada avança rodada a rodada quando todos dão Pronto. A liga fica salva no aparelho de <b>todos</b>: se quem abriu não estiver online, qualquer amigo abre a liga e vira o anfitrião.</p>
+    return `<div class="onlwrap"><div class="card stack onlhero"><h2>Liga online com amigos</h2><p class="mut">Até 8 amigos na mesma liga. Cada um escolhe ser <b>jogador</b> ou <b>técnico</b>, e a temporada avança rodada a rodada quando todos dão Pronto. ${cloudOn() ? 'A liga fica <b>na nuvem</b>: ninguém precisa ficar com ela aberta, cada um entra quando quiser e a rodada anda quando quem está online der Pronto.' : 'A liga fica salva no aparelho de <b>todos</b>: se quem abriu não estiver online, qualquer amigo abre a liga e vira o anfitrião.'}</p>
       <label class="lbl" for="onl-name">Seu nome na liga</label><input id="onl-name" class="input" maxlength="18" value="${h(myName())}" placeholder="Seu apelido">
-      ${ls.length ? `<div class="card stack"><b>Suas ligas</b>${ls.map(w => `<div class="onlrow onlsaved"><span class="chip acc">${h(w.code)}</span><b>${h(LDEF[w.lg] ? LDEF[w.lg].n : w.lg)}<small class="mut" style="display:block">Temporada ${w.season} · rodada ${Math.min(w.round + 1, (w.leagues[w.lg] || { rounds: [] }).rounds.length)} · ${Object.values(w.mem).filter(x => x.kind).length} amigos${w.ts ? ' · salva ' + new Date(w.ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</small></b><button class="btn sm primary" data-onl="openl" data-v="${h(w.code)}">Abrir</button></div>`).join('')}<small class="mut">"Abrir" entra na liga se alguém já estiver com ela aberta. Se ninguém estiver, você vira o anfitrião com a sua cópia.</small></div>` : ''}
-      <div class="grid2"><div class="card stack"><b>Criar liga</b><p class="mut" style="font-size:13px">Você cria a liga e passa o código. Todos os amigos guardam uma cópia.</p><button class="btn primary" data-onl="create">Criar nova liga</button></div>
+      ${ls.length ? `<div class="card stack"><b>Suas ligas</b>${ls.map(w => `<div class="onlrow onlsaved"><span class="chip acc">${h(w.code)}</span><b>${h(LDEF[w.lg] ? LDEF[w.lg].n : w.lg)}<small class="mut" style="display:block">Temporada ${w.season} · rodada ${Math.min(w.round + 1, (w.leagues[w.lg] || { rounds: [] }).rounds.length)} · ${Object.values(w.mem).filter(x => x.kind).length} amigos${w.ts ? ' · salva ' + new Date(w.ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</small></b><button class="btn sm primary" data-onl="openl" data-v="${h(w.code)}">Abrir</button></div>`).join('')}${cloudOn() ? '' : '<small class="mut">"Abrir" entra na liga se alguém já estiver com ela aberta. Se ninguém estiver, você vira o anfitrião com a sua cópia.</small>'}</div>` : ''}
+      <div class="grid2"><div class="card stack"><b>Criar liga</b><p class="mut" style="font-size:13px">Você cria a liga e passa o código para os amigos.</p><button class="btn primary" data-onl="create">Criar nova liga</button></div>
       <div class="card stack"><b>Entrar numa liga</b><p class="mut" style="font-size:13px">Digite o código de 5 letras.</p><input id="onl-code" class="input" maxlength="5" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-onl="join">Entrar</button></div></div>
       ${S.msg ? `<p class="onlerr">${h(S.msg)}</p>` : ''}${S.canHost ? `<button class="btn primary" data-onl="takeover">👑 Abrir como anfitrião</button>` : ''}${S.role === 'guest' && !S.up && !S.canHost ? `<button class="btn" data-onl="rejoin">Reconectar</button>` : ''}</div></div>`;
   }
@@ -377,8 +466,8 @@ const ONL = (function () {
     else if (f) { const opp = f[0] === cid ? f[1] : f[0], om = memOf(opp) || mems.find(x => x.kind === 'pl' && vP(x.pid) && vP(x.pid).club === opp);
       card = `<div class="card next onlnext"><span class="lbl">Próxima partida · rodada ${v.round + 1}${om ? ` · <b class="acc">Clássico contra ${h(om.name)}</b>` : ''}</span><div class="fixture"><div class="tm">${bdg(f[0], 64)}<b>${h(vC(f[0]).name)}</b><small>${memOf(f[0]) ? '📋 ' + h(memOf(f[0]).name) : 'Força ' + Math.round(cAvg(f[0]))}</small></div><div class="vs">×</div><div class="tm">${bdg(f[1], 64)}<b>${h(vC(f[1]).name)}</b><small>${memOf(f[1]) ? '📋 ' + h(memOf(f[1]).name) : 'Força ' + Math.round(cAvg(f[1]))}</small></div></div>
       ${(() => { const pk = v.played && v.played.r === v.round && v.played.map[f[0] + '-' + f[1]]; return pk ? `<p class="onljog">🎮 Partida jogada por <b>${h((v.mem[pk.by] || {}).name)}</b>: ${pk.hg} × ${pk.ag}. Esse placar vale para a rodada.</p>` : `<button class="btn primary onlplay" data-onl="play">🎮 Jogar a partida</button><small class="mut" style="display:block;text-align:center;margin:-4px 0 8px">Jogue os lances com o controle. Se ninguém jogar, a partida é simulada.</small>`; })()}
-      <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ${m.ready ? '' : 'primary'}" data-onl="ready">${m.ready ? '✓ Pronto (toque para desfazer)' : 'Estou pronto'}</button>${S.role === 'host' ? `<button class="btn ${allR ? 'primary' : 'ghost'}" data-onl="start">${allR ? '▶ Jogar rodada' : '▶ Jogar mesmo assim'}</button><button class="btn ghost" data-onl="multi" title="Simula 5 rodadas sem transmissão">⏩ 5 rodadas</button>` : ''}</div><small class="mut" style="text-align:center;display:block;margin-top:6px">Seu clube: ${pos}º lugar</small></div>`; }
-    const ready = `<div class="card stack"><span class="lbl">Quem está pronto</span><div class="onlmems">${mems.filter(x => x.kind).map(x => `<span class="onlmem ${x.ready ? 'ok' : ''} ${x.on ? '' : 'off'}"><i></i>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small>${x.on ? (x.ready ? 'pronto' : 'decidindo') : 'offline'}</small></span>`).join('')}</div>${S.role === 'host' ? '' : '<small class="mut">O anfitrião começa a rodada quando todos estiverem prontos.</small>'}</div>`;
+      <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ${m.ready ? '' : 'primary'}" data-onl="ready">${m.ready ? '✓ Pronto (toque para desfazer)' : 'Estou pronto'}</button>${S.role === 'host' || S.role === 'cloud' ? `<button class="btn ${allR ? 'primary' : 'ghost'}" data-onl="start">${allR ? '▶ Jogar rodada' : '▶ Jogar mesmo assim'}</button><button class="btn ghost" data-onl="multi" title="Simula 5 rodadas sem transmissão">⏩ 5 rodadas</button>` : ''}</div><small class="mut" style="text-align:center;display:block;margin-top:6px">Seu clube: ${pos}º lugar</small></div>`; }
+    const ready = `<div class="card stack"><span class="lbl">Quem está pronto</span><div class="onlmems">${mems.filter(x => x.kind).map(x => `<span class="onlmem ${x.ready ? 'ok' : ''} ${x.on ? '' : 'off'}"><i></i>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small>${x.on ? (x.ready ? 'pronto' : 'decidindo') : 'offline'}</small></span>`).join('')}</div>${S.role === 'cloud' ? '<small class="mut">A rodada começa sozinha quando todos que estão online derem Pronto. Quem estiver offline continua com as escolhas que já fez.</small>' : S.role === 'host' ? '' : '<small class="mut">O anfitrião começa a rodada quando todos estiverem prontos.</small>'}</div>`;
     const rd = v.rd[v.round] || [], fr = rd.filter(x => (memOf(x[0]) || mems.some(y => y.kind === 'pl' && vP(y.pid) && vP(y.pid).club === x[0])) && (memOf(x[1]) || mems.some(y => y.kind === 'pl' && vP(y.pid) && vP(y.pid).club === x[1])));
     const rep = v.last && v.last.rep && v.last.rep[myId];
     let last = '';
@@ -426,15 +515,15 @@ const ONL = (function () {
     const v = V(), ms = Object.values(v.mem).filter(x => x.kind);
     const score = x => { if (x.kind === 'pl') { const p = vP(x.pid); return p ? (p.ap ? p.rs / p.ap : 0) * 10 + p.g * 2 + p.as + x.titles * 40 : 0; } const T = vTable(), i = T.findIndex(r => r.c === x.cid); return i >= 0 ? (T[i].p ? T[i].pts / T[i].p * 30 : 0) + x.titles * 40 : x.titles * 40; };
     const rk = ms.map(x => ({ x, s: score(x) })).sort((a, b) => b.s - a.s);
-    const chat = v.chat.map(c => c.f ? `<p class="${c.f === myId ? 'me' : ''}"><b>${h((v.mem[c.f] || {}).name || '?')}:</b> ${h(c.t)}</p>` : `<p class="sys">${h(c.t)}</p>`).join('');
-    return `<div class="onlcols"><div class="stack"><div class="card stack"><span class="lbl">Ranking dos amigos</span>${rk.map((r, i) => { const x = r.x, p = x.kind === 'pl' && vP(x.pid), cid = memClub(x); return `<div class="onlrow"><span class="onlrk">${i + 1}</span>${cid ? bdg(cid, 24) : ''}<b>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small class="mut" style="display:block">${x.kind === 'pl' ? (p ? POSN[p.pos] + ' · OVR ' + p.ovr + ' · ' + p.g + ' gols' : '') : (cid ? 'Técnico do ' + h(vC(cid).name) : 'Sem clube')}${x.titles ? ' · 🏆×' + x.titles : ''}</small></b><span class="v">${Math.round(r.s)}</span>${S.role === 'host' && !x.on && x.id !== v.host ? `<button class="btn sm ghost" data-onl="kick" data-v="${x.id}">Remover</button>` : ''}</div>`; }).join('')}</div>
+    const chat = (S.role === 'cloud' ? (v.chat || []).concat(S.cchat || []).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-60) : v.chat).map(c => c.f ? `<p class="${c.f === myId ? 'me' : ''}"><b>${h((v.mem[c.f] || {}).name || '?')}:</b> ${h(c.t)}</p>` : `<p class="sys">${h(c.t)}</p>`).join('');
+    return `<div class="onlcols"><div class="stack"><div class="card stack"><span class="lbl">Ranking dos amigos</span>${rk.map((r, i) => { const x = r.x, p = x.kind === 'pl' && vP(x.pid), cid = memClub(x); return `<div class="onlrow"><span class="onlrk">${i + 1}</span>${cid ? bdg(cid, 24) : ''}<b>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small class="mut" style="display:block">${x.kind === 'pl' ? (p ? POSN[p.pos] + ' · OVR ' + p.ovr + ' · ' + p.g + ' gols' : '') : (cid ? 'Técnico do ' + h(vC(cid).name) : 'Sem clube')}${x.titles ? ' · 🏆×' + x.titles : ''}</small></b><span class="v">${Math.round(r.s)}</span>${((S.role === 'host' && x.id !== v.host) || (S.role === 'cloud' && myId === (v.owner || v.host) && x.id !== myId)) && !x.on ? `<button class="btn sm ghost" data-onl="kick" data-v="${x.id}">Remover</button>` : ''}</div>`; }).join('')}</div>
       ${v.hall.length ? `<div class="card stack"><span class="lbl">Galeria da liga</span>${v.hall.map(x => `<p><b>${x.s}</b> · 🏆 ${h(x.champ)} · ⚽ ${h(x.top)}<br><small class="mut">Melhor jogador amigo: ${h(x.bp)} · Melhor técnico amigo: ${h(x.bm)}</small></p>`).join('')}</div>` : ''}</div>
       <div class="card stack onlchat"><span class="lbl">Resenha</span><div id="onl-chatlog" class="onlchatlog">${chat || '<p class="mut">Mande a primeira provocação.</p>'}</div><div class="row" style="gap:6px;flex-wrap:wrap">${['⚽', '🔥', '😂', '😭', '👏', 'Vai perder!', 'Bora!'].map(e => `<button class="btn sm ghost" data-onl="quick" data-v="${h(e)}">${h(e)}</button>`).join('')}</div><div class="row" style="gap:6px"><input id="onl-msg" class="input" maxlength="140" placeholder="Escreva para a liga"><button class="btn primary" data-onl="chat">Enviar</button></div></div></div>`;
   }
   /* ---------- jogar a partida da rodada com o motor do jogo ---------- */
   function playMine() {
     const v = V(), m = me(); if (!v || !m || S.live) return; const cid = memClub(m), f = nextFx(cid); if (!f) return;
-    const src = S.role === 'host' ? W : wLoad(S.code); if (!src) { toast('A cópia da liga ainda está chegando. Tente de novo em alguns segundos.'); return; }
+    const src = S.role === 'host' || S.role === 'cloud' ? W : wLoad(S.code); if (!src) { toast('A cópia da liga ainda está chegando. Tente de novo em alguns segundos.'); return; }
     if (typeof QM !== 'undefined' && QM) return; if (m.kind === 'pl' && vP(m.pid) && vP(m.pid).inj) { toast('Você está machucado nesta rodada.'); return; }
     const w = JSON.parse(JSON.stringify(src)); try { saveFlush(); } catch (e) { }
     QM = { prevG: G, prevSlot: SLOT, side: 0, h: f[0], a: f[1], onl: { r: v.round, h: f[0], a: f[1], us: f[0] === cid ? 0 : 1, title: v.lgn + ' · Rodada ' + (v.round + 1) + ' · Liga online', pid: m.kind === 'pl' ? m.pid : null } };
@@ -489,12 +578,12 @@ const ONL = (function () {
     const b = e.target.closest && e.target.closest('[data-onl]'); if (!b) return; e.preventDefault(); const a = b.dataset.onl, val = b.dataset.v;
     const nameIn = $o('#onl-name'); if (nameIn && nameIn.value.trim()) { try { localStorage.setItem(LSNAME, nameIn.value.trim().slice(0, 18)); } catch (er) { } }
     switch (a) {
-      case 'exit': if (S.live) return; show('s-menu'); break;
-      case 'create': if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } W = null; S.msg = ''; hostOpen(); render(); break;
-      case 'openl': { if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } openLeague(val); break; }
+      case 'exit': if (S.live) return; if (S.role === 'cloud') { cloudClose(); S.role = null; S.v = null; W = null; } S.creating = false; show('s-menu'); break;
+      case 'create': if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } W = null; S.msg = ''; if (cloudOn()) { S.creating = true; S.code = codeNew(); render(); } else { hostOpen(); render(); } break;
+      case 'openl': { if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } if (cloudOn()) cloudOpen(val); else openLeague(val); break; }
       case 'takeover': { const cp = wLoad(S.code); if (!cp) return; S.canHost = false; S.msg = ''; hostOpen(cp); broadcast(); render(); break; }
-      case 'lg': wNew(val); broadcast(); break;
-      case 'join': { const c = ($o('#onl-code') || {}).value || ''; if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } if (c.trim().length < 5) { S.msg = 'Digite o código de 5 letras.'; return render(); } guestJoin(c); break; }
+      case 'lg': if (S.creating) { S.creating = false; cloudOpen(S.code, val); } else { wNew(val); broadcast(); } break;
+      case 'join': { const c = ($o('#onl-code') || {}).value || ''; if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } if (c.trim().length < 5) { S.msg = 'Digite o código de 5 letras.'; return render(); } if (cloudOn()) cloudOpen(c.trim().toUpperCase()); else guestJoin(c); break; }
       case 'rejoin': guestJoin(S.code); break;
       case 'tab': S.tab = val; render(); break;
       case 'sk': S.setup.kind = val; S.setup.cid = null; render(); break;
@@ -540,5 +629,6 @@ const ONL = (function () {
       hostRecv(id, m) { const l = S.links.find(x => x.key === id); hostRecv(l, m); },
       guest(code, name) { S.test = true; try { localStorage.setItem(LSNAME, name); } catch (e) { } guestJoin(code); S.msg = ''; S.up = { send: x => { (window.__onlOut = window.__onlOut || []).push({ m: JSON.parse(JSON.stringify(x)) }); } }; S.up.send({ t: 'hi', id: myId, name }); },
       guestRecv, myId: () => myId, send, liveEnd, copies: () => S.copies || {}, open: openLeague, reset() { netReset(); S.role = null; S.v = null; W = null; },
+      cloud: { open: (c, lg) => cloudOpen(c, lg), round: () => cloudRound(), act: a => cloudAct(a) },
       hiAgain() { const cp = wLoad(S.code); S.up.send({ t: 'hi', id: myId, name: myName(), ver: cp ? cp.ver || 0 : 0 }); } } };
 })();

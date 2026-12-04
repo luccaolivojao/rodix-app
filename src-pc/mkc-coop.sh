@@ -14,6 +14,11 @@ rep("""const b = e.target.closest && e.target.closest('[data-act="play"],[data-a
 rep("const kind = b.dataset.act;","const kind = ['sim', 'mgr-play', 'mgr-watch'].includes(b.dataset.act) ? 'sim' : 'play';")
 rep("""hub.querySelector('[data-act="' + want + '"]')""","""hub.querySelector(want === 'play' ? '[data-act="play"],[data-act="mgr-playas"]' : '[data-act="sim"],[data-act="mgr-play"]')""")
 rep("const p = up(); send({ t: 'prof', p: { name: fullName(p),","const p = up(); send({ t: 'prof', p: { name: G.mgr && G.mgr.name ? 'Téc. ' + G.mgr.name : fullName(p),")
+import sys; sys.path.insert(0,'/home/claude/work'); import coopx
+def rep2(s2,a,b):
+    assert s2.count(a)==1,(s2.count(a),a[:60]); return s2.replace(a,b)
+s=coopx.apply(s, rep2)
+i=s.index('</style>'); s=s[:i]+coopx.CSS+s[i:]
 rep('<small>Jogue com um amigo</small>','<small>Com amigos · jogador ou técnico</small>')
 open(f,'w').write(s)
 PY

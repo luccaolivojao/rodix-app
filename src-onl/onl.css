@@ -63,3 +63,5 @@ button.onlrow{cursor:pointer}.onlrow.on{border-color:var(--acc);background:color
 .onlxi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}
 .onlxi span{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:5px 8px;border-radius:7px;background:var(--panel2);font-size:13px}
 .onlxi span.fr{outline:2px solid var(--acc)}.onlxi i{font-style:normal;font-weight:800;color:var(--mut);font-size:11px}.onlxi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.onlxi em{font-style:normal;font-family:var(--display);font-size:17px;font-weight:800}
+.onlplay{display:block;margin:8px auto;font-size:17px!important;padding:12px 22px!important}
+.onljog{text-align:center;margin:8px 0;padding:8px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent)}

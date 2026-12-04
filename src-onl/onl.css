@@ -65,3 +65,13 @@ button.onlrow{cursor:pointer}.onlrow.on{border-color:var(--acc);background:color
 .onlxi span.fr{outline:2px solid var(--acc)}.onlxi i{font-style:normal;font-weight:800;color:var(--mut);font-size:11px}.onlxi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.onlxi em{font-style:normal;font-family:var(--display);font-size:17px;font-weight:800}
 .onlplay{display:block;margin:8px auto;font-size:17px!important;padding:12px 22px!important}
 .onljog{text-align:center;margin:8px 0;padding:8px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.onlchoose{display:grid;gap:10px;margin:10px 0}
+.onlch{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:inherit;font:inherit;cursor:pointer}
+.onlch b{font-size:18px}.onlch span{color:var(--mut);font-size:14px}.onlch:hover{border-color:var(--acc)}
+.onlav{flex:none;display:block}
+.onlmem .onlav{border-radius:50%;background:rgba(255,255,255,.08)}
+.onlcust{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}.onlcustpv{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:12px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.12),transparent 70%)}
+.onlkit{display:flex;flex-wrap:wrap;gap:6px}.onlkit button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}.onlkit button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.onlcustb{margin-top:6px}
+@media (max-width:560px){.onlcust{grid-template-columns:1fr}}
+.onlrkrow{grid-template-columns:auto auto 1fr auto auto!important}

@@ -9697,7 +9697,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 143 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 144 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11210,6 +11210,16 @@ button.onlrow{cursor:pointer}.onlrow.on{border-color:var(--acc);background:color
 .onlxi span.fr{outline:2px solid var(--acc)}.onlxi i{font-style:normal;font-weight:800;color:var(--mut);font-size:11px}.onlxi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.onlxi em{font-style:normal;font-family:var(--display);font-size:17px;font-weight:800}
 .onlplay{display:block;margin:8px auto;font-size:17px!important;padding:12px 22px!important}
 .onljog{text-align:center;margin:8px 0;padding:8px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.onlchoose{display:grid;gap:10px;margin:10px 0}
+.onlch{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:inherit;font:inherit;cursor:pointer}
+.onlch b{font-size:18px}.onlch span{color:var(--mut);font-size:14px}.onlch:hover{border-color:var(--acc)}
+.onlav{flex:none;display:block}
+.onlmem .onlav{border-radius:50%;background:rgba(255,255,255,.08)}
+.onlcust{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}.onlcustpv{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:12px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.12),transparent 70%)}
+.onlkit{display:flex;flex-wrap:wrap;gap:6px}.onlkit button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}.onlkit button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.onlcustb{margin-top:6px}
+@media (max-width:560px){.onlcust{grid-template-columns:1fr}}
+.onlrkrow{grid-template-columns:auto auto 1fr auto auto!important}
 </style>
 <script>
 /* lz-string 1.5.0 (MIT, pieroxy) */
@@ -11401,6 +11411,12 @@ const ONL = (function () {
           break; }
         case 'newclub': { if (m.kind !== 'mg' || m.cid) break; const c = W.clubs[a.cid]; if (!c || W.ctl[c.id] || (m.fired && c.rep > m.fired)) break; m.cid = c.id; W.ctl[c.id] = mid; m.conf = 55; m.sel = []; sys('📋 ' + m.name + ' assumiu o ' + c.name + '.'); break; }
         case 'ready': m.ready = !!a.v; break;
+        case 'custom': {
+          const okHex = x => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x), lk = {}; if (a.look && typeof a.look === 'object') for (const k in a.look) { const n = +a.look[k]; if (/^[a-zA-Z]{2,6}$/.test(k) && Number.isFinite(n) && n >= 0 && n < 40) lk[k] = Math.floor(n); }
+          if (a.nick && String(a.nick).trim()) m.name = String(a.nick).trim().slice(0, 18);
+          if (m.kind === 'pl' && W.players[m.pid]) { const p = W.players[m.pid]; p.look = lk; if (a.fn && String(a.fn).trim()) p.fn = String(a.fn).trim().slice(0, 14); p.ln = String(a.ln || '').trim().slice(0, 16); const n = Math.round(+a.num); if (n >= 1 && n <= 99) p.num = n; }
+          else { m.look = lk; if (m.kind === 'mg' && m.cid && a.kit && okHex(a.kit.c1) && okHex(a.kit.c2) && a.kit.c1.toLowerCase() !== a.kit.c2.toLowerCase()) { const c = W.clubs[m.cid]; c.c1 = a.kit.c1; c.c2 = a.kit.c2; delete c.pk; } }
+          break; }
         case 'played': { if (S.ht || a.r !== W.round) { m.err = 'A rodada já tinha sido jogada: o resultado não valeu.'; break; } const f = (L().rounds[W.round] || []).find(x => x.h === a.h && x.a === a.a); if (!f) break;
           const mc = m.kind === 'pl' ? (W.players[m.pid] || {}).club : m.cid; if (mc !== f.h && mc !== f.a) break;
           if (!W.played || W.played.r !== W.round) W.played = { r: W.round, map: {} }; const k = fkey(f.h, f.a); if (W.played.map[k]) { m.err = W.mem[W.played.map[k].by].name + ' já jogou esta partida antes.'; break; }
@@ -11485,7 +11501,7 @@ const ONL = (function () {
     };
   }
   const CP = k => 'ligas/' + S.code + (k ? '/' + k : '');
-  const BLOCK_IN_ROUND = new Set(['ready', 'pick', 'newclub', 'focus', 'list', 'tac', 'pin', 'bid', 'resp', 'resign', 'played', 'kick', 'multi']);
+  const BLOCK_IN_ROUND = new Set(['custom', 'ready', 'pick', 'newclub', 'focus', 'list', 'tac', 'pin', 'bid', 'resp', 'resign', 'played', 'kick', 'multi']);
   function onlineIds() { const on = S.pres || {}, now = Date.now(); return new Set(Object.keys(on).filter(k => now - (+on[k] || 0) < 120000)); }
   function cloudApplyPresence() { if (!W) return; const on = onlineIds(); Object.values(W.mem).forEach(m => { m.on = on.has(m.id) || m.id === myId; }); }
   function cloudGotW(z) {
@@ -11539,7 +11555,7 @@ const ONL = (function () {
   /* ---------- estado enviado a todos ---------- */
   function snap() {
     withW(() => Object.values(W.mem).forEach(m => { if (m.kind === 'mg' && m.cid) m.sel = onlAuto(m.cid, m); }));
-    const w = W, pl0 = Object.values(w.players).map(p => [p.id, p.fn || '', p.ln || '', p.pos, p.age, p.ovr, p.pot || p.ovr, p.club, p.nat, p.s.ap, p.s.g, p.s.a, Math.round(p.s.r * 10) / 10, p.om || 0, p.inj || 0, p.num || 0, p.om ? p.a : 0]);
+    const w = W, pl0 = Object.values(w.players).map(p => [p.id, p.fn || '', p.ln || '', p.pos, p.age, p.ovr, p.pot || p.ovr, p.club, p.nat, p.s.ap, p.s.g, p.s.a, Math.round(p.s.r * 10) / 10, p.om || 0, p.inj || 0, p.num || 0, p.om ? p.a : 0, p.om ? (p.look || 0) : 0]);
     return { t: 'st', code: w.code, host: w.host, owner: w.owner || w.host, lg: w.lg, lgn: LDEF[w.lg].n, season: w.season, round: w.round, nr: w.leagues[w.lg].rounds.length,
       clubs: Object.values(w.clubs).map(c => ({ id: c.id, name: c.name, sh: c.sh, c1: c.c1, c2: c.c2, rep: c.rep, pk: c.pk, co: c.co })),
       pl: pl0, rd: w.leagues[w.lg].rounds.map(r => r.map(f => [f.h, f.a, f.hg, f.ag])), mem: w.mem, ctl: w.ctl, news: w.onews.slice(0, 30), off: w.ooff, chat: w.ochat.slice(-40), hall: w.hall, last: w.last, played: w.played || null,
@@ -11611,7 +11627,7 @@ const ONL = (function () {
   function hostMulti(n) { if (!W || S.live || S.ht) return; let k = 0; for (; k < n && W.round < L().rounds.length; k++) { const s0 = W.season; simRound(); if (W.season !== s0) { k++; break; } } broadcast(); sendFullAll(); toast(k + ' rodada' + (k > 1 ? 's' : '') + ' simulada' + (k > 1 ? 's' : '') + '.'); }
   /* ---------- visão do cliente ---------- */
   function recvState(s) {
-    const P = {}; s.pl.forEach(a => { P[a[0]] = { id: a[0], fn: a[1], ln: a[2], pos: a[3], age: a[4], ovr: a[5], pot: a[6], club: a[7], nat: a[8], ap: a[9], g: a[10], as: a[11], rs: a[12], om: a[13], inj: a[14], num: a[15], a: a[16] || null }; });
+    const P = {}; s.pl.forEach(a => { P[a[0]] = { id: a[0], fn: a[1], ln: a[2], pos: a[3], age: a[4], ovr: a[5], pot: a[6], club: a[7], nat: a[8], ap: a[9], g: a[10], as: a[11], rs: a[12], om: a[13], inj: a[14], num: a[15], a: a[16] || null, lk: a[17] || null }; });
     const C = {}; s.clubs.forEach(c => { C[c.id] = c; c.sq = []; }); Object.values(P).forEach(p => { if (C[p.club]) C[p.club].sq.push(p.id); });
     const before = S.v ? (S.v.off || []).filter(o => o.to === myId).length : 0, after = (s.off || []).filter(o => o.to === myId).length;
     S.v = Object.assign({}, s, { P, C }); if (after > before) { try { sfx('ok'); navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) { } toast('Nova proposta no Mercado!'); }
@@ -11646,6 +11662,7 @@ const ONL = (function () {
     head.innerHTML = `<button class="btn ghost sm" data-onl="exit">‹ Menu</button><div class="onlh"><b class="onltitle">${h(v.lgn)}</b><small>Temporada ${v.season} · Rodada ${Math.min(v.round + 1, v.nr)}/${v.nr} · código <b class="acc">${h(v.code)}</b>${S.role === 'host' ? ' · você é o anfitrião' : S.role === 'cloud' ? ' · ☁️ na nuvem' : ''}</small></div>`;
     if (!m || !m.kind || (m.kind === 'mg' && !m.cid)) { main.innerHTML = setupHtml(m); return; }
     main.innerHTML = `<nav class="onltabs">${tabs.map(t => `<button data-onl="tab" data-v="${t[0]}" aria-pressed="${S.tab === t[0]}">${t[1]}${t[0] === 'mer' && pend ? ` <i class="onldot">${pend}</i>` : ''}${t[0] === 'amg' && unread ? ` <i class="onldot">${unread}</i>` : ''}</button>`).join('')}</nav>${S.msg ? `<p class="onlerr">${h(S.msg)}</p>` : ''}${m.err ? `<p class="onlerr">${h(m.err)} <button class="btn sm ghost" data-onl="clr">OK</button></p>` : ''}<div id="onl-view">${({ rod: vRod, eu: vEu, mer: vMer, tab: vTab, amg: vAmg })[S.tab]()}</div>`;
+    setTimeout(paintAv, 0);
     if (S.tab === 'amg') { S.chatSeen = v.chat.length; const cb = $o('#onl-chatlog'); if (cb) cb.scrollTop = cb.scrollHeight; }
   }
   function lobbyHtml() {
@@ -11685,7 +11702,7 @@ const ONL = (function () {
       card = `<div class="card next onlnext"><span class="lbl">Próxima partida · rodada ${v.round + 1}${om ? ` · <b class="acc">Clássico contra ${h(om.name)}</b>` : ''}</span><div class="fixture"><div class="tm">${bdg(f[0], 64)}<b>${h(vC(f[0]).name)}</b><small>${memOf(f[0]) ? '📋 ' + h(memOf(f[0]).name) : 'Força ' + Math.round(cAvg(f[0]))}</small></div><div class="vs">×</div><div class="tm">${bdg(f[1], 64)}<b>${h(vC(f[1]).name)}</b><small>${memOf(f[1]) ? '📋 ' + h(memOf(f[1]).name) : 'Força ' + Math.round(cAvg(f[1]))}</small></div></div>
       ${(() => { const pk = v.played && v.played.r === v.round && v.played.map[f[0] + '-' + f[1]]; return pk ? `<p class="onljog">🎮 Partida jogada por <b>${h((v.mem[pk.by] || {}).name)}</b>: ${pk.hg} × ${pk.ag}. Esse placar vale para a rodada.</p>` : `<button class="btn primary onlplay" data-onl="play">🎮 Jogar a partida</button><small class="mut" style="display:block;text-align:center;margin:-4px 0 8px">Jogue os lances com o controle. Se ninguém jogar, a partida é simulada.</small>`; })()}
       <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ${m.ready ? '' : 'primary'}" data-onl="ready">${m.ready ? '✓ Pronto (toque para desfazer)' : 'Estou pronto'}</button>${S.role === 'host' || S.role === 'cloud' ? `<button class="btn ${allR ? 'primary' : 'ghost'}" data-onl="start">${allR ? '▶ Jogar rodada' : '▶ Jogar mesmo assim'}</button><button class="btn ghost" data-onl="multi" title="Simula 5 rodadas sem transmissão">⏩ 5 rodadas</button>` : ''}</div><small class="mut" style="text-align:center;display:block;margin-top:6px">Seu clube: ${pos}º lugar</small></div>`; }
-    const ready = `<div class="card stack"><span class="lbl">Quem está pronto</span><div class="onlmems">${mems.filter(x => x.kind).map(x => `<span class="onlmem ${x.ready ? 'ok' : ''} ${x.on ? '' : 'off'}"><i></i>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small>${x.on ? (x.ready ? 'pronto' : 'decidindo') : 'offline'}</small></span>`).join('')}</div>${S.role === 'cloud' ? '<small class="mut">A rodada começa sozinha quando todos que estão online derem Pronto. Quem estiver offline continua com as escolhas que já fez.</small>' : S.role === 'host' ? '' : '<small class="mut">O anfitrião começa a rodada quando todos estiverem prontos.</small>'}</div>`;
+    const ready = `<div class="card stack"><span class="lbl">Quem está pronto</span><div class="onlmems">${mems.filter(x => x.kind).map(x => `<span class="onlmem ${x.ready ? 'ok' : ''} ${x.on ? '' : 'off'}">${(() => { const L2 = memLook(x); return avHtml(L2.l, L2.k, null, 22, false); })()}<i></i>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small>${x.on ? (x.ready ? 'pronto' : 'decidindo') : 'offline'}</small></span>`).join('')}</div>${S.role === 'cloud' ? '<small class="mut">A rodada começa sozinha quando todos que estão online derem Pronto. Quem estiver offline continua com as escolhas que já fez.</small>' : S.role === 'host' ? '' : '<small class="mut">O anfitrião começa a rodada quando todos estiverem prontos.</small>'}</div>`;
     const rd = v.rd[v.round] || [], fr = rd.filter(x => (memOf(x[0]) || mems.some(y => y.kind === 'pl' && vP(y.pid) && vP(y.pid).club === x[0])) && (memOf(x[1]) || mems.some(y => y.kind === 'pl' && vP(y.pid) && vP(y.pid).club === x[1])));
     const rep = v.last && v.last.rep && v.last.rep[myId];
     let last = '';
@@ -11700,7 +11717,7 @@ const ONL = (function () {
       const p = vP(m.pid); if (!p) return ''; const c = vC(p.club), a = p.a || {}, avg = p.ap ? (p.rs / p.ap).toFixed(2) : '–', cm = memOf(p.club);
       const grp = [['Físico', ['vel', 'ace', 'for', 'res']], ['Técnica', ['fin', 'pas', 'dri', 'con', 'vis']], ['Defesa e bola parada', ['mar', 'des', 'fal', 'pen'].concat(p.pos === 'GOL' ? ['gol'] : [])]];
       const tr = Object.keys(TRAIN).filter(k => p.pos === 'GOL' ? TRAIN[k].k.includes('gol') || ['fis', 'pas'].includes(k) : !TRAIN[k].k.includes('gol'));
-      return `<div class="onlcols"><div class="stack"><div class="card onlcard" style="--k1:${c.c1};--k2:${c.c2}"><div class="onlovr"><b>${p.ovr}</b><span>${p.pos}</span></div><div><h3>${h(p.fn + ' ' + p.ln)}</h3><small>${h(POSN[p.pos])} · ${p.age} anos · #${p.num} · pot. ${p.pot}</small><div class="row" style="gap:6px;margin-top:6px">${bdg(p.club, 24)}<b>${h(c.name)}</b>${cm ? `<span class="chip">técnico: ${h(cm.name)}</span>` : ''}</div></div></div>
+      return `<div class="onlcols"><div class="stack"><div class="card onlcard" style="--k1:${c.c1};--k2:${c.c2}">${avHtml(p.lk || m.look || defLook(myId), { c1: c.c1, c2: c.c2 }, p.num, 74, true)}<div class="onlovr"><b>${p.ovr}</b><span>${p.pos}</span></div><div style="flex:1;min-width:0"><h3>${h(p.fn + ' ' + p.ln)}</h3><small>${h(POSN[p.pos])} · ${p.age} anos · #${p.num} · pot. ${p.pot}</small><div class="row" style="gap:6px;margin-top:6px">${bdg(p.club, 24)}<b>${h(c.name)}</b>${cm ? `<span class="chip">técnico: ${h(cm.name)}</span>` : ''}</div><button class="btn sm onlcustb" data-onl="custom">✏️ Personalizar</button></div></div>
         <div class="card onlstats"><span><b>${p.ap}</b>jogos</span><span><b>${p.g}</b>gols</span><span><b>${p.as}</b>assist.</span><span><b>${avg}</b>nota média</span></div>
         <div class="card stack"><span class="lbl">Treino da semana</span><div class="onlgrid sm">${tr.map(k => `<button class="onlpick" data-onl="focus" data-v="${k}" aria-pressed="${m.focus === k}"><b>${TRAIN[k].n}</b><small>${TRAIN[k].k.map(x => ATTRN[x] + ' ' + (a[x] || '–')).join(' · ')}</small></button>`).join('')}</div><small class="mut">Quanto mais novo e mais longe do potencial, mais rápido você evolui.</small></div>
         <div class="card row" style="justify-content:space-between;gap:10px"><div><b>Pedir para ser negociado</b><br><small class="mut">Clubes da liga ficam sabendo e fazem propostas.</small></div><button class="btn ${m.list ? 'primary' : ''}" data-onl="list">${m.list ? 'Na lista' : 'Pedir'}</button></div></div>
@@ -11708,7 +11725,7 @@ const ONL = (function () {
         ${m.hist.length ? `<div class="card stack"><span class="lbl">Carreira</span><table class="tbl"><tr><th>Temp.</th><th>Clube</th><th>J</th><th>G</th><th>A</th><th>Nota</th></tr>${m.hist.map(r => `<tr><td>${r.s}</td><td>${h(r.c)}</td><td>${r.ap}</td><td>${r.g}</td><td>${r.a}</td><td>${r.r || '–'}</td></tr>`).join('')}</table></div>` : ''}</div></div>`;
     }
     const c = vC(m.cid), sq = c.sq.map(vP).sort((x, y) => POS.indexOf(x.pos) - POS.indexOf(y.pos) || y.ovr - x.ovr), sel = new Set(m.sel || []);
-    return `<div class="onlcols"><div class="stack"><div class="card row" style="gap:12px">${bdg(c.id, 54)}<div style="flex:1"><h3 style="margin:0">${h(c.name)}</h3><small class="mut">Força ${Math.round(cAvg(c.id))}</small></div><div class="onlstats"><span><b>${money(m.cash)}</b>caixa</span><span><b style="color:${m.conf >= 50 ? '#3fc27a' : m.conf >= 25 ? '#ffb347' : '#ff6b6b'}">${m.conf}%</b>diretoria</span></div></div>
+    return `<div class="onlcols"><div class="stack"><div class="card row" style="gap:12px;flex-wrap:wrap">${avHtml(m.look || defLook(myId), { c1: c.c1, c2: c.c2 }, null, 54, true)}${bdg(c.id, 54)}<div style="flex:1;min-width:120px"><h3 style="margin:0">${h(c.name)}</h3><small class="mut">${h(m.name)} · Força ${Math.round(cAvg(c.id))}</small><br><button class="btn sm onlcustb" data-onl="custom">✏️ Personalizar</button></div><div class="onlstats"><span><b>${money(m.cash)}</b>caixa</span><span><b style="color:${m.conf >= 50 ? '#3fc27a' : m.conf >= 25 ? '#ffb347' : '#ff6b6b'}">${m.conf}%</b>diretoria</span></div></div>
       <div class="card stack"><span class="lbl">Formação</span><div class="seg onlseg">${Object.keys(MG_FORMS).map(f => `<button data-onl="form" data-v="${f}" aria-pressed="${m.form === f}">${f}</button>`).join('')}</div><span class="lbl">Estilo</span><div class="seg onlseg">${Object.keys(MG_TAC).map(k => `<button data-onl="tac" data-v="${k}" aria-pressed="${m.tac === k}">${MG_TAC[k].n}</button>`).join('')}</div><small class="mut">${MG_TAC[m.tac].t}</small></div>
       <div class="card row" style="justify-content:space-between"><small class="mut">A diretoria demite quando a confiança chega a zero.</small><button class="btn sm ghost" data-onl="resign">Pedir demissão</button></div></div>
       <div class="card stack"><span class="lbl">Elenco · toque para colocar ou tirar do time titular</span><div class="onlsq">${sq.map(p => `<button class="onlrow ${sel.has(p.id) ? 'on' : ''}" data-onl="pin" data-v="${p.id}"><span class="chip">${p.pos}</span><b>${h(nm(p))}${p.om ? ` <i class="chip acc">amigo: ${h(v.mem[p.om] ? v.mem[p.om].name : '')}</i>` : ''}</b><small>${p.age}a${p.inj ? ' · 🚑 ' + p.inj : ''}</small><span class="v" style="color:${attrCol(p.ovr)}">${p.ovr}</span><span class="st">${sel.has(p.id) ? 'Titular' : ''}</span></button>`).join('')}</div></div></div>`;
@@ -11734,10 +11751,36 @@ const ONL = (function () {
     const score = x => { if (x.kind === 'pl') { const p = vP(x.pid); return p ? (p.ap ? p.rs / p.ap : 0) * 10 + p.g * 2 + p.as + x.titles * 40 : 0; } const T = vTable(), i = T.findIndex(r => r.c === x.cid); return i >= 0 ? (T[i].p ? T[i].pts / T[i].p * 30 : 0) + x.titles * 40 : x.titles * 40; };
     const rk = ms.map(x => ({ x, s: score(x) })).sort((a, b) => b.s - a.s);
     const chat = (S.role === 'cloud' ? (v.chat || []).concat(S.cchat || []).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-60) : v.chat).map(c => c.f ? `<p class="${c.f === myId ? 'me' : ''}"><b>${h((v.mem[c.f] || {}).name || '?')}:</b> ${h(c.t)}</p>` : `<p class="sys">${h(c.t)}</p>`).join('');
-    return `<div class="onlcols"><div class="stack"><div class="card stack"><span class="lbl">Ranking dos amigos</span>${rk.map((r, i) => { const x = r.x, p = x.kind === 'pl' && vP(x.pid), cid = memClub(x); return `<div class="onlrow"><span class="onlrk">${i + 1}</span>${cid ? bdg(cid, 24) : ''}<b>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small class="mut" style="display:block">${x.kind === 'pl' ? (p ? POSN[p.pos] + ' · OVR ' + p.ovr + ' · ' + p.g + ' gols' : '') : (cid ? 'Técnico do ' + h(vC(cid).name) : 'Sem clube')}${x.titles ? ' · 🏆×' + x.titles : ''}</small></b><span class="v">${Math.round(r.s)}</span>${((S.role === 'host' && x.id !== v.host) || (S.role === 'cloud' && myId === (v.owner || v.host) && x.id !== myId)) && !x.on ? `<button class="btn sm ghost" data-onl="kick" data-v="${x.id}">Remover</button>` : ''}</div>`; }).join('')}</div>
+    return `<div class="onlcols"><div class="stack"><div class="card stack"><span class="lbl">Ranking dos amigos</span>${rk.map((r, i) => { const x = r.x, p = x.kind === 'pl' && vP(x.pid), cid = memClub(x); const L2 = memLook(x); return `<div class="onlrow onlrkrow"><span class="onlrk">${i + 1}</span>${avHtml(L2.l, L2.k, L2.n, 34, false)}<b>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small class="mut" style="display:block">${x.kind === 'pl' ? (p ? POSN[p.pos] + ' · OVR ' + p.ovr + ' · ' + p.g + ' gols' : '') : (cid ? 'Técnico do ' + h(vC(cid).name) : 'Sem clube')}${x.titles ? ' · 🏆×' + x.titles : ''}</small></b><span class="v">${Math.round(r.s)}</span>${((S.role === 'host' && x.id !== v.host) || (S.role === 'cloud' && myId === (v.owner || v.host) && x.id !== myId)) && !x.on ? `<button class="btn sm ghost" data-onl="kick" data-v="${x.id}">Remover</button>` : ''}</div>`; }).join('')}</div>
       ${v.hall.length ? `<div class="card stack"><span class="lbl">Galeria da liga</span>${v.hall.map(x => `<p><b>${x.s}</b> · 🏆 ${h(x.champ)} · ⚽ ${h(x.top)}<br><small class="mut">Melhor jogador amigo: ${h(x.bp)} · Melhor técnico amigo: ${h(x.bm)}</small></p>`).join('')}</div>` : ''}</div>
       <div class="card stack onlchat"><span class="lbl">Resenha</span><div id="onl-chatlog" class="onlchatlog">${chat || '<p class="mut">Mande a primeira provocação.</p>'}</div><div class="row" style="gap:6px;flex-wrap:wrap">${['⚽', '🔥', '😂', '😭', '👏', 'Vai perder!', 'Bora!'].map(e => `<button class="btn sm ghost" data-onl="quick" data-v="${h(e)}">${h(e)}</button>`).join('')}</div><div class="row" style="gap:6px"><input id="onl-msg" class="input" maxlength="140" placeholder="Escreva para a liga"><button class="btn primary" data-onl="chat">Enviar</button></div></div></div>`;
   }
+  /* ---------- personalização ---------- */
+  const KITC = ['#d71920', '#8b0000', '#ff6b00', '#ffd23f', '#1fa64a', '#0b6b3a', '#00a3e0', '#1d4ed8', '#0b1f4b', '#6b21a8', '#ec4899', '#111111', '#ffffff', '#9ca3af', '#8b5a2b'];
+  function defLook(seed) { const n = [...String(seed)].reduce((a, c) => a + c.charCodeAt(0), 0); return { skin: n % 6, hair: n % 6, hairC: n % 5 }; }
+  function avHtml(look, kit, num, w, full) { return `<canvas class="onlav" width="${w * 2}" height="${Math.round(w * (full ? 2.5 : 2))}" style="width:${w}px;height:${Math.round(w * (full ? 1.25 : 1))}px" data-av='${h(JSON.stringify({ l: look || {}, k: kit || { c1: '#888888', c2: '#ffffff' }, n: num || null, f: full ? 1 : 0 }))}'></canvas>`; }
+  function paintAv() { document.querySelectorAll('#s-onl canvas[data-av], #modal canvas[data-av]').forEach(cv => { try { const d = JSON.parse(cv.dataset.av); drawAvatar(cv, d.l, d.k, d.n, !!d.f); } catch (e) { } }); }
+  function memLook(x) { const v = V(); if (x.kind === 'pl') { const p = vP(x.pid); return { l: (p && p.lk) || x.look || defLook(x.id), k: p && vC(p.club) ? { c1: vC(p.club).c1, c2: vC(p.club).c2 } : null, n: p ? p.num : null }; } const c = x.cid && vC(x.cid); return { l: x.look || defLook(x.id), k: c ? { c1: c.c1, c2: c.c2 } : null, n: null }; }
+  function custOpen() {
+    const m = me(), v = V(); if (!m) return; const p = m.kind === 'pl' ? vP(m.pid) : null, c = m.kind === 'mg' && m.cid ? vC(m.cid) : null;
+    S.cust = { look: Object.assign({}, (p && p.lk) || m.look || defLook(myId)), num: p ? p.num : 0, fn: p ? p.fn : '', ln: p ? p.ln : '', nick: m.name, kit: c ? { c1: c.c1, c2: c.c2 } : null };
+    renderCust();
+  }
+  function renderCust() {
+    const m = me(), C = S.cust, p = m.kind === 'pl' ? vP(m.pid) : null, club0 = p ? vC(p.club) : vC(m.cid), kit = C.kit || { c1: club0.c1, c2: club0.c2 };
+    modal(`<h2>Personalizar</h2><div class="onlcust"><div class="onlcustpv">${avHtml(C.look, kit, p ? C.num : null, 120, true)}<button class="btn" data-onl="custlook">✨ Editar visual</button></div><div class="stack">
+      <label class="lbl">Apelido na liga</label><input id="cu-nick" class="input" maxlength="18" value="${h(C.nick)}">
+      ${p ? `<div class="grid2"><div><label class="lbl">Nome</label><input id="cu-fn" class="input" maxlength="14" value="${h(C.fn)}"></div><div><label class="lbl">Sobrenome</label><input id="cu-ln" class="input" maxlength="16" value="${h(C.ln)}"></div></div><label class="lbl">Número da camisa</label><input id="cu-num" class="input" type="number" min="1" max="99" value="${C.num || 10}" style="max-width:110px">` : ''}
+      ${C.kit ? `<span class="lbl">Uniforme do clube · cor principal</span><div class="onlkit">${KITC.map(x => `<button data-onl="kitc" data-k="c1" data-v="${x}" style="background:${x}" aria-pressed="${C.kit.c1 === x}"></button>`).join('')}</div><span class="lbl">Cor secundária</span><div class="onlkit">${KITC.map(x => `<button data-onl="kitc" data-k="c2" data-v="${x}" style="background:${x}" aria-pressed="${C.kit.c2 === x}"></button>`).join('')}</div><div class="row" style="gap:8px">${badge(Object.assign({}, club0, C.kit, { pk: null }), 40)}<small class="mut">O escudo e o uniforme do ${h(club0.name)} mudam para todos na liga.</small></div>` : ''}
+    </div></div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn primary" data-onl="custsave">Salvar</button></div>`);
+    setTimeout(paintAv, 0);
+  }
+  function custGrab() { const C = S.cust, g = id => ($o(id) || {}).value; if (g('#cu-nick') != null) C.nick = g('#cu-nick'); if (g('#cu-fn') != null) C.fn = g('#cu-fn'); if (g('#cu-ln') != null) C.ln = g('#cu-ln'); if (g('#cu-num') != null) C.num = +g('#cu-num'); }
+  function custLook() {
+    custGrab(); const m = me(), C = S.cust, p = m.kind === 'pl' ? vP(m.pid) : null, club0 = p ? vC(p.club) : vC(m.cid), kit = C.kit || { c1: club0.c1, c2: club0.c2 }; const lk = Object.assign({}, C.look);
+    closeModal(); lookEditor(lk, { coach: m.kind === 'mg', kit, num: p ? C.num : null, name: m.kind === 'pl' ? (C.fn + ' ' + C.ln) : C.nick, sub: m.kind === 'pl' ? POSN[p.pos] + ' · ' + club0.name : 'Técnico · ' + club0.name, done: () => { C.look = Object.assign({}, lk); renderCust(); }, cancel: () => renderCust() });
+  }
+  function custSave() { custGrab(); const C = S.cust; closeModal(); send({ t: 'custom', look: C.look, num: C.num, fn: C.fn, ln: C.ln, nick: C.nick, kit: C.kit }); try { localStorage.setItem(LSNAME, String(C.nick || '').slice(0, 18)); } catch (e) { } toast('Personalização salva.'); }
   /* ---------- jogar a partida da rodada com o motor do jogo ---------- */
   function playMine() {
     const v = V(), m = me(); if (!v || !m || S.live) return; const cid = memClub(m), f = nextFx(cid); if (!f) return;
@@ -11824,6 +11867,11 @@ const ONL = (function () {
       case 'quick': send({ t: 'chat', x: val }); break;
       case 'chat': { const i = $o('#onl-msg'); if (i && i.value.trim()) { send({ t: 'chat', x: i.value }); i.value = ''; } break; }
       case 'liveskip': liveEnd(); break;
+      case 'goliga': closeModal(); open(); break;
+      case 'custom': custOpen(); break;
+      case 'kitc': S.cust.kit[b.dataset.k] = val; renderCust(); break;
+      case 'custlook': custLook(); break;
+      case 'custsave': custSave(); break;
       case 'play': playMine(); break;
       case 'liveforce': S.live = null; { const ov = $o('#onl-live'); if (ov) ov.hidden = true; } render(); break;
       case 'ht': if (S.live) { S.live.htc = val; send({ t: 'ht', tac: val }); } break;
@@ -11837,8 +11885,13 @@ const ONL = (function () {
   /* ---------- menu ---------- */
   function menu() {
     const g = $o('#s-menu .tilegrid3'); if (!g || $o('#onl-tile')) return;
-    const b = document.createElement('button'); b.className = 'tile'; b.id = 'onl-tile'; b.addEventListener('click', open);
-    b.innerHTML = '<i data-ico="trophy"></i><span><b>Liga online</b><small>Carreira com até 8 amigos</small></span>'; g.insertBefore(b, g.firstChild); try { paintIcons(); } catch (e) { }
+    const b = document.createElement('button'); b.className = 'tile'; b.id = 'onl-tile'; b.addEventListener('click', chooser);
+    b.innerHTML = '<i data-ico="crown"></i><span><b>Online</b><small>Liga com amigos ou co-op ao vivo</small></span>'; g.insertBefore(b, g.firstChild);
+    const hideCoop = () => { const c = $o('#coop-tile'); if (c) c.style.display = 'none'; }; hideCoop(); setTimeout(hideCoop, 0); try { paintIcons(); } catch (e) { }
+  }
+  function chooser() {
+    modal(`<h2>Jogar online</h2><div class="onlchoose"><button class="onlch" data-onl="goliga"><b>🏆 Liga com amigos</b><span>Carreira de jogador ou técnico na mesma liga, até 8 amigos. Fica salva na nuvem: cada um entra quando quiser, as rodadas são ao vivo e dá para jogar as partidas.</span></button>
+      <button class="onlch" data-act="coop-open"><b>🎮 Co-op ao vivo</b><span>Joga junto agora, na mesma partida, com até 2 amigos, usando a sua carreira.</span></button></div><div class="row"><button class="btn ghost" data-act="close-modal">Voltar</button></div>`);
   }
   menu();
   return { S, open, render, played, get W() { return W; },

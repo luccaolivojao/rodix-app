@@ -9695,7 +9695,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 140 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 141 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11222,8 +11222,17 @@ const ONL = (function () {
 
   /* ---------- mundo (anfitrião) ---------- */
   function withW(fn) { const sv = G; G = W; strCache.key = ''; try { return fn(); } finally { G = sv; strCache.key = ''; } }
-  function wSave() { if (!W || S.test) return; try { localStorage.setItem(LSW, JSON.stringify(W)); } catch (e) { console.warn('onl save', e); } }
-  function wLoad() { try { const s = localStorage.getItem(LSW); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  const KEY = c => LSW + '_' + c;
+  function wSave() { if (!W) return; W.ver = (W.ver || 0) + 1; W.ts = Date.now(); if (S.test) { (S.copies = S.copies || {})[W.code] = JSON.parse(JSON.stringify(W)); return; } try { localStorage.setItem(KEY(W.code), JSON.stringify(W)); } catch (e) { console.warn('onl save', e); } }
+  function wStore(w) { if (S.test) { (S.copies = S.copies || {})[w.code] = w; return; } try { localStorage.setItem(KEY(w.code), JSON.stringify(w)); } catch (e) { console.warn('onl copy', e); } }
+  function wLoad(code) { if (S.test) return S.copies && S.copies[code] ? JSON.parse(JSON.stringify(S.copies[code])) : null; try { const s = localStorage.getItem(KEY(code)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function wList() { const out = []; if (S.test) return Object.values(S.copies || {}); try { const old = localStorage.getItem(LSW); if (old) { const w = JSON.parse(old); localStorage.setItem(KEY(w.code), old); localStorage.removeItem(LSW); }
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(LSW + '_')) { try { const w = JSON.parse(localStorage.getItem(k)); if (w && w.mem && w.mem[myId]) out.push(w); } catch (e) { } } } } catch (e) { } return out.sort((a, b) => (b.ts || 0) - (a.ts || 0)); }
+  /* cópia completa da liga para os aparelhos dos amigos (em pedaços, para caber no canal) */
+  function sendFull(l, w) { w = w || W; if (!w) return; if (w === W) W.ts = Date.now(); const js = JSON.stringify(w), n = Math.ceil(js.length / 48000), id = 'w' + w.ver + Math.random().toString(36).slice(2, 6); for (let i = 0; i < n; i++) l.send({ t: 'wpart', id, i, n, d: js.slice(i * 48000, (i + 1) * 48000) }); }
+  function sendFullAll() { S.links.forEach(l => { if (l.id) try { sendFull(l); } catch (e) { } }); }
+  const PARTS = {};
+  function gotPart(m, done) { const P = PARTS[m.id] || (PARTS[m.id] = []); P[m.i] = m.d; if (P.filter(x => x != null).length === m.n) { delete PARTS[m.id]; try { done(JSON.parse(P.join(''))); } catch (e) { console.warn('onl part', e); } } }
   function wNew(lg) {
     const sv = G; let NW;
     try {
@@ -11434,34 +11443,46 @@ const ONL = (function () {
   function netReset() { try { S.links.forEach(l => l.close && l.close()); } catch (e) { } try { if (S.peer) S.peer.destroy(); } catch (e) { } S.peer = null; S.links = []; S.up = null; }
   function hostOpen(resume) {
     netReset(); S.role = 'host';
-    if (resume) { W = resume; S.code = W.code; Object.values(W.mem).forEach(m => { m.on = m.id === myId; }); } else S.code = codeNew();
+    if (resume) { W = resume; S.code = W.code; S.ht = null; if (W.host !== myId) { W.host = myId; W.ochat.push({ f: '', t: '👑 ' + (W.mem[myId] ? W.mem[myId].name : 'Um amigo') + ' abriu a liga e agora é o anfitrião.', ts: Date.now() }); } Object.values(W.mem).forEach(m => { m.on = m.id === myId; }); wSave(); } else S.code = codeNew();
     if (S.test) return;
     if (typeof Peer === 'undefined') { S.msg = 'Biblioteca de rede não carregada.'; return render(); }
     const peer = new Peer('rodixliga-' + S.code, { debug: 0 }); S.peer = peer;
     peer.on('open', () => { S.msg = ''; render(); });
     peer.on('connection', conn => { const l = { id: null, conn, send: m => { if (conn.open) conn.send(m); }, close: () => conn.close() }; S.links.push(l);
       conn.on('data', m => hostRecv(l, m)); const cl = () => { S.links = S.links.filter(x => x !== l); if (W && l.id && W.mem[l.id]) { W.mem[l.id].on = false; broadcast(); } }; conn.on('close', cl); conn.on('error', cl); });
-    peer.on('error', e => { if (e && e.type === 'unavailable-id' && !resume) { hostOpen(); return; } S.msg = e && e.type === 'unavailable-id' ? 'Esse código ainda está em uso. Espere um minuto e tente de novo.' : 'Erro de conexão: ' + ((e && e.type) || 'rede'); render(); });
+    peer.on('error', e => { if (e && e.type === 'unavailable-id' && !resume) { hostOpen(); return; } if (e && e.type === 'unavailable-id') { W = null; guestJoin(S.code); toast('Alguém já está com a liga aberta: entrando como convidado.'); return; } S.msg = 'Erro de conexão: ' + ((e && e.type) || 'rede'); render(); });
   }
   function hostRecv(l, m) {
     if (!m || !W) return;
-    if (m.t === 'hi') { if (act(m.id, { t: 'hi', name: m.name }) === 'full') { l.send({ t: 'full' }); return; } l.id = m.id; broadcast(); return; }
-    if (m.t === 'act' && l.id) { if (m.a.t === 'start' || m.a.t === 'multi' || m.a.t === 'kick') return; act(l.id, m.a); broadcast(); maybeAuto(); }
+    if (m.t === 'hi') { if (act(m.id, { t: 'hi', name: m.name }) === 'full') { l.send({ t: 'full' }); return; } l.id = m.id;
+      if ((m.ver || 0) > (W.ver || 0) && !S.ht && !S.live) { l.send({ t: 'pull' }); } else { broadcast(); sendFull(l); } return; }
+    if (m.t === 'wpart' && l.id) { gotPart(m, w => { if ((w.ver || 0) > (W.ver || 0) && w.code === W.code && !S.ht && !S.live) { const name = W.mem[myId] && W.mem[myId].name; W = w; W.host = myId; Object.values(W.mem).forEach(x => { x.on = x.id === myId || S.links.some(k => k.id === x.id); }); W.ochat.push({ f: '', t: '🔄 Liga atualizada com a versão mais nova, que estava com ' + ((W.mem[l.id] || {}).name || 'um amigo') + '.', ts: Date.now() }); wSave(); } broadcast(); sendFullAll(); }); return; }
+    if (m.t === 'act' && l.id) { if (m.a.t === 'start' || m.a.t === 'multi' || m.a.t === 'kick') return; act(l.id, m.a); broadcast(); copySoon(); }
   }
-  function guestJoin(code) {
-    netReset(); S.role = 'guest'; S.code = (code || '').toUpperCase().trim(); S.v = null; S.msg = 'Conectando…'; render();
+  /* abrir uma liga salva: entra se alguém já estiver com ela aberta; se não, vira anfitrião */
+  function openLeague(code) {
+    const cp = wLoad(code); if (!cp) return guestJoin(code); S.canHost = false;
+    if (S.test) { hostOpen(cp); broadcast(); return render(); }
+    S.msg = 'Procurando a liga…'; S.role = 'guest'; S.code = code; render();
+    const probe = new Peer({ debug: 0 }); let done = false; const fin = host => { if (done) return; done = true; try { probe.destroy(); } catch (e) { } if (host) { hostOpen(wLoad(code)); broadcast(); render(); } else guestJoin(code); };
+    probe.on('open', () => { const c = probe.connect('rodixliga-' + code, { serialization: 'json' }); c.on('open', () => { try { c.close(); } catch (e) { } fin(false); }); setTimeout(() => fin(true), 7000); });
+    probe.on('error', e => fin(e && e.type === 'peer-unavailable'));
+  }
+  function guestJoin(code) { S.canHost = false;
+    netReset(); S.role = 'guest'; S.code = (code || '').toUpperCase().trim(); S.v = null; S.msg = 'Conectando…'; W = null; render();
     if (S.test) return;
     if (typeof Peer === 'undefined') { S.msg = 'Biblioteca de rede não carregada.'; return render(); }
     const peer = new Peer({ debug: 0 }); S.peer = peer;
     peer.on('open', () => { const conn = peer.connect('rodixliga-' + S.code, { serialization: 'json', reliable: true });
-      conn.on('open', () => { S.up = { send: x => { if (conn.open) conn.send(x); }, close: () => conn.close() }; S.up.send({ t: 'hi', id: myId, name: myName() }); S.msg = ''; });
+      conn.on('open', () => { S.up = { send: x => { if (conn.open) conn.send(x); }, close: () => conn.close() }; const cp = wLoad(S.code); S.up.send({ t: 'hi', id: myId, name: myName(), ver: cp ? cp.ver || 0 : 0 }); S.msg = ''; });
       conn.on('data', guestRecv); const cl = () => { if (S.role === 'guest' && S.up) { S.up = null; S.msg = 'Conexão caiu. Reconectando…'; render(); clearTimeout(S.rt); S.rt = setTimeout(() => { if (S.role === 'guest' && !S.up && curScreen === 's-onl') guestJoin(S.code); }, 4000); } }; conn.on('close', cl); conn.on('error', cl); });
-    peer.on('error', e => { S.msg = e && e.type === 'peer-unavailable' ? 'Liga não encontrada. O anfitrião precisa estar com a liga aberta.' : 'Erro de conexão: ' + ((e && e.type) || 'rede'); render(); });
+    peer.on('error', e => { if (e && e.type === 'peer-unavailable') { const cp = wLoad(S.code); S.msg = cp ? 'Ninguém está com a liga aberta agora. Você tem uma cópia: toque em "Abrir como anfitrião" para continuar de onde parou.' : 'Liga não encontrada. Alguém da liga precisa estar com ela aberta.'; S.canHost = !!cp; } else S.msg = 'Erro de conexão: ' + ((e && e.type) || 'rede'); render(); });
     setTimeout(() => { if (S.role === 'guest' && !S.up) { S.msg = 'Não conectou. Confira o código e a internet.'; render(); } }, 15000);
   }
-  function guestRecv(m) { if (!m) return; if (m.t === 'st') recvState(m); else if (m.t === 'live') liveStart(m); else if (m.t === 'full') { S.msg = 'A liga está cheia (8 pessoas).'; render(); } }
+  function guestRecv(m) { if (!m) return; if (m.t === 'wpart') { gotPart(m, w => { wStore(w); S.hasCopy = true; }); return; } if (m.t === 'pull') { const cp = wLoad(S.code); if (cp && S.up) sendFull({ send: x => S.up.send(x) }, cp); return; } if (m.t === 'st') recvState(m); else if (m.t === 'live') liveStart(m); else if (m.t === 'full') { S.msg = 'A liga está cheia (8 pessoas).'; render(); } }
   function send(a) { if (S.role === 'host') { if (a.t === 'start') return hostStartRound(); if (a.t === 'multi') return hostMulti(a.n || 5); act(myId, a); broadcast(); maybeAuto(); } else if (S.up) S.up.send({ t: 'act', a }); }
-  function maybeAuto() { }
+  function maybeAuto() { copySoon(); }
+  function copySoon() { clearTimeout(S.ct); S.ct = setTimeout(sendFullAll, S.test ? 10 : 20000); }
   const HT_ANIM = () => S.test ? 400 : 11000, HT_WAIT = () => S.test ? 300 : 12000;
   function mgIn(f) { return [W.ctl[f.h], W.ctl[f.a]].filter(Boolean); }
   function relFx(f) { return Object.values(W.mem).some(m => m.cid === f.h || m.cid === f.a || (m.pid && W.players[m.pid] && (W.players[m.pid].club === f.h || W.players[m.pid].club === f.a))); }
@@ -11477,9 +11498,9 @@ const ONL = (function () {
     if (!W || !S.ht) return; const H = S.ht; clearTimeout(H.timer); S.ht = null;
     const rel = H.fx.filter(relFx); roundB(); wSave();
     const msg = { t: 'live', half: 2, r: H.r0, fx: rel.concat(H.fx.filter(f => !rel.includes(f))).map(f => ({ h: f.h, a: f.a, ev: f.ev || [], rel: rel.includes(f), mg: [] })) };
-    S.links.forEach(l => { try { l.send(msg); } catch (e) { } }); broadcast(); liveStart(msg);
+    S.links.forEach(l => { try { l.send(msg); } catch (e) { } }); broadcast(); sendFullAll(); liveStart(msg);
   }
-  function hostMulti(n) { if (!W || S.live || S.ht) return; let k = 0; for (; k < n && W.round < L().rounds.length; k++) { const s0 = W.season; simRound(); if (W.season !== s0) { k++; break; } } broadcast(); toast(k + ' rodada' + (k > 1 ? 's' : '') + ' simulada' + (k > 1 ? 's' : '') + '.'); }
+  function hostMulti(n) { if (!W || S.live || S.ht) return; let k = 0; for (; k < n && W.round < L().rounds.length; k++) { const s0 = W.season; simRound(); if (W.season !== s0) { k++; break; } } broadcast(); sendFullAll(); toast(k + ' rodada' + (k > 1 ? 's' : '') + ' simulada' + (k > 1 ? 's' : '') + '.'); }
   /* ---------- visão do cliente ---------- */
   function recvState(s) {
     const P = {}; s.pl.forEach(a => { P[a[0]] = { id: a[0], fn: a[1], ln: a[2], pos: a[3], age: a[4], ovr: a[5], pot: a[6], club: a[7], nat: a[8], ap: a[9], g: a[10], as: a[11], rs: a[12], om: a[13], inj: a[14], num: a[15], a: a[16] || null }; });
@@ -11520,12 +11541,13 @@ const ONL = (function () {
     if (S.tab === 'amg') { S.chatSeen = v.chat.length; const cb = $o('#onl-chatlog'); if (cb) cb.scrollTop = cb.scrollHeight; }
   }
   function lobbyHtml() {
-    const sv = wLoad();
-    return `<div class="onlwrap"><div class="card stack onlhero"><h2>Liga online com amigos</h2><p class="mut">Até 8 amigos na mesma liga. Cada um escolhe ser <b>jogador</b> ou <b>técnico</b>, e a temporada avança rodada a rodada quando todos dão Pronto. Clássicos entre amigos, propostas entre vocês, tabela e artilharia ao vivo.</p>
+    const ls = wList();
+    return `<div class="onlwrap"><div class="card stack onlhero"><h2>Liga online com amigos</h2><p class="mut">Até 8 amigos na mesma liga. Cada um escolhe ser <b>jogador</b> ou <b>técnico</b>, e a temporada avança rodada a rodada quando todos dão Pronto. A liga fica salva no aparelho de <b>todos</b>: se quem abriu não estiver online, qualquer amigo abre a liga e vira o anfitrião.</p>
       <label class="lbl" for="onl-name">Seu nome na liga</label><input id="onl-name" class="input" maxlength="18" value="${h(myName())}" placeholder="Seu apelido">
-      <div class="grid2"><div class="card stack"><b>Criar liga</b><p class="mut" style="font-size:13px">Você é o anfitrião: a liga fica salva no seu aparelho e precisa estar aberta para os amigos jogarem.</p><button class="btn primary" data-onl="create">Criar nova liga</button>${sv ? `<button class="btn" data-onl="resume">Continuar liga ${h(sv.code)} · ${h(LDEF[sv.lg].n)} ${sv.season}</button>` : ''}</div>
-      <div class="card stack"><b>Entrar numa liga</b><p class="mut" style="font-size:13px">Digite o código de 5 letras que o anfitrião passou.</p><input id="onl-code" class="input" maxlength="5" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-onl="join">Entrar</button></div></div>
-      ${S.msg ? `<p class="onlerr">${h(S.msg)}</p>` : ''}${S.role === 'guest' && !S.up ? `<button class="btn" data-onl="rejoin">Reconectar</button>` : ''}</div></div>`;
+      ${ls.length ? `<div class="card stack"><b>Suas ligas</b>${ls.map(w => `<div class="onlrow onlsaved"><span class="chip acc">${h(w.code)}</span><b>${h(LDEF[w.lg] ? LDEF[w.lg].n : w.lg)}<small class="mut" style="display:block">Temporada ${w.season} · rodada ${Math.min(w.round + 1, (w.leagues[w.lg] || { rounds: [] }).rounds.length)} · ${Object.values(w.mem).filter(x => x.kind).length} amigos${w.ts ? ' · salva ' + new Date(w.ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</small></b><button class="btn sm primary" data-onl="openl" data-v="${h(w.code)}">Abrir</button></div>`).join('')}<small class="mut">"Abrir" entra na liga se alguém já estiver com ela aberta. Se ninguém estiver, você vira o anfitrião com a sua cópia.</small></div>` : ''}
+      <div class="grid2"><div class="card stack"><b>Criar liga</b><p class="mut" style="font-size:13px">Você cria a liga e passa o código. Todos os amigos guardam uma cópia.</p><button class="btn primary" data-onl="create">Criar nova liga</button></div>
+      <div class="card stack"><b>Entrar numa liga</b><p class="mut" style="font-size:13px">Digite o código de 5 letras.</p><input id="onl-code" class="input" maxlength="5" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center"><button class="btn primary" data-onl="join">Entrar</button></div></div>
+      ${S.msg ? `<p class="onlerr">${h(S.msg)}</p>` : ''}${S.canHost ? `<button class="btn primary" data-onl="takeover">👑 Abrir como anfitrião</button>` : ''}${S.role === 'guest' && !S.up && !S.canHost ? `<button class="btn" data-onl="rejoin">Reconectar</button>` : ''}</div></div>`;
   }
   function createHtml() {
     return `<div class="onlwrap"><div class="card stack"><h2>Escolha a liga</h2><p class="mut">Todos os amigos vão jogar nesta liga. Código da sala: <b class="acc" style="font-size:22px;letter-spacing:.15em">${h(S.code)}</b></p>
@@ -11644,7 +11666,8 @@ const ONL = (function () {
     switch (a) {
       case 'exit': if (S.live) return; show('s-menu'); break;
       case 'create': if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } W = null; S.msg = ''; hostOpen(); render(); break;
-      case 'resume': { const sv = wLoad(); if (!sv) return; hostOpen(sv); broadcast(); render(); break; }
+      case 'openl': { if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } openLeague(val); break; }
+      case 'takeover': { const cp = wLoad(S.code); if (!cp) return; S.canHost = false; S.msg = ''; hostOpen(cp); broadcast(); render(); break; }
       case 'lg': wNew(val); broadcast(); break;
       case 'join': { const c = ($o('#onl-code') || {}).value || ''; if (!myName()) { S.msg = 'Digite seu nome primeiro.'; return render(); } if (c.trim().length < 5) { S.msg = 'Digite o código de 5 letras.'; return render(); } guestJoin(c); break; }
       case 'rejoin': guestJoin(S.code); break;
@@ -11690,7 +11713,8 @@ const ONL = (function () {
       link(id) { const l = { id: null, send: m => { (window.__onlOut = window.__onlOut || []).push({ to: id, m: JSON.parse(JSON.stringify(m)) }); } }; l.key = id; S.links.push(l); return true; },
       hostRecv(id, m) { const l = S.links.find(x => x.key === id); hostRecv(l, m); },
       guest(code, name) { S.test = true; try { localStorage.setItem(LSNAME, name); } catch (e) { } guestJoin(code); S.msg = ''; S.up = { send: x => { (window.__onlOut = window.__onlOut || []).push({ m: JSON.parse(JSON.stringify(x)) }); } }; S.up.send({ t: 'hi', id: myId, name }); },
-      guestRecv, myId: () => myId, send, liveEnd } };
+      guestRecv, myId: () => myId, send, liveEnd, copies: () => S.copies || {}, open: openLeague, reset() { netReset(); S.role = null; S.v = null; W = null; },
+      hiAgain() { const cp = wLoad(S.code); S.up.send({ t: 'hi', id: myId, name: myName(), ver: cp ? cp.ver || 0 : 0 }); } } };
 })();
 
 </script>

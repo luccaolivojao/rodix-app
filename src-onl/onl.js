@@ -48,22 +48,30 @@ const ONL = (function () {
     fill((q, pos) => q.pos === pos); for (let r = 0; r < 3; r++) fill((q, pos) => (POS_NEAR[pos] || [])[r] === q.pos); fill((q, pos) => (pos === 'GOL') === (q.pos === 'GOL')); fill(() => true);
     return slots.map((_, i) => res[i] || null).filter(Boolean).length ? slots.map((_, i) => res[i] || null) : [];
   }
-  function simFx(f) {
-    const xh = xiFor(f.h), xa = xiFor(f.a), sh = xiStr(xh) + 2.2, sa = xiStr(xa);
+  function fxRatesO(f) {
+    const xh = f._x[0].map(pl).filter(Boolean), xa = f._x[1].map(pl).filter(Boolean), sh = xiStr(xh) + 2.2, sa = xiStr(xa);
     let lh = clamp(1.4 * Math.exp((sh - sa) / 16), 0.15, 4.5), la = clamp(1.12 * Math.exp((sa - sh) / 16), 0.15, 4.5);
     const th = W.ctl[f.h] && MG_TAC[W.mem[W.ctl[f.h]].tac], ta = W.ctl[f.a] && MG_TAC[W.mem[W.ctl[f.a]].tac];
     if (th) { lh *= th.a; la *= th.d; } if (ta) { la *= ta.a; lh *= ta.d; }
-    f.hg = poisson(lh); f.ag = poisson(la);
-    const gh = simGoals(xh, f.hg), ga = simGoals(xa, f.ag);
-    const mon = new Map(); xh.concat(xa).forEach(p => { if (p.om) mon.set(p.id, p.s.r); });
-    creditXI(xh, f.hg, f.ag, gh); creditXI(xa, f.ag, f.hg, ga);
-    const mins = n => Array.from({ length: n }, () => ri(2, 93)).sort((a, b) => a - b);
-    const mh = mins(f.hg), ma = mins(f.ag);
-    f.ev = gh.map((g, i) => ({ m: mh[i], sd: 0, s: g.s, a: g.a })).concat(ga.map((g, i) => ({ m: ma[i], sd: 1, s: g.s, a: g.a }))).sort((a, b) => a.m - b.m);
-    f.lu = [xh.map(p => p.id), xa.map(p => p.id)]; f.rt = {};
-    mon.forEach((r0, id) => { f.rt[id] = Math.round((W.players[id].s.r - r0) * 10) / 10; });
-    return f;
+    return { xh, xa, lh, la };
   }
+  const minsIn = (n, a, b) => Array.from({ length: n }, () => ri(a, b)).sort((x, y) => x - y);
+  function prepFx(f) {
+    f._x = [xiFor(f.h).map(p => p.id), xiFor(f.a).map(p => p.id)]; const R = fxRatesO(f);
+    const g = [poisson(R.lh * .5), poisson(R.la * .5)], s1 = [simGoals(R.xh, g[0]), simGoals(R.xa, g[1])], m1 = [minsIn(g[0], 2, 45), minsIn(g[1], 2, 45)];
+    f._h1 = s1.map((gs, sd) => gs.map((x, i) => ({ m: m1[sd][i], sd, s: x.s, a: x.a }))).flat().sort((a, b) => a.m - b.m);
+  }
+  function finFx(f) {
+    const R = fxRatesO(f), g2 = [poisson(R.lh * .5), poisson(R.la * .5)], m2 = [minsIn(g2[0], 46, 93), minsIn(g2[1], 46, 93)];
+    const e2 = [simGoals(R.xh, g2[0]), simGoals(R.xa, g2[1])].map((gs, sd) => gs.map((x, i) => ({ m: m2[sd][i], sd, s: x.s, a: x.a }))).flat();
+    f.ev = f._h1.concat(e2).sort((a, b) => a.m - b.m); f.hg = f.ev.filter(e => e.sd === 0).length; f.ag = f.ev.filter(e => e.sd === 1).length;
+    const r0 = new Map(); R.xh.concat(R.xa).forEach(p => r0.set(p.id, p.s.r));
+    const gl = sd => f.ev.filter(e => e.sd === sd).map(e => ({ s: e.s, a: e.a }));
+    creditXI(R.xh, f.hg, f.ag, gl(0)); creditXI(R.xa, f.ag, f.hg, gl(1));
+    f.lu = f._x; f.rt = {}; f.ra = {}; r0.forEach((v, id) => { const d = Math.round((W.players[id].s.r - v) * 10) / 10; f.ra[id] = d; if (W.players[id].om) f.rt[id] = d; });
+    delete f._x; delete f._h1; return f;
+  }
+  function simFx(f) { prepFx(f); return finFx(f); }
   function trainWeek(m) {
     const p = W.players[m.pid]; if (!p || !p.a) return;
     const T = TRAIN[m.focus] || TRAIN.fin, room = Math.max(0, (p.pot || 90) - p.ovr), sp = p.age <= 21 ? 1 : p.age <= 25 ? .75 : p.age <= 29 ? .45 : .2;
@@ -78,19 +86,23 @@ const ONL = (function () {
     W.ooff.push({ id: 'o' + (W.nOff++), k: 'ai', to: m.id, pid: p.id, cid: c.id, fee: valueOf(p), rd: W.round });
     onews(c.name + ' fez proposta por ' + fullName(p) + '.');
   }
-  function simRound() {
+  function roundA() {
+    const rd = L().rounds[W.round]; if (!rd) return null;
+    withW(() => { Object.values(W.mem).forEach(m => { if (m.kind === 'pl') trainWeek(m); }); Object.values(W.players).forEach(p => { if (p.inj > 0) p.inj--; }); rd.forEach(prepFx); });
+    return rd;
+  }
+  function simRound() { if (roundA()) roundB(); }
+  function roundB() {
     const rd = L().rounds[W.round]; if (!rd) return;
     withW(() => {
-      Object.values(W.mem).forEach(m => { if (m.kind === 'pl') trainWeek(m); });
-      Object.values(W.players).forEach(p => { if (p.inj > 0) p.inj--; });
-      rd.forEach(simFx);
+      rd.forEach(finFx);
       const rep = {};
       Object.values(W.mem).forEach(m => {
         if (m.kind === 'pl' && m.pid) {
           const p = W.players[m.pid], f = rd.find(x => x.h === p.club || x.a === p.club); if (!f) return;
           const sd = f.h === p.club ? 0 : 1, st = f.lu[sd].includes(p.id), g = f.ev.filter(e => e.s === p.id).length, a = f.ev.filter(e => e.a === p.id).length;
           rep[m.id] = { k: 'pl', f: [f.h, f.a, f.hg, f.ag], st, r: f.rt[p.id] || null, g, a };
-          if (!st) { p.bench = (p.bench || 0) + 1; } else p.bench = 0;
+          if (!st) { p.bench = (p.bench || 0) + 1; if (p.bench === 3) { const cm = W.ctl[p.club] && W.mem[W.ctl[p.club]]; sys('😤 ' + m.name + ' está há 3 rodadas no banco' + (cm ? ' e cobra ' + cm.name + '.' : '.')); onews(fullName(p) + ' está insatisfeito com a falta de minutos.', 'bad'); } } else p.bench = 0;
           if (g >= 2) sys('⚽ ' + m.name + ' marcou ' + g + ' gols!'); else if (g === 1) sys('⚽ ' + m.name + ' marcou.');
           if (st && rnd() < .025) { p.inj = ri(1, 3); rep[m.id].inj = p.inj; onews(fullName(p) + ' se machucou (' + p.inj + ' rodada' + (p.inj > 1 ? 's' : '') + ').', 'bad'); }
           aiOffersFor(m);
@@ -106,7 +118,11 @@ const ONL = (function () {
       });
       const fr = rd.filter(f => W.ctl[f.h] && W.ctl[f.a]);
       fr.forEach(f => { const a = W.mem[W.ctl[f.h]], b = W.mem[W.ctl[f.a]]; onews(`Clássico dos amigos: ${club(f.h).name} ${f.hg} × ${f.ag} ${club(f.a).name} (${a.name} × ${b.name}).`, 'good'); });
-      W.last = { r: W.round, rep }; W.lastFx = rd.map(f => ({ h: f.h, a: f.a, hg: f.hg, ag: f.ag, ev: f.ev || [] })); W.round++;
+      const best = rd.map(f => Object.entries(f.ra || {})).flat().map(([id, r]) => [id, r]).sort((a, b) => b[1] - a[1]);
+      const pickPos = (ps, n) => best.filter(([id]) => ps.includes(W.players[id].pos)).slice(0, n);
+      const xi = [].concat(pickPos(['GOL'], 1), pickPos(['ZAG', 'LAT'], 4), pickPos(['VOL', 'MEI'], 3), pickPos(['PON', 'ATA'], 3));
+      if (best[0]) { const cp = W.players[best[0][0]]; if (cp.om && W.mem[cp.om]) sys('🌟 ' + W.mem[cp.om].name + ' foi o craque da rodada (' + best[0][1].toFixed(1) + ')!'); }
+      W.last = { r: W.round, rep, best: { cr: best[0] || null, xi } }; W.lastFx = rd.map(f => ({ h: f.h, a: f.a, hg: f.hg, ag: f.ag, ev: f.ev || [] })); W.round++;
       Object.values(W.mem).forEach(m => { m.ready = false; });
       if (W.round >= L().rounds.length) seasonEnd();
     });
@@ -150,6 +166,8 @@ const ONL = (function () {
           break; }
         case 'newclub': { if (m.kind !== 'mg' || m.cid) break; const c = W.clubs[a.cid]; if (!c || W.ctl[c.id] || (m.fired && c.rep > m.fired)) break; m.cid = c.id; W.ctl[c.id] = mid; m.conf = 55; m.sel = []; sys('📋 ' + m.name + ' assumiu o ' + c.name + '.'); break; }
         case 'ready': m.ready = !!a.v; break;
+        case 'ht': if (S.ht && S.ht.need.has(mid) && MG_TAC[a.tac]) { m.tac = a.tac; S.ht.got.add(mid); if (a.tac !== 'keep') sys('🗣️ ' + m.name + ' mudou para ' + MG_TAC[a.tac].n.toLowerCase() + ' no intervalo.'); if ([...S.ht.need].every(x => S.ht.got.has(x)) && Date.now() - S.ht.t0 > HT_ANIM()) setTimeout(hostFinish, 300); } break;
+        case 'kick': if (mid === W.host && a.id !== W.host && W.mem[a.id] && !W.mem[a.id].on) { const k = W.mem[a.id]; if (k.cid) delete W.ctl[k.cid]; if (k.pid && W.players[k.pid]) delete W.players[k.pid].om; sys('🚪 ' + k.name + ' foi removido da liga.'); delete W.mem[a.id]; } break;
         case 'focus': if (TRAIN[a.k]) m.focus = a.k; break;
         case 'list': m.list = !!a.v; if (m.list) onews(m.name + ' pediu para ser negociado.'); break;
         case 'tac': if (MG_FORMS[a.form]) { if (m.form !== a.form) m.sel = []; m.form = a.form; } if (MG_TAC[a.tac]) m.tac = a.tac; break;
@@ -218,7 +236,7 @@ const ONL = (function () {
   function hostRecv(l, m) {
     if (!m || !W) return;
     if (m.t === 'hi') { if (act(m.id, { t: 'hi', name: m.name }) === 'full') { l.send({ t: 'full' }); return; } l.id = m.id; broadcast(); return; }
-    if (m.t === 'act' && l.id) { if (m.a.t === 'start') return; act(l.id, m.a); broadcast(); maybeAuto(); }
+    if (m.t === 'act' && l.id) { if (m.a.t === 'start' || m.a.t === 'multi' || m.a.t === 'kick') return; act(l.id, m.a); broadcast(); maybeAuto(); }
   }
   function guestJoin(code) {
     netReset(); S.role = 'guest'; S.code = (code || '').toUpperCase().trim(); S.v = null; S.msg = 'Conectando…'; render();
@@ -227,26 +245,38 @@ const ONL = (function () {
     const peer = new Peer({ debug: 0 }); S.peer = peer;
     peer.on('open', () => { const conn = peer.connect('rodixliga-' + S.code, { serialization: 'json', reliable: true });
       conn.on('open', () => { S.up = { send: x => { if (conn.open) conn.send(x); }, close: () => conn.close() }; S.up.send({ t: 'hi', id: myId, name: myName() }); S.msg = ''; });
-      conn.on('data', guestRecv); const cl = () => { if (S.role === 'guest') { S.up = null; S.msg = 'Conexão com o anfitrião caiu. Toque em Reconectar.'; render(); } }; conn.on('close', cl); conn.on('error', cl); });
+      conn.on('data', guestRecv); const cl = () => { if (S.role === 'guest' && S.up) { S.up = null; S.msg = 'Conexão caiu. Reconectando…'; render(); clearTimeout(S.rt); S.rt = setTimeout(() => { if (S.role === 'guest' && !S.up && curScreen === 's-onl') guestJoin(S.code); }, 4000); } }; conn.on('close', cl); conn.on('error', cl); });
     peer.on('error', e => { S.msg = e && e.type === 'peer-unavailable' ? 'Liga não encontrada. O anfitrião precisa estar com a liga aberta.' : 'Erro de conexão: ' + ((e && e.type) || 'rede'); render(); });
     setTimeout(() => { if (S.role === 'guest' && !S.up) { S.msg = 'Não conectou. Confira o código e a internet.'; render(); } }, 15000);
   }
   function guestRecv(m) { if (!m) return; if (m.t === 'st') recvState(m); else if (m.t === 'live') liveStart(m); else if (m.t === 'full') { S.msg = 'A liga está cheia (8 pessoas).'; render(); } }
-  function send(a) { if (S.role === 'host') { if (a.t === 'start') return hostStartRound(); act(myId, a); broadcast(); maybeAuto(); } else if (S.up) S.up.send({ t: 'act', a }); }
+  function send(a) { if (S.role === 'host') { if (a.t === 'start') return hostStartRound(); if (a.t === 'multi') return hostMulti(a.n || 5); act(myId, a); broadcast(); maybeAuto(); } else if (S.up) S.up.send({ t: 'act', a }); }
   function maybeAuto() { }
+  const HT_ANIM = () => S.test ? 400 : 11000, HT_WAIT = () => S.test ? 300 : 12000;
+  function mgIn(f) { return [W.ctl[f.h], W.ctl[f.a]].filter(Boolean); }
+  function relFx(f) { return Object.values(W.mem).some(m => m.cid === f.h || m.cid === f.a || (m.pid && W.players[m.pid] && (W.players[m.pid].club === f.h || W.players[m.pid].club === f.a))); }
   function hostStartRound() {
-    if (!W || S.live) return; const r0 = W.round, fx = (W.leagues[W.lg].rounds[r0] || []).slice(); if (!fx.length) return; simRound();
-    const rel = fx.filter(f => Object.values(W.mem).some(m => m.cid === f.h || m.cid === f.a || (m.pid && W.players[m.pid] && (f.lu || [[], []]).some(x => x.includes(m.pid)))) || W.ctl[f.h] || W.ctl[f.a]);
-    const others = fx.filter(f => !rel.includes(f));
-    const msg = { t: 'live', r: r0, season: W.round === 0 ? W.season - 1 : W.season, fx: rel.concat(others).map(f => ({ h: f.h, a: f.a, hg: f.hg, ag: f.ag, ev: f.ev || [], rel: rel.includes(f) })) };
-    S.links.forEach(l => { try { l.send(msg); } catch (e) { } });
-    broadcast(); liveStart(msg);
+    if (!W || S.live || S.ht) return; const r0 = W.round, rd = roundA(); if (!rd) return; const fx = rd.slice();
+    const rel = fx.filter(relFx), oth = fx.filter(f => !rel.includes(f)), mg = [].concat(...rel.map(mgIn));
+    S.ht = { r0, fx, need: new Set(mg), got: new Set(), t0: Date.now() };
+    const msg = { t: 'live', half: 1, r: r0, fx: rel.concat(oth).map(f => ({ h: f.h, a: f.a, ev: f._h1, rel: rel.includes(f), mg: mgIn(f) })) };
+    S.links.forEach(l => { try { l.send(msg); } catch (e) { } }); liveStart(msg);
+    S.ht.timer = setTimeout(hostFinish, HT_ANIM() + HT_WAIT());
   }
+  function hostFinish() {
+    if (!W || !S.ht) return; const H = S.ht; clearTimeout(H.timer); S.ht = null;
+    const rel = H.fx.filter(relFx); roundB(); wSave();
+    const msg = { t: 'live', half: 2, r: H.r0, fx: rel.concat(H.fx.filter(f => !rel.includes(f))).map(f => ({ h: f.h, a: f.a, ev: f.ev || [], rel: rel.includes(f), mg: [] })) };
+    S.links.forEach(l => { try { l.send(msg); } catch (e) { } }); broadcast(); liveStart(msg);
+  }
+  function hostMulti(n) { if (!W || S.live || S.ht) return; let k = 0; for (; k < n && W.round < L().rounds.length; k++) { const s0 = W.season; simRound(); if (W.season !== s0) { k++; break; } } broadcast(); toast(k + ' rodada' + (k > 1 ? 's' : '') + ' simulada' + (k > 1 ? 's' : '') + '.'); }
   /* ---------- visão do cliente ---------- */
   function recvState(s) {
     const P = {}; s.pl.forEach(a => { P[a[0]] = { id: a[0], fn: a[1], ln: a[2], pos: a[3], age: a[4], ovr: a[5], pot: a[6], club: a[7], nat: a[8], ap: a[9], g: a[10], as: a[11], rs: a[12], om: a[13], inj: a[14], num: a[15], a: a[16] || null }; });
     const C = {}; s.clubs.forEach(c => { C[c.id] = c; c.sq = []; }); Object.values(P).forEach(p => { if (C[p.club]) C[p.club].sq.push(p.id); });
-    S.v = Object.assign({}, s, { P, C }); if (!S.live) render();
+    const before = S.v ? (S.v.off || []).filter(o => o.to === myId).length : 0, after = (s.off || []).filter(o => o.to === myId).length;
+    S.v = Object.assign({}, s, { P, C }); if (after > before) { try { sfx('ok'); navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) { } toast('Nova proposta no Mercado!'); }
+    if (!S.live) render();
   }
   const V = () => S.v, me = () => S.v && S.v.mem[myId], vP = id => S.v.P[id], vC = id => S.v.C[id];
   function vTable() {
@@ -313,14 +343,15 @@ const ONL = (function () {
     if (v.round >= v.nr) card = `<div class="card"><b>Temporada encerrada.</b></div>`;
     else if (f) { const opp = f[0] === cid ? f[1] : f[0], om = memOf(opp) || mems.find(x => x.kind === 'pl' && vP(x.pid) && vP(x.pid).club === opp);
       card = `<div class="card next onlnext"><span class="lbl">Próxima partida · rodada ${v.round + 1}${om ? ` · <b class="acc">Clássico contra ${h(om.name)}</b>` : ''}</span><div class="fixture"><div class="tm">${bdg(f[0], 64)}<b>${h(vC(f[0]).name)}</b><small>${memOf(f[0]) ? '📋 ' + h(memOf(f[0]).name) : 'Força ' + Math.round(cAvg(f[0]))}</small></div><div class="vs">×</div><div class="tm">${bdg(f[1], 64)}<b>${h(vC(f[1]).name)}</b><small>${memOf(f[1]) ? '📋 ' + h(memOf(f[1]).name) : 'Força ' + Math.round(cAvg(f[1]))}</small></div></div>
-      <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ${m.ready ? '' : 'primary'}" data-onl="ready">${m.ready ? '✓ Pronto (toque para desfazer)' : 'Estou pronto'}</button>${S.role === 'host' ? `<button class="btn ${allR ? 'primary' : 'ghost'}" data-onl="start">${allR ? '▶ Jogar rodada' : '▶ Jogar mesmo assim'}</button>` : ''}</div><small class="mut" style="text-align:center;display:block;margin-top:6px">Seu clube: ${pos}º lugar</small></div>`; }
+      <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ${m.ready ? '' : 'primary'}" data-onl="ready">${m.ready ? '✓ Pronto (toque para desfazer)' : 'Estou pronto'}</button>${S.role === 'host' ? `<button class="btn ${allR ? 'primary' : 'ghost'}" data-onl="start">${allR ? '▶ Jogar rodada' : '▶ Jogar mesmo assim'}</button><button class="btn ghost" data-onl="multi" title="Simula 5 rodadas sem transmissão">⏩ 5 rodadas</button>` : ''}</div><small class="mut" style="text-align:center;display:block;margin-top:6px">Seu clube: ${pos}º lugar</small></div>`; }
     const ready = `<div class="card stack"><span class="lbl">Quem está pronto</span><div class="onlmems">${mems.filter(x => x.kind).map(x => `<span class="onlmem ${x.ready ? 'ok' : ''} ${x.on ? '' : 'off'}"><i></i>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small>${x.on ? (x.ready ? 'pronto' : 'decidindo') : 'offline'}</small></span>`).join('')}</div>${S.role === 'host' ? '' : '<small class="mut">O anfitrião começa a rodada quando todos estiverem prontos.</small>'}</div>`;
     const rd = v.rd[v.round] || [], fr = rd.filter(x => (memOf(x[0]) || mems.some(y => y.kind === 'pl' && vP(y.pid) && vP(y.pid).club === x[0])) && (memOf(x[1]) || mems.some(y => y.kind === 'pl' && vP(y.pid) && vP(y.pid).club === x[1])));
     const rep = v.last && v.last.rep && v.last.rep[myId];
     let last = '';
     if (rep) { const [a, b, x, y] = rep.f; last = `<div class="card stack onlrep"><span class="lbl">Sua última rodada</span>${fxLine(rep.f, 1)}${rep.k === 'pl' ? `<div class="onlstats"><span><b>${rep.st ? 'Titular' : 'Banco'}</b>escalação</span><span><b style="color:${rep.r ? attrCol(rep.r * 10) : ''}">${rep.r ? rep.r.toFixed(1) : '–'}</b>nota</span><span><b>${rep.g}</b>gols</span><span><b>${rep.a}</b>assist.</span></div>${rep.inj ? `<p class="onlerr">Lesão: fora por ${rep.inj} rodada(s).</p>` : ''}` : `<div class="onlstats"><span><b style="color:${rep.dc >= 0 ? '#3fc27a' : '#ff6b6b'}">${rep.dc >= 0 ? '+' : ''}${rep.dc}</b>diretoria</span><span><b>${rep.conf}%</b>confiança</span><span><b>${money(rep.inc)}</b>receita</span></div>${rep.fired ? '<p class="onlerr">Você foi demitido. Escolha um novo clube.</p>' : ''}`}</div>`; }
+    const B = v.last && v.last.best, sel = B && B.xi && B.xi.length ? `<div class="card stack"><span class="lbl">Seleção da rodada ${v.last.r + 1}</span><div class="onlxi">${B.xi.map(([id, r]) => { const p = vP(id); return p ? `<span class="${p.om ? 'fr' : ''}"><i>${p.pos}</i><b>${h(nm(p))}</b><em style="color:${attrCol(r * 10)}">${r.toFixed(1)}</em></span>` : ''; }).join('')}</div></div>` : '';
     const news = `<div class="card stack"><span class="lbl">Notícias da liga</span>${v.news.slice(0, 8).map(n => `<p class="onlnews ${n.c}">${h(n.t)}</p>`).join('') || '<p class="mut">Nada ainda.</p>'}</div>`;
-    return `<div class="onlcols"><div class="stack">${card}${fr.length ? `<div class="card stack"><span class="lbl">Clássicos dos amigos nesta rodada</span>${fr.map(x => fxLine(x, 1)).join('')}</div>` : ''}${last}</div><div class="stack">${ready}${news}</div></div>`;
+    return `<div class="onlcols"><div class="stack">${card}${sel}${fr.length ? `<div class="card stack"><span class="lbl">Clássicos dos amigos nesta rodada</span>${fr.map(x => fxLine(x, 1)).join('')}</div>` : ''}${last}</div><div class="stack">${ready}${news}</div></div>`;
   }
   function vEu() {
     const v = V(), m = me();
@@ -362,26 +393,40 @@ const ONL = (function () {
     const score = x => { if (x.kind === 'pl') { const p = vP(x.pid); return p ? (p.ap ? p.rs / p.ap : 0) * 10 + p.g * 2 + p.as + x.titles * 40 : 0; } const T = vTable(), i = T.findIndex(r => r.c === x.cid); return i >= 0 ? (T[i].p ? T[i].pts / T[i].p * 30 : 0) + x.titles * 40 : x.titles * 40; };
     const rk = ms.map(x => ({ x, s: score(x) })).sort((a, b) => b.s - a.s);
     const chat = v.chat.map(c => c.f ? `<p class="${c.f === myId ? 'me' : ''}"><b>${h((v.mem[c.f] || {}).name || '?')}:</b> ${h(c.t)}</p>` : `<p class="sys">${h(c.t)}</p>`).join('');
-    return `<div class="onlcols"><div class="stack"><div class="card stack"><span class="lbl">Ranking dos amigos</span>${rk.map((r, i) => { const x = r.x, p = x.kind === 'pl' && vP(x.pid), cid = memClub(x); return `<div class="onlrow"><span class="onlrk">${i + 1}</span>${cid ? bdg(cid, 24) : ''}<b>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small class="mut" style="display:block">${x.kind === 'pl' ? (p ? POSN[p.pos] + ' · OVR ' + p.ovr + ' · ' + p.g + ' gols' : '') : (cid ? 'Técnico do ' + h(vC(cid).name) : 'Sem clube')}${x.titles ? ' · 🏆×' + x.titles : ''}</small></b><span class="v">${Math.round(r.s)}</span></div>`; }).join('')}</div>
+    return `<div class="onlcols"><div class="stack"><div class="card stack"><span class="lbl">Ranking dos amigos</span>${rk.map((r, i) => { const x = r.x, p = x.kind === 'pl' && vP(x.pid), cid = memClub(x); return `<div class="onlrow"><span class="onlrk">${i + 1}</span>${cid ? bdg(cid, 24) : ''}<b>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small class="mut" style="display:block">${x.kind === 'pl' ? (p ? POSN[p.pos] + ' · OVR ' + p.ovr + ' · ' + p.g + ' gols' : '') : (cid ? 'Técnico do ' + h(vC(cid).name) : 'Sem clube')}${x.titles ? ' · 🏆×' + x.titles : ''}</small></b><span class="v">${Math.round(r.s)}</span>${S.role === 'host' && !x.on && x.id !== v.host ? `<button class="btn sm ghost" data-onl="kick" data-v="${x.id}">Remover</button>` : ''}</div>`; }).join('')}</div>
       ${v.hall.length ? `<div class="card stack"><span class="lbl">Galeria da liga</span>${v.hall.map(x => `<p><b>${x.s}</b> · 🏆 ${h(x.champ)} · ⚽ ${h(x.top)}<br><small class="mut">Melhor jogador amigo: ${h(x.bp)} · Melhor técnico amigo: ${h(x.bm)}</small></p>`).join('')}</div>` : ''}</div>
       <div class="card stack onlchat"><span class="lbl">Resenha</span><div id="onl-chatlog" class="onlchatlog">${chat || '<p class="mut">Mande a primeira provocação.</p>'}</div><div class="row" style="gap:6px;flex-wrap:wrap">${['⚽', '🔥', '😂', '😭', '👏', 'Vai perder!', 'Bora!'].map(e => `<button class="btn sm ghost" data-onl="quick" data-v="${h(e)}">${h(e)}</button>`).join('')}</div><div class="row" style="gap:6px"><input id="onl-msg" class="input" maxlength="140" placeholder="Escreva para a liga"><button class="btn primary" data-onl="chat">Enviar</button></div></div></div>`;
   }
   /* ---------- rodada ao vivo ---------- */
   function liveStart(m) {
-    S.live = m; const v = V(); let ov = $o('#onl-live'); if (!ov) { ov = document.createElement('div'); ov.id = 'onl-live'; document.body.appendChild(ov); }
-    const t0 = performance.now(), DUR = 22000; ov.hidden = false;
+    const v = V(); let ov = $o('#onl-live'); if (!ov) { ov = document.createElement('div'); ov.id = 'onl-live'; document.body.appendChild(ov); }
+    ov.hidden = false; try { navigator.vibrate && navigator.vibrate(60); } catch (e) { }
+    const L0 = S.live && S.live.r === m.r ? S.live : null; S.live = m; m.htc = L0 ? L0.htc : null;
+    const t0 = performance.now(), DUR = S.test ? 400 : 11000, a0 = m.half === 2 ? 45 : 0, a1 = m.half === 2 ? 93 : 45;
     const nmOf = id => { const p = v && v.P[id]; return p ? nm(p) : ''; };
-    const rel = m.fx.filter(f => f.rel), oth = m.fx.filter(f => !f.rel);
+    const rel = m.fx.filter(f => f.rel), oth = m.fx.filter(f => !f.rel), myF = m.half === 1 ? rel.find(f => f.mg.includes(myId)) : null;
+    let htEnd = 0;
     const draw = () => {
-      if (S.live !== m) return; const k = Math.min(1, (performance.now() - t0) / DUR), min = Math.round(k * 93);
-      const row = (f, big) => { const ev = f.ev.filter(e => e.m <= min), hg = ev.filter(e => e.sd === 0).length, ag = ev.filter(e => e.sd === 1).length, ln = ev.slice(-2).reverse().map(e => `⚽ ${e.m}' ${h(nmOf(e.s))}`).join(' · '), hot = ev.length && min - ev[ev.length - 1].m < 4;
+      if (S.live !== m) return; const k = Math.min(1, (performance.now() - t0) / DUR), min = Math.round(a0 + (a1 - a0) * k);
+      const row = (f, big) => { const ev = f.ev.filter(e => e.m <= min), hg = ev.filter(e => e.sd === 0).length, ag = ev.filter(e => e.sd === 1).length, ln = ev.slice(-2).reverse().map(e => `⚽ ${e.m}' ${h(nmOf(e.s))}`).join(' · '), hot = ev.length && min - ev[ev.length - 1].m < 4 && k < 1;
         return `<div class="olrow ${big ? 'big' : ''} ${hot ? 'hot' : ''}"><span class="t r">${h(vC(f.h) ? vC(f.h).name : '')} ${bdg(f.h, big ? 26 : 18)}</span><b>${hg} – ${ag}</b><span class="t">${bdg(f.a, big ? 26 : 18)} ${h(vC(f.a) ? vC(f.a).name : '')}</span>${big ? `<small>${ln}</small>` : ''}</div>`; };
-      ov.innerHTML = `<div class="olbox"><div class="olhead"><b>RODADA ${m.r + 1} · AO VIVO</b><span class="olmin">${min >= 93 ? 'FIM' : min + "'"}</span></div><div class="olbar"><i style="width:${k * 100}%"></i></div>${rel.map(f => row(f, 1)).join('')}${oth.length ? `<div class="lbl" style="margin:8px 0 4px">Outros jogos</div>${oth.map(f => row(f, 0)).join('')}` : ''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ${k >= 1 ? 'primary' : 'ghost'}" data-onl="liveskip">${k >= 1 ? 'Ver como foi' : 'Pular'}</button></div></div>`;
-      if (k < 1) requestAnimationFrame(() => setTimeout(draw, 250));
+      let foot = '';
+      if (k >= 1 && m.half === 1) {
+        if (!htEnd) htEnd = performance.now() + (S.test ? 300 : 12000); const left = Math.max(0, Math.ceil((htEnd - performance.now()) / 1000));
+        foot = myF ? `<div class="olht"><b>Intervalo: mude o estilo para o 2º tempo</b><div class="seg onlseg">${Object.keys(MG_TAC).map(t => `<button data-onl="ht" data-v="${t}" aria-pressed="${(m.htc || (me() && me().tac)) === t}">${MG_TAC[t].n}</button>`).join('')}</div><small class="mut">${m.htc ? 'Escolha enviada. ' : ''}O 2º tempo começa em ${left}s.</small></div>` : `<div class="olht"><b>Intervalo</b><small class="mut">Os técnicos estão ajustando os times… ${left}s</small></div>`;
+        if (!left && performance.now() > htEnd + 10000) foot += `<div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost" data-onl="liveforce">O anfitrião não respondeu. Fechar</button></div>`;
+      } else if (k >= 1) foot = `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" data-onl="liveskip">Ver como foi</button></div>${bestHtml()}`;
+      ov.innerHTML = `<div class="olbox"><div class="olhead"><b>RODADA ${m.r + 1} · AO VIVO</b><span class="olmin">${k >= 1 ? (m.half === 1 ? 'INTERVALO' : 'FIM') : min + "'"}</span></div><div class="olbar"><i style="width:${(a0 + (a1 - a0) * k) / 93 * 100}%"></i></div>${rel.map(f => row(f, 1)).join('')}${foot}${oth.length ? `<div class="lbl" style="margin:8px 0 4px">Outros jogos</div>${oth.map(f => row(f, 0)).join('')}` : ''}</div>`;
+      if (k < 1 || (m.half === 1)) setTimeout(() => requestAnimationFrame(draw), k < 1 ? 250 : 500);
     };
     draw();
   }
-  function liveEnd() { S.live = null; const ov = $o('#onl-live'); if (ov) ov.hidden = true; S.tab = 'rod'; render(); }
+  function bestHtml() {
+    const v = V(), B = v && v.last && v.last.best; if (!B || !B.cr) return '';
+    const p = v.P[B.cr[0]]; if (!p) return '';
+    return `<div class="olbest"><span class="lbl">Craque da rodada</span><div class="row" style="gap:10px;justify-content:center">${bdg(p.club, 30)}<b style="font-size:18px">${h(p.fn + ' ' + p.ln)}${p.om ? ' <i class="chip acc">amigo</i>' : ''}</b><b class="olnote" style="color:${attrCol(B.cr[1] * 10)}">${B.cr[1].toFixed(1)}</b></div></div>`;
+  }
+  function liveEnd() { if (S.live && S.live.half === 1) return; S.live = null; const ov = $o('#onl-live'); if (ov) ov.hidden = true; S.tab = 'rod'; render(); }
   /* ---------- cliques ---------- */
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-onl]'); if (!b) return; e.preventDefault(); const a = b.dataset.onl, val = b.dataset.v;
@@ -414,6 +459,10 @@ const ONL = (function () {
       case 'quick': send({ t: 'chat', x: val }); break;
       case 'chat': { const i = $o('#onl-msg'); if (i && i.value.trim()) { send({ t: 'chat', x: i.value }); i.value = ''; } break; }
       case 'liveskip': liveEnd(); break;
+      case 'liveforce': S.live = null; { const ov = $o('#onl-live'); if (ov) ov.hidden = true; } render(); break;
+      case 'ht': if (S.live) { S.live.htc = val; send({ t: 'ht', tac: val }); } break;
+      case 'multi': send({ t: 'multi', n: 5 }); break;
+      case 'kick': if (confirmOnce(b)) send({ t: 'kick', id: val }); break;
     }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'onl-msg') { const i = e.target; if (i.value.trim()) { send({ t: 'chat', x: i.value }); i.value = ''; } } if (e.key === 'Enter' && e.target && e.target.id === 'onl-q') { S.mkt.q = e.target.value; render(); } });

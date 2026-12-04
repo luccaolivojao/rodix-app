@@ -8,6 +8,8 @@ import sys
 n=sys.argv[1]; f=f'/home/claude/work/c{n}.html'; s=open(f).read()
 fb=open('/home/claude/work/fbconfig.js').read() if __import__('os').path.exists('/home/claude/work/fbconfig.js') else ''
 add='<style>\n'+open('/home/claude/work/onl.css').read()+'</style>\n<script>\n/* lz-string 1.5.0 (MIT, pieroxy) */\n'+open('/home/claude/work/lz-string.min.js').read()+'\n'+fb+'\n'+open('/home/claude/work/onl.js').read()+'\n</script>\n'
+s=s.replace("closest('[data-act=\"play\"],[data-act=\"sim\"]')","closest('[data-act=\"play\"],[data-act=\"sim\"],[data-coopplay]')",1)
+s=s.replace("} else show('s-menu'); toast('Partida terminada. De volta à sua carreira.');","} else if (typeof ONL !== 'undefined' && ONL.S.role) ONL.open(); else show('s-menu'); toast('Partida terminada.');",1)
 i=s.rindex('</body>'); s=s[:i]+add+s[i:]; open(f,'w').write(s)
 PY
 echo "coop=$(grep -c 'COOP.guestLoop\|COOP.hostPre' c$N.html) label=$(grep -c "Creators · build $N" c$N.html) onl=$(grep -c 'const ONL = ' c$N.html)"

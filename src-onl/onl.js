@@ -139,7 +139,7 @@ const ONL = (function () {
       const pickPos = (ps, n) => best.filter(([id]) => ps.includes(W.players[id].pos)).slice(0, n);
       const xi = [].concat(pickPos(['GOL'], 1), pickPos(['ZAG', 'LAT'], 4), pickPos(['VOL', 'MEI'], 3), pickPos(['PON', 'ATA'], 3));
       if (best[0]) { const cp = W.players[best[0][0]]; if (cp.om && W.mem[cp.om]) sys('🌟 ' + W.mem[cp.om].name + ' foi o craque da rodada (' + best[0][1].toFixed(1) + ')!'); }
-      W.last = { r: W.round, rep, best: { cr: best[0] || null, xi } }; W.lastFx = rd.map(f => ({ h: f.h, a: f.a, hg: f.hg, ag: f.ag, ev: f.ev || [], jog: f.jog || null })); W.played = null; W.round++;
+      W.last = { r: W.round, rep, best: { cr: best[0] || null, xi } }; W.lastFx = rd.map(f => ({ h: f.h, a: f.a, hg: f.hg, ag: f.ag, ev: f.ev || [], jog: f.jog || null })); W.played = null; W.coop = null; W.round++;
       Object.values(W.mem).forEach(m => { m.ready = false; });
       if (W.round >= L().rounds.length) seasonEnd();
     });
@@ -183,6 +183,7 @@ const ONL = (function () {
           break; }
         case 'newclub': { if (m.kind !== 'mg' || m.cid) break; const c = W.clubs[a.cid]; if (!c || W.ctl[c.id] || (m.fired && c.rep > m.fired)) break; m.cid = c.id; W.ctl[c.id] = mid; m.conf = 55; m.sel = []; sys('📋 ' + m.name + ' assumiu o ' + c.name + '.'); break; }
         case 'ready': m.ready = !!a.v; break;
+        case 'coop': { const cid = m.kind === 'pl' ? (W.players[m.pid] || {}).club : m.cid; if (a.code && /^[A-Z]{4}$/.test(a.code)) { W.coop = { r: W.round, by: mid, code: a.code, cid, ts: Date.now() }; sys('👥 ' + m.name + ' abriu uma partida para jogar junto. Quem é do ' + club(cid).name + ' pode entrar!'); } else if (W.coop && W.coop.by === mid) W.coop = null; break; }
         case 'custom': {
           const okHex = x => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x), lk = {}; if (a.look && typeof a.look === 'object') for (const k in a.look) { const n = +a.look[k]; if (/^[a-zA-Z]{2,6}$/.test(k) && Number.isFinite(n) && n >= 0 && n < 40) lk[k] = Math.floor(n); }
           if (a.nick && String(a.nick).trim()) m.name = String(a.nick).trim().slice(0, 18);
@@ -330,7 +331,7 @@ const ONL = (function () {
     const w = W, pl0 = Object.values(w.players).map(p => [p.id, p.fn || '', p.ln || '', p.pos, p.age, p.ovr, p.pot || p.ovr, p.club, p.nat, p.s.ap, p.s.g, p.s.a, Math.round(p.s.r * 10) / 10, p.om || 0, p.inj || 0, p.num || 0, p.om ? p.a : 0, p.om ? (p.look || 0) : 0]);
     return { t: 'st', code: w.code, host: w.host, owner: w.owner || w.host, lg: w.lg, lgn: LDEF[w.lg].n, season: w.season, round: w.round, nr: w.leagues[w.lg].rounds.length,
       clubs: Object.values(w.clubs).map(c => ({ id: c.id, name: c.name, sh: c.sh, c1: c.c1, c2: c.c2, rep: c.rep, pk: c.pk, co: c.co })),
-      pl: pl0, rd: w.leagues[w.lg].rounds.map(r => r.map(f => [f.h, f.a, f.hg, f.ag])), mem: w.mem, ctl: w.ctl, news: w.onews.slice(0, 30), off: w.ooff, chat: w.ochat.slice(-40), hall: w.hall, last: w.last, played: w.played || null,
+      pl: pl0, rd: w.leagues[w.lg].rounds.map(r => r.map(f => [f.h, f.a, f.hg, f.ag])), mem: w.mem, ctl: w.ctl, news: w.onews.slice(0, 30), off: w.ooff, chat: w.ochat.slice(-40), hall: w.hall, last: w.last, played: w.played || null, coop: w.coop || null,
       lastFx: w.lastFx || null };
   }
   function broadcast() { if (!W) return; const s = snap(); S.links.forEach(l => { try { l.send(s); } catch (e) { } }); recvState(s); }
@@ -472,7 +473,7 @@ const ONL = (function () {
     if (v.round >= v.nr) card = `<div class="card"><b>Temporada encerrada.</b></div>`;
     else if (f) { const opp = f[0] === cid ? f[1] : f[0], om = memOf(opp) || mems.find(x => x.kind === 'pl' && vP(x.pid) && vP(x.pid).club === opp);
       card = `<div class="card next onlnext"><span class="lbl">Próxima partida · rodada ${v.round + 1}${om ? ` · <b class="acc">Clássico contra ${h(om.name)}</b>` : ''}</span><div class="fixture"><div class="tm">${bdg(f[0], 64)}<b>${h(vC(f[0]).name)}</b><small>${memOf(f[0]) ? '📋 ' + h(memOf(f[0]).name) : 'Força ' + Math.round(cAvg(f[0]))}</small></div><div class="vs">×</div><div class="tm">${bdg(f[1], 64)}<b>${h(vC(f[1]).name)}</b><small>${memOf(f[1]) ? '📋 ' + h(memOf(f[1]).name) : 'Força ' + Math.round(cAvg(f[1]))}</small></div></div>
-      ${(() => { const pk = v.played && v.played.r === v.round && v.played.map[f[0] + '-' + f[1]]; return pk ? `<p class="onljog">🎮 Partida jogada por <b>${h((v.mem[pk.by] || {}).name)}</b>: ${pk.hg} × ${pk.ag}. Esse placar vale para a rodada.</p>` : `<button class="btn primary onlplay" data-onl="play">🎮 Jogar a partida</button><small class="mut" style="display:block;text-align:center;margin:-4px 0 8px">Jogue os lances com o controle. Se ninguém jogar, a partida é simulada.</small>`; })()}
+      ${(() => { const pk = v.played && v.played.r === v.round && v.played.map[f[0] + '-' + f[1]]; return pk ? `<p class="onljog">🎮 Partida jogada por <b>${h((v.mem[pk.by] || {}).name)}</b>: ${pk.hg} × ${pk.ag}. Esse placar vale para a rodada.</p>` : `<button class="btn primary onlplay" data-onl="play" data-coopplay="1">🎮 Jogar a partida</button>${togetherHtml(cid)}<small class="mut" style="display:block;text-align:center;margin:-4px 0 8px">Jogue os lances com o controle. Se ninguém jogar, a partida é simulada.</small>`; })()}
       <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ${m.ready ? '' : 'primary'}" data-onl="ready">${m.ready ? '✓ Pronto (toque para desfazer)' : 'Estou pronto'}</button>${S.role === 'host' || S.role === 'cloud' ? `<button class="btn ${allR ? 'primary' : 'ghost'}" data-onl="start">${allR ? '▶ Jogar rodada' : '▶ Jogar mesmo assim'}</button><button class="btn ghost" data-onl="multi" title="Simula 5 rodadas sem transmissão">⏩ 5 rodadas</button>` : ''}</div><small class="mut" style="text-align:center;display:block;margin-top:6px">Seu clube: ${pos}º lugar</small></div>`; }
     const ready = `<div class="card stack"><span class="lbl">Quem está pronto</span><div class="onlmems">${mems.filter(x => x.kind).map(x => `<span class="onlmem ${x.ready ? 'ok' : ''} ${x.on ? '' : 'off'}">${(() => { const L2 = memLook(x); return avHtml(L2.l, L2.k, null, 22, false); })()}<i></i>${h(x.name)}${x.id === v.host ? ' 👑' : ''}<small>${x.on ? (x.ready ? 'pronto' : 'decidindo') : 'offline'}</small></span>`).join('')}</div>${S.role === 'cloud' ? '<small class="mut">A rodada começa sozinha quando todos que estão online derem Pronto. Quem estiver offline continua com as escolhas que já fez.</small>' : S.role === 'host' ? '' : '<small class="mut">O anfitrião começa a rodada quando todos estiverem prontos.</small>'}</div>`;
     const rd = v.rd[v.round] || [], fr = rd.filter(x => (memOf(x[0]) || mems.some(y => y.kind === 'pl' && vP(y.pid) && vP(y.pid).club === x[0])) && (memOf(x[1]) || mems.some(y => y.kind === 'pl' && vP(y.pid) && vP(y.pid).club === x[1])));
@@ -527,6 +528,20 @@ const ONL = (function () {
       ${v.hall.length ? `<div class="card stack"><span class="lbl">Galeria da liga</span>${v.hall.map(x => `<p><b>${x.s}</b> · 🏆 ${h(x.champ)} · ⚽ ${h(x.top)}<br><small class="mut">Melhor jogador amigo: ${h(x.bp)} · Melhor técnico amigo: ${h(x.bm)}</small></p>`).join('')}</div>` : ''}</div>
       <div class="card stack onlchat"><span class="lbl">Resenha</span><div id="onl-chatlog" class="onlchatlog">${chat || '<p class="mut">Mande a primeira provocação.</p>'}</div><div class="row" style="gap:6px;flex-wrap:wrap">${['⚽', '🔥', '😂', '😭', '👏', 'Vai perder!', 'Bora!'].map(e => `<button class="btn sm ghost" data-onl="quick" data-v="${h(e)}">${h(e)}</button>`).join('')}</div><div class="row" style="gap:6px"><input id="onl-msg" class="input" maxlength="140" placeholder="Escreva para a liga"><button class="btn primary" data-onl="chat">Enviar</button></div></div></div>`;
   }
+  /* ---------- jogar junto (co-op dentro da liga) ---------- */
+  function mates(cid) { const v = V(); return Object.values(v.mem).filter(x => x.id !== myId && x.kind && memClub(x) === cid); }
+  function togetherHtml(cid) {
+    const v = V(), cp = v.coop && v.coop.r === v.round && v.coop.cid === cid ? v.coop : null, ms = mates(cid), hosting = typeof COOP !== 'undefined' && COOP.C.role === 'host';
+    if (cp && cp.by !== myId) { const inIt = typeof COOP !== 'undefined' && COOP.C.role === 'guest' && COOP.C.ready; return `<div class="onltog"><b>👥 ${h((v.mem[cp.by] || {}).name)} chamou para jogar junto</b>${inIt ? '<small>Você está na sala. Espere o anfitrião começar e toque em Pronto.</small>' : `<button class="btn primary" data-onl="coopjoin" data-v="${h(cp.code)}">Entrar na partida</button>`}</div>`; }
+    if (!ms.length || typeof COOP === 'undefined') return '';
+    if (hosting) { const n = COOP.C.slots.filter(x => x.ready).length; return `<div class="onltog"><b>👥 Sala aberta · ${n} amigo${n === 1 ? '' : 's'} dentro</b><small>Quando todos entrarem, toque em Jogar a partida: cada um controla um jogador do time.</small><button class="btn sm ghost" data-onl="coopstop">Fechar a sala</button></div>`; }
+    return `<button class="btn onltogb" data-onl="coophost">👥 Jogar junto com ${ms.map(x => h(x.name)).join(', ')}</button>`;
+  }
+  function coopHost() {
+    if (typeof COOP === 'undefined') return; COOP.hostStart(); let n = 0;
+    const t = setInterval(() => { n++; const C = COOP.C; if (C.role === 'host' && C.code && C.peer && C.peer.open) { clearInterval(t); send({ t: 'coop', code: C.code }); try { closeModal(); } catch (e) { } toast('Sala aberta! Seus amigos do time veem o botão "Entrar na partida".'); render(); } else if (n > 50) { clearInterval(t); toast('Não deu para abrir a sala. Confira a internet.'); } }, 300);
+  }
+  setInterval(() => { try { if (curScreen === 's-onl' && !S.live && S.tab === 'rod' && typeof COOP !== 'undefined' && (COOP.C.role || (S.v && S.v.coop))) { const k = COOP.C.role + ':' + COOP.C.ready + ':' + COOP.C.slots.filter(x => x.ready).length; if (k !== S.coopK) { S.coopK = k; render(); } } } catch (e) { } }, 1500);
   /* ---------- personalização ---------- */
   const KITC = ['#d71920', '#8b0000', '#ff6b00', '#ffd23f', '#1fa64a', '#0b6b3a', '#00a3e0', '#1d4ed8', '#0b1f4b', '#6b21a8', '#ec4899', '#111111', '#ffffff', '#9ca3af', '#8b5a2b'];
   function defLook(seed) { const n = [...String(seed)].reduce((a, c) => a + c.charCodeAt(0), 0); return { skin: n % 6, hair: n % 6, hairC: n % 5 }; }
@@ -640,6 +655,9 @@ const ONL = (function () {
       case 'chat': { const i = $o('#onl-msg'); if (i && i.value.trim()) { send({ t: 'chat', x: i.value }); i.value = ''; } break; }
       case 'liveskip': liveEnd(); break;
       case 'goliga': closeModal(); open(); break;
+      case 'coophost': coopHost(); break;
+      case 'coopjoin': if (typeof COOP !== 'undefined') { COOP.guestJoin(val); toast('Entrando na partida…'); setTimeout(() => { try { closeModal(); } catch (e) { } render(); }, 4000); } break;
+      case 'coopstop': if (typeof COOP !== 'undefined') COOP.reset(); send({ t: 'coop', code: '' }); break;
       case 'custom': custOpen(); break;
       case 'kitc': S.cust.kit[b.dataset.k] = val; renderCust(); break;
       case 'custlook': custLook(); break;
@@ -657,8 +675,8 @@ const ONL = (function () {
   /* ---------- menu ---------- */
   function menu() {
     const g = $o('#s-menu .tilegrid3'); if (!g || $o('#onl-tile')) return;
-    const b = document.createElement('button'); b.className = 'tile'; b.id = 'onl-tile'; b.addEventListener('click', chooser);
-    b.innerHTML = '<i data-ico="crown"></i><span><b>Online</b><small>Liga com amigos ou co-op ao vivo</small></span>'; g.insertBefore(b, g.firstChild);
+    const b = document.createElement('button'); b.className = 'tile'; b.id = 'onl-tile'; b.addEventListener('click', open);
+    b.innerHTML = '<i data-ico="crown"></i><span><b>Online</b><small>Liga e partidas com até 8 amigos</small></span>'; g.insertBefore(b, g.firstChild);
     const hideCoop = () => { const c = $o('#coop-tile'); if (c) c.style.display = 'none'; }; hideCoop(); setTimeout(hideCoop, 0); try { paintIcons(); } catch (e) { }
   }
   function chooser() {

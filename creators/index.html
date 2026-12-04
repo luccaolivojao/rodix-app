@@ -21,6 +21,7 @@
 #cutsign .cs-card small{color:var(--k2);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:10px;filter:brightness(1.4)}#cutsign .cs-card h3{margin:2px 0;font-size:20px;line-height:1.1}#cutsign .cs-card p{margin:0;font-size:12px;opacity:.85}
 #cutsign .cs-bot{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px}@keyframes csIn{from{opacity:0}to{opacity:1}}
 @media (orientation:landscape) and (max-height:520px){#cutsign .cs-card{bottom:12px;left:12px;transform:translateY(30px);max-width:55vw}#cutsign.p2 .cs-card{transform:none}#cutsign .cs-card h3{font-size:16px}}
+.tk q{position:absolute;left:-8px;top:-6px;background:#e53935;color:#fff;font:800 9px/1 system-ui,sans-serif;padding:2px 3px;border-radius:4px;quotes:none}.tk.off b{color:#ff8a80}
 
 /* co-op online: sala, tutorial e reações */
 .cx .cxhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.cx .cxhead h2{margin:0}
@@ -1410,7 +1411,7 @@ function newWorld() {
     for (const c of L.clubs) { const id = 'c' + (G.nextC++); G.clubs[id] = { id, name: c[0], sh: c[1], rep: c[2], rep0: c[2], c1: c[3], c2: c[4], lg: L.id, lg0: c.lg0 || L.id, co: L.co, sq: [], tt: {} }; G.leagues[L.id].clubs.push(id); }
   }
   for (const id in G.clubs) fillSquad(G.clubs[id]);
-  try { packApply(); } catch (e) { }
+  try { packApply(); } catch (e) { } try { posRefineAll(); } catch (e) { }
   for (const lid in G.leagues) makeFixtures(lid);
   initComps(null);
 }
@@ -3981,7 +3982,7 @@ async function refreshSaves() {
 function openContinue() { return openProfiles(); }
 async function loadSlot(slot) {
   const s = await Store.get(slot); if (!s) { toast('Save não encontrado.'); return; }
-  G = s.data; migrateWorld(); if (G.user && G.user.coins != null) { const w = wal(); w.coins += G.user.coins; w.kits += G.user.kits || 0; w.turbos += G.user.turbos || 0; delete G.user.coins; delete G.user.kits; delete G.user.turbos; saveCfg(); } SLOT = slot; strCache.key = ''; attrCache.clear();
+  G = s.data; migrateWorld(); if (G.posR !== 2) { try { posRefineAll(); if (G.mgr) G.mgr.sel = []; } catch (e) { } } if (G.user && G.user.coins != null) { const w = wal(); w.coins += G.user.coins; w.kits += G.user.kits || 0; w.turbos += G.user.turbos || 0; delete G.user.coins; delete G.user.kits; delete G.user.turbos; saveCfg(); } SLOT = slot; strCache.key = ''; attrCache.clear();
   if (G.mgr) { openMgr(); return; }
   if (G.user.retired) { showRetired(); return; }
   hubTab = 'home'; openHub();
@@ -4647,19 +4648,32 @@ const MG_FORMS = {
 };
 const MG_TAC = { atk: { n: 'Ataque total', a: 1.14, d: 1.14, t: 'Mais gols dos dois lados.' }, bal: { n: 'Equilibrado', a: 1, d: 1, t: 'Sem riscos extras.' }, cnt: { n: 'Contra-ataque', a: 1.03, d: 0.92, t: 'Fecha a defesa e sai rápido.' }, def: { n: 'Retranca', a: 0.86, d: 0.84, t: 'Poucos gols, jogos travados.' } };
 let MGMODE = 'main', MGP = { co: 'BRA', lg: null, club: null, name: 'Técnico Novo' };
+
+/* ---------- Posições: detalhar o elenco real (lateral, volante, ponta) e perder OVR fora de posição ---------- */
+const POS_FIX = {"Alphonso Davies": "LAT", "Konrad Laimer": "LAT", "Nathaniel Brown": "LAT", "Sacha Boey": "LAT", "Ayrton Lucas": "LAT", "Emerson Royal": "LAT", "Pedro Milans": "LAT", "Matheus Bidu": "LAT", "Matías Viña": "LAT", "Jules Koundé": "LAT", "Gerard Martín": "LAT", "Trent Alexander-Arnold": "LAT", "Marc Cucurella": "LAT", "Ferland Mendy": "LAT", "Denzel Dumfries": "LAT", "Achraf Hakimi": "LAT", "Nuno Mendes": "LAT", "Jeremie Frimpong": "LAT", "Milos Kerkez": "LAT", "Conor Bradley": "LAT", "Rayan Ait-Nouri": "LAT", "Diogo Dalot": "LAT", "Luke Shaw": "LAT", "Zeki Çelik": "LAT", "Carlos Augusto": "LAT", "Federico Dimarco": "LAT", "Djed Spence": "LAT", "Marc Pubill": "LAT", "Ramy Bensebaini": "LAT", "Julian Ryerson": "LAT", "Kaua Prates": "LAT", "Leonardo Spinazzola": "LAT", "Guillermo Varela": "LAT", "Wesley": "LAT", "Alex Sandro": "LAT", "Danilo": "LAT", "Vanderson": "LAT", "Reece James": "LAT", "Kyle Walker": "LAT", "Ben White": "LAT", "Jurrien Timber": "LAT", "Riccardo Calafiori": "LAT", "Theo Hernández": "LAT", "Alejandro Balde": "LAT", "João Cancelo": "LAT", "Kieran Trippier": "LAT", "Pedro Porro": "LAT", "Destiny Udogie": "LAT", "Josko Gvardiol": "LAT", "Raphaël Guerreiro": "LAT", "Joško Gvardiol": "LAT", "Giovanni Di Lorenzo": "LAT", "Mathías Olivera": "LAT", "Andrew Robertson": "LAT", "Ian Maatsen": "LAT", "Malo Gusto": "LAT", "Nico O'Reilly": "LAT", "Vitinho": "LAT", "Piquerez": "LAT", "Joaquín Piquerez": "LAT", "Mayke": "LAT", "Marcos Rocha": "LAT", "Guilherme Arana": "LAT", "Kaiki": "LAT", "Hugo": "LAT", "Matheus Henrique": "LAT", "Joshua Kimmich": "VOL", "Aleksandar Pavlović": "VOL", "Erick Pulgar": "VOL", "Jorginho": "VOL", "Marlon Freitas": "VOL", "Emiliano Martínez": "VOL", "Damián Bobadilla": "VOL", "Marcos Antônio": "VOL", "Rodri": "VOL", "Frenkie de Jong": "VOL", "Marc Bernal": "VOL", "Aurélien Tchouaméni": "VOL", "Eduardo Camavinga": "VOL", "Declan Rice": "VOL", "Manuel Ugarte": "VOL", "Manuel Locatelli": "VOL", "Douglas Luiz": "VOL", "Hakan Çalhanoğlu": "VOL", "Koke": "VOL", "Johnny": "VOL", "Hjulmand": "VOL", "Wataru Endo": "VOL", "Ryan Gravenberch": "VOL", "Stanislav Lobotka": "VOL", "Williams Alarcón": "VOL", "Alan Franco": "VOL", "Alexsander": "VOL", "Manu Morlanes": "VOL", "João Neves": "VOL", "Moisés Caicedo": "VOL", "Enzo Fernández": "VOL", "Bruno Guimarães": "VOL", "Casemiro": "VOL", "Fabinho": "VOL", "André": "VOL", "Gerson": "VOL", "Allan": "VOL", "Aníbal Moreno": "VOL", "Christian": "VOL", "Rodrigo Bentancur": "VOL", "Sandro Tonali": "VOL", "Martín Zubimendi": "VOL", "Thomas Partey": "VOL", "Mikel Merino": "VOL", "Granit Xhaka": "VOL", "Exequiel Palacios": "VOL", "Robert Andrich": "VOL", "Leon Goretzka": "VOL", "Kobbie Mainoo": "VOL", "Amadou Onana": "VOL", "Boubacar Kamara": "VOL", "Weston McKennie": "VOL", "Teun Koopmeiners": "VOL", "Michael Olise": "PON", "Luis Díaz": "PON", "Samuel Lino": "PON", "Yeferson Soteldo": "PON", "Jhon Arias": "PON", "Ramón Sosa": "PON", "Felipe Anderson": "PON", "Lamine Yamal": "PON", "Raphinha": "PON", "Karim Adeyemi": "PON", "Anthony Gordon": "PON", "Vini Jr.": "PON", "Rodrygo": "PON", "Khvicha Kvaratskhelia": "PON", "Désiré Doué": "PON", "Mika Godts": "PON", "Bukayo Saka": "PON", "Noni Madueke": "PON", "Jamie Gittens": "PON", "Estevao": "PON", "Federico Chiesa": "PON", "Bradley Barcola": "PON", "Cody Gakpo": "PON", "Jeremy Doku": "PON", "Antoine Semenyo": "PON", "Francisco Conceição": "PON", "Jeremie Boga": "PON", "Luis Henrique": "PON", "Lookman": "PON", "David Neres": "PON", "Matteo Politano": "PON", "Marino Hinestroza": "PON", "Maghnes Akliouche": "PON", "Kerim Alajbegović": "PON", "Mohamed Salah": "PON", "Phil Foden": "PON", "Gabriel Martinelli": "PON", "Leandro Trossard": "PON", "Kingsley Coman": "PON", "Serge Gnabry": "PON", "Leroy Sané": "PON", "Nico Williams": "PON", "Rafael Leão": "PON", "Christian Pulisic": "PON", "Jarrod Bowen": "PON", "Mohammed Kudus": "PON", "Savinho": "PON", "Bryan Mbeumo": "PON", "Amad Diallo": "PON", "Alejandro Garnacho": "PON", "Pedro Neto": "PON", "Kaoru Mitoma": "PON", "Takefusa Kubo": "PON", "Wilfried Gnonto": "PON", "Plata": "PON", "Gonzalo Plata": "PON", "Wellington Rato": "PON", "Bruno Henrique": "PON", "Luiz Henrique": "PON", "Matheus Pereira": "PON", "Facundo Torres": "PON", "Ismael Saibari": "MEI", "Brahim Díaz": "MEI", "Dani Olmo": "MEI", "Senny Mayulu": "MEI", "Khéphren Thuram": "MEI", "Felix Nmecha": "MEI", "Marcel Sabitzer": "MEI", "Alexis Mac Allister": "MEI", "Nonato": "MEI", "Hiroki Ito": "ZAG", "Lucas Hernández": "ZAG", "Ousmane Dembélé": "ATA", "Neymar": "ATA", "Ferran": "ATA"};
+function posLoss(pos, slot) { if (!slot || !pos || pos === slot) return 0; if (pos === 'GOL' || slot === 'GOL') return 40; const n = POS_NEAR[slot] || [], i = n.indexOf(pos); return i === 0 ? 4 : i === 1 ? 6 : i === 2 ? 8 : 14; }
+function posOvr(p, slot) { return Math.max(20, p.ovr - posLoss(p.pos, slot)); }
+function posRefine(c) {
+  if (!c || !c.sq) return; const ps = c.sq.map(pl).filter(p => p && !p.u); const h = p => hash(((p.n || 1) * 7919 + (p.ln || '').length * 31) % 1e6);
+  ps.forEach(p => { const k = ((p.fn ? p.fn + ' ' : '') + (p.ln || '')).trim(), f = POS_FIX[k] || POS_FIX[(p.ln || '').trim()]; if (f && p.pos !== 'GOL' && !p.posFx) { p.pos = f; p.posFx = 1; } });
+  const cnt = k => ps.filter(p => p.pos === k).length, free = k => ps.filter(p => p.pos === k && !p.posFx).sort((a, b) => h(a) - h(b));
+  const conv = (from, to, want, keep) => { let need = want - cnt(to); for (const p of free(from)) { if (need <= 0 || cnt(from) <= keep) break; p.pos = to; need--; } };
+  const def = cnt('ZAG') + cnt('LAT'), mid = cnt('MEI') + cnt('VOL') + cnt('PON'), att = cnt('ATA');
+  conv('ZAG', 'LAT', Math.max(2, Math.round(def * .4)), 3);
+  conv('MEI', 'VOL', Math.max(2, Math.round(mid * .3)), 2);
+  conv('ATA', 'PON', Math.max(2, Math.round((mid + att) * .2)), 2);
+  conv('MEI', 'PON', Math.max(2, Math.round((mid + att) * .2)), 2);
+}
+function posRefineAll() { if (!G || !G.clubs) return; Object.values(G.clubs).forEach(c => { try { posRefine(c); } catch (e) { } }); G.posR = 2; }
 function mgSlots(form) { const f = MG_FORMS[form] || MG_FORMS['4-3-3']; const s = ['GOL']; for (const k of ['ZAG', 'LAT', 'VOL', 'MEI', 'PON', 'ATA']) for (let i = 0; i < f[k]; i++) s.push(k); return s; }
 function mgAvail(p) { return p && (!p.u || (G.mgr && G.mgr.playAs === p.id)) && p.inj === 0 && p.sus === 0; }
 function mgAuto(cid, form, keep) {
-  const slots = mgSlots(form), c = club(cid), used = new Set(), out = [];
-  const pool = c.sq.map(pl).filter(mgAvail).sort((a, b) => b.ovr - a.ovr);
-  (keep || []).forEach(id => { if (id) used.add(id); });
-  slots.forEach((pos, i) => { const k = keep && keep[i]; if (k) out[i] = k; });
-  const fill = test => slots.forEach((pos, i) => { if (out[i]) return; const p = pool.find(q => !used.has(q.id) && test(q, pos)); if (p) { used.add(p.id); out[i] = p.id; } });
-  fill((q, pos) => q.pos === pos);
-  for (let r = 0; r < 3; r++) fill((q, pos) => (POS_NEAR[pos] || [])[r] === q.pos);
-  fill((q, pos) => pos === 'GOL' ? q.pos === 'GOL' : q.pos !== 'GOL');
-  fill(() => true);
-  slots.forEach((pos, i) => { if (!out[i]) out[i] = null; });
+  const slots = mgSlots(form), c = club(cid), used = new Set(), out = slots.map((_, i) => (keep && keep[i]) || null);
+  out.forEach(id => { if (id) used.add(id); });
+  const pool = c.sq.map(pl).filter(p => mgAvail(p) && !used.has(p.id)), pairs = [];
+  slots.forEach((s, i) => { if (out[i]) return; pool.forEach(p => pairs.push([posOvr(p, s) + (p.pos === s ? 8 : 0), i, p])); });
+  pairs.sort((a, b) => b[0] - a[0]);
+  for (const [, i, p] of pairs) { if (out[i] || used.has(p.id)) continue; out[i] = p.id; used.add(p.id); }
   return out;
 }
 function mgrXI(cid) {
@@ -4668,7 +4682,7 @@ function mgrXI(cid) {
   const seen = new Set(); ok.forEach((id, i) => { if (id && seen.has(id)) ok[i] = null; else if (id) seen.add(id); });
   const ids = mgAuto(cid, M.form, ok); M.sel = ids;
   const xi = ids.map(id => pl(id)).filter(Boolean); let pen = 0;
-  ids.forEach((id, i) => { const p = id && pl(id); if (p && p.pos !== slots[i]) pen += slots[i] === 'GOL' || p.pos === 'GOL' ? 35 : posNear(slots[i], p.pos) ? 2 : 7; });
+  ids.forEach((id, i) => { const p = id && pl(id); if (p) pen += p.ovr - posOvr(p, slots[i]); });
   const cap = mgRoleP('cap'); if (cap && ids.includes(cap.id)) pen -= 5.5;
   xi.__pen = pen; xi.__slots = slots; return xi;
 }
@@ -5213,7 +5227,7 @@ function mgPitch(xi) {
   const M = G.mgr, slots = xi.__slots, rows = [['ATA'], ['PON'], ['MEI'], ['VOL'], ['LAT', 'ZAG'], ['GOL']];
   const act = rows.map(r => { const idx = []; slots.forEach((s, i) => { if (r.includes(s)) idx.push(i); }); if (r.length > 1) { const lat = idx.filter(i => slots[i] === 'LAT'), zg = idx.filter(i => slots[i] === 'ZAG'); const o = lat.length ? [lat[0]].concat(zg, lat.slice(1)) : zg; return o; } return idx; }).filter(r => r.length);
   const html = act.map((r, ri) => { const y = act.length > 1 ? 10 + ri * (80 / (act.length - 1)) : 50; return r.map((i, k) => { const p = pl(M.sel[i]); const off = p && p.pos !== slots[i]; const x = (k + 1) / (r.length + 1) * 100;
-    return `<button data-m="slot" data-v="${i}" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);background:none;border:0;color:#fff;cursor:pointer;text-align:center;width:84px"><span style="display:block;font-size:10px;font-weight:700;letter-spacing:.04em;color:${off ? '#ff8a80' : '#d9f2d0'}">${slots[i]}${off ? '!' : ''}</span><span style="display:grid;place-items:center;width:42px;height:42px;margin:0 auto;border-radius:50%;background:#fff;color:#111;font-weight:800;border:3px solid ${off ? '#e53935' : '#2e7d32'}">${p ? p.ovr : '–'}</span><span style="display:block;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p ? esc(p.ln || fullName(p)) : '—'}</span></button>`; }).join(''); }).join('');
+    return `<button data-m="slot" data-v="${i}" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);background:none;border:0;color:#fff;cursor:pointer;text-align:center;width:84px"><span style="display:block;font-size:10px;font-weight:700;letter-spacing:.04em;color:${off ? '#ff8a80' : '#d9f2d0'}">${slots[i]}${off ? '!' : ''}</span><span style="display:grid;place-items:center;width:42px;height:42px;margin:0 auto;border-radius:50%;background:#fff;color:#111;font-weight:800;border:3px solid ${off ? '#e53935' : '#2e7d32'};color:${off ? '#c62828' : '#111'}">${p ? posOvr(p, slots[i]) : '–'}</span>${off ? `<span style="display:block;font-size:10px;color:#ffcdd2;text-shadow:0 1px 2px #000">${p.pos} ${p.ovr} → −${p.ovr - posOvr(p, slots[i])}</span>` : ''}<span style="display:block;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p ? esc(p.ln || fullName(p)) : '—'}</span></button>`; }).join(''); }).join('');
   return `<div style="position:relative;aspect-ratio:3/4;max-height:560px;width:100%;border-radius:12px;background:repeating-linear-gradient(0deg,#2f7d32 0 10%,#33873a 10% 20%);border:2px solid #cfe8cf;overflow:hidden"><div style="position:absolute;left:0;right:0;top:50%;border-top:2px solid rgba(255,255,255,.35)"></div><div style="position:absolute;left:50%;top:50%;width:90px;height:90px;border:2px solid rgba(255,255,255,.35);border-radius:50%;transform:translate(-50%,-50%)"></div><div style="position:absolute;left:25%;right:25%;bottom:0;height:16%;border:2px solid rgba(255,255,255,.35);border-bottom:0"></div><div style="position:absolute;left:25%;right:25%;top:0;height:16%;border:2px solid rgba(255,255,255,.35);border-top:0"></div>${html}</div>`;
 }
 function mgrXIView() {
@@ -5888,7 +5902,7 @@ function tatRender() {
   const M = mgEnsure(), A = d3M(), xi = mgrXI(M.club), pts = tatPts(M, xi), ins = A.ins; setTimeout(() => { try { $('#modal-box').classList.add('wide'); } catch (e) { } }, 0);
   const prY = { low: .62, med: .45, high: .25 }[ins.pr] || .45, lnY = { low: .78, mid: .7, high: .58 }[ins.ln] || .7, wd = { nar: .3, mid: .4, wide: .48 }[ins.wd] || .4;
   const W = 300, H = 400, X = x => 10 + x * W, Y = y => 10 + y * H;
-  const tok = pts.map(q => { const p = pl(M.sel[q.i]) || xi[q.i]; const off = p && p.pos !== q.s; const sel = TATSEL === q.i; return `<g class="tattok${sel ? ' sel' : ''}" data-i="${q.i}" transform="translate(${X(q.x).toFixed(1)},${Y(q.y).toFixed(1)})"><circle r="17" fill="${sel ? '#ffd23f' : '#fff'}" stroke="${off ? '#e53935' : '#1f6f43'}" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#111">${p ? p.ovr : '-'}</text><text y="31" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="#0b1512" stroke-width="3" paint-order="stroke">${esc(p ? shortName(p).slice(0, 12) : q.s)}</text></g>`; }).join('');
+  const tok = pts.map(q => { const p = pl(M.sel[q.i]) || xi[q.i]; const off = p && p.pos !== q.s; const sel = TATSEL === q.i; return `<g class="tattok${sel ? ' sel' : ''}" data-i="${q.i}" transform="translate(${X(q.x).toFixed(1)},${Y(q.y).toFixed(1)})"><circle r="17" fill="${sel ? '#ffd23f' : '#fff'}" stroke="${off ? '#e53935' : '#1f6f43'}" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="${off ? '#c62828' : '#111'}">${p ? posOvr(p, q.s) : '-'}</text><text y="31" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="#0b1512" stroke-width="3" paint-order="stroke">${esc(p ? shortName(p).slice(0, 12) : q.s)}</text></g>`; }).join('');
   const svg = `<svg id="tatsvg" viewBox="0 0 320 420" class="tatpitch"><rect x="10" y="10" width="300" height="400" rx="6" fill="#2b8a43"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => i % 2 ? `<rect x="10" y="${10 + i * 50}" width="300" height="50" fill="rgba(255,255,255,.05)"/>` : '').join('')}
   <rect x="${X(.5 - wd)}" y="${Y(prY)}" width="${(wd * 2) * W}" height="${Y(lnY) - Y(prY)}" fill="rgba(255,210,63,.13)" stroke="rgba(255,210,63,.5)" stroke-dasharray="5 4"/>
   <g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"><rect x="10" y="10" width="300" height="400" rx="6"/><line x1="10" y1="210" x2="310" y2="210"/><circle cx="160" cy="210" r="40"/><rect x="85" y="10" width="150" height="60"/><rect x="85" y="350" width="150" height="60"/></g>
@@ -8041,7 +8055,7 @@ function d11Cen() {
 function d11Elc() {
   const M = G.mgr, c = club(M.club), xi = mgrXI(c.id), own = mgOwn(), A = d3M(); const top = own.slice().sort((a, b) => b.ovr - a.ovr).slice(0, 5); const out = own.filter(p => p.inj > 0 || p.sus > 0);
   const age = own.length ? (own.reduce((s, p) => s + p.age, 0) / own.length).toFixed(1).replace('.', ',') : '—';
-  const pl1 = p => `<div class="ft-l"><span class="chip" style="padding:1px 6px">${p.pos}</span><span>${esc(p.ln || fullName(p))}</span><b>${p.ovr}</b></div>`;
+  const pl1 = (p, i, arr) => { const k = arr === xi ? G.mgr.sel.indexOf(p.id) : -1, sl = k >= 0 && xi.__slots ? xi.__slots[k] : p.pos, off = sl !== p.pos, e = off ? posOvr(p, sl) : p.ovr; return `<div class="ft-l"><span class="chip" style="padding:1px 6px${off ? ';background:#7f1d1d;color:#ffcdd2' : ''}">${sl}</span><span>${esc(p.ln || fullName(p))}${off ? ` <small style="color:#ff8a80">(${p.pos})</small>` : ''}</span><b${off ? ' style="color:#ff6b6b"' : ''}>${e}${off ? `<small style="opacity:.7"> −${p.ovr - e}</small>` : ''}</b></div>`; };
   return `<div class="f11grid">
   ${d11Ft('xi', 'fhero w2 h2', 'Escalação · ' + M.form, `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px">${xi.map(pl1).join('')}</div><small>Força do time titular: <b style="color:var(--fg)">${Math.round(xiStr(xi))}</b></small>`, 'Montar o time')}
   ${d11Ft('club', 'h2', 'Destaques do elenco', top.map(pl1).join('') + `<small>${own.length} jogadores · idade média ${age}</small>`, 'Elenco completo')}
@@ -8207,7 +8221,7 @@ function d12Nums(cid) { /* garante uma camisa única para cada jogador do clube 
 function d12SetNum(id, n) { const M = G.mgr, p = pl(id); if (!p || !(n >= 1 && n <= 99)) return; const o = c => club(M.club).sq.map(pl).find(q => q && q !== p && q.num === n); const q = o(); if (q) q.num = p.num; p.num = n; }
 function d12Tok(p, o) {
   if (!p) return ''; const ps = o.slot || p.pos, off = o.slot && p.pos !== o.slot, out = !mgAvail(p);
-  return `<button type="button" class="tk s-${D12_SC[ps]} ${off ? 'off' : ''} ${out ? 'out' : ''} ${D12SEL === p.id ? 'on' : ''}" data-act="d12-tok" data-id="${p.id}" ${o.xy ? `style="left:${o.xy[0]}%;top:${o.xy[1]}%"` : ''} aria-label="${esc(fullName(p))}, ${POSN[p.pos]}, ${p.ovr}"><i>${o.ab || D12_AB[ps]}</i>${p.num ? `<s>${p.num}</s>` : ''}<b>${p.ovr}</b><u></u><span>${esc(p.ln || fullName(p))}</span>${o.cap ? '<em>C</em>' : ''}</button>`;
+  return `<button type="button" class="tk s-${D12_SC[ps]} ${off ? 'off' : ''} ${out ? 'out' : ''} ${D12SEL === p.id ? 'on' : ''}" data-act="d12-tok" data-id="${p.id}" ${o.xy ? `style="left:${o.xy[0]}%;top:${o.xy[1]}%"` : ''} aria-label="${esc(fullName(p))}, ${POSN[p.pos]}, ${p.ovr}"><i>${o.ab || D12_AB[ps]}</i>${p.num ? `<s>${p.num}</s>` : ''}<b>${o.slot ? posOvr(p, o.slot) : p.ovr}</b>${off ? `<q>−${p.ovr - posOvr(p, o.slot)}</q>` : ''}<u></u><span>${esc(p.ln || fullName(p))}</span>${o.cap ? '<em>C</em>' : ''}</button>`;
 }
 function d12Pitch(xi, M) {
   const slots = xi.__slots, P = d12Pos(slots), AB = d12Abs(slots), cap = mgRoleP('cap'); const f = (x, y) => d12Px(x, y).toFixed(2) + ',' + (y * .9).toFixed(2);
@@ -9846,7 +9860,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 152 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 153 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

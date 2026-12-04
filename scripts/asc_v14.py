@@ -40,8 +40,8 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.6'; MINB=50
-WN='Novidades:\n• VAR realista: replay do lance, câmera lenta, linhas de impedimento e revisão no monitor.\n• Impedimento opcional nas configurações.\n• Dribles: pedalada, elástico, caneta, chapéu, arco-íris e mais, com animações novas.\n• Partida rápida: amistoso com qualquer clube.\n• Clube dos sonhos: olheiros acompanham seus jogos e podem fazer proposta.\n• Modo técnico: Central da partida ao vivo com substituições, plano de jogo e conversa no intervalo.\n• Correções e melhorias em geral.'
+VS='1.3.7'; MINB=51
+WN='Novidades:\n• Modo técnico: negociação de verdade em duas etapas, com clube e jogador (salário, luvas, duração, papel no elenco e multa).\n• Prancheta tática: arraste jogadores no campinho e escolha estilos prontos.\n• Estrutura do clube: centro de treinamento, departamento médico e categoria de base.\n• Peneira da base a cada temporada.\n• Modo jogador: negocie o seu próprio contrato e renove patrocínios ao bater as metas.\n• Nova carta do jogador com radar de atributos.\n• Substituições durante a partida com o time e propostas de outros clubes.\n• Botões do site, Discord, TikTok, Instagram e YouTube no menu.\n• Correções e melhorias em geral.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)

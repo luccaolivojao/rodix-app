@@ -18,6 +18,9 @@ import sys; sys.path.insert(0,'/home/claude/work'); import coopx
 def rep2(s2,a,b):
     assert s2.count(a)==1,(s2.count(a),a[:60]); return s2.replace(a,b)
 s=coopx.apply(s, rep2)
+import coopfix
+s=coopfix.apply(s, rep2)
+i=s.index('</style>'); s=s[:i]+coopfix.CSS+s[i:]
 i=s.index('</style>'); s=s[:i]+coopx.CSS+s[i:]
 rep('<small>Jogue com um amigo</small>','<small>Com amigos · jogador ou técnico</small>')
 rep("""const g = $c('#s-menu .tilegrid3'); if (!g || $c('#coop-tile')) return;""","""const pm = $c('#s-menu [data-act="play-main"]'); if (!pm || $c('#coop-tile')) return;""")

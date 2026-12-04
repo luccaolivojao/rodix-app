@@ -1,0 +1,12 @@
+#!/bin/bash
+# uso: ./mkc.sh N  -> gera cN.html (Creators) a partir de g.html + co-op + liga online
+set -e; N=$1; cd /home/claude/work
+cp g.html c$N.html; patch -s c$N.html < r23.patch || true; rm -f c$N.html.rej c$N.html.orig
+sed -i "s/Rodix Football · versão 1.3 (build $N)/Rodix Football · Edição Creators · build $N · co-op/" c$N.html
+python3 - "$N" <<'PY'
+import sys
+n=sys.argv[1]; f=f'/home/claude/work/c{n}.html'; s=open(f).read()
+add='<style>\n'+open('/home/claude/work/onl.css').read()+'</style>\n<script>\n'+open('/home/claude/work/onl.js').read()+'\n</script>\n'
+i=s.rindex('</body>'); s=s[:i]+add+s[i:]; open(f,'w').write(s)
+PY
+echo "coop=$(grep -c 'COOP.guestLoop\|COOP.hostPre' c$N.html) label=$(grep -c "Creators · build $N" c$N.html) onl=$(grep -c 'const ONL = ' c$N.html)"

@@ -55,6 +55,11 @@ const OCX = (function () {
     return `<div class="olp"><span class="lbl">${tr('Carreira do grupo')} · ${tr('você é o dono')}</span><div class="stack">${sv}<button class="btn ${saves.length ? '' : 'pri'}" data-act="onl-new">➕ ${tr('Nova carreira online')}</button></div>
       <span class="lbl" style="margin-top:12px">${tr('Jogar na carreira de um amigo')}</span><div class="row ocjoin"><input id="ocode" maxlength="4" autocapitalize="characters" placeholder="ABCD" class="cxin"><button class="btn pri" data-act="onl-join">${tr('Entrar')}</button></div><p id="coopmsg" class="mut" style="margin:6px 0 0"></p></div>`;
   }
+  function teamBar() {
+    const ci = role() === 'guest' ? (lob && lob.ci) : clubInfo();
+    if (!ci) return `<div class="olteam empty"><b>${tr('Monte o seu time online')}</b><span>${tr('Crie o seu jogador, comece uma carreira online e chame até 2 amigos.')}</span></div>`;
+    return `<div class="olteam">${ci.b}<div><small>${esc(ci.lg)} · ${esc(ci.s)}</small><b>${esc(ci.n)}</b><span>${ci.pos}º ${tr('lugar')} · ${tr('Semana')} ${ci.w}</span></div></div>`;
+  }
   function cta() {
     const r = role();
     if (r === 'host' && typeof G !== 'undefined' && G && G.online) return `<button class="olsec" data-act="onl-sim">${tr('Simular')}</button><button class="olcta" data-act="onl-play">▶ ${tr('JOGAR PARTIDA')}</button>`;
@@ -66,14 +71,14 @@ const OCX = (function () {
     const st = r === 'host' ? `<span class="oldot on"></span>${tr('Sala')} <b>${esc(code || '…')}</b><button class="olib" data-act="coop-copy" title="Copiar">📋</button><button class="olib" data-act="coop-share" title="Convidar">📤</button>` : r === 'guest' ? `<span class="oldot ${COOP.C.ready ? 'on' : ''}"></span>${tr('Sala')} <b>${esc(code)}</b> · ${COOP.C.ready ? Math.round(COOP.C.rtt || 0) + ' ms' : tr('reconectando…')}` : `<span class="oldot"></span>${tr('Sem sala')}`;
     const T = [['match', '⚽ ' + tr('Partida')], ['player', '🧑 ' + tr('Meu jogador')], ['club', '🏟️ ' + tr('Clube')]];
     el.innerHTML = `<div class="ol"><header class="ol-top"><button class="olback" data-act="onl-back">‹ ${tr('Menu')}</button><div class="ol-title"><small>RODIX FOOTBALL</small>${tr('CARREIRA ONLINE')}</div><div class="ol-room">${st}</div></header>
-      <div class="ol-body"><section class="ol-squad">${[0, 1, 2].map(i => card(M[i], i)).join('')}</section>
+      <div class="ol-body"><section class="ol-squad">${teamBar()}<div class="ol-cards">${[0, 1, 2].map(i => card(M[i], i)).join('')}</div></section>
       <aside class="ol-side"><nav class="ol-tabs">${T.map(t => `<button data-act="onl-tab" data-v="${t[0]}" aria-pressed="${tab === t[0]}">${t[1]}</button>`).join('')}</nav><div class="ol-panel">${panel()}</div></aside></div>
       <footer class="ol-bot"><button class="olsec" data-act="coop-tut">❓ ${tr('Como funciona')}</button><div class="ol-ctas">${cta()}</div></footer></div>`;
     el.querySelectorAll('canvas.olcv').forEach(cv => { const x = M[+cv.dataset.i]; if (!x || !x.lk) return; const n = typeof NATIONS !== 'undefined' && NATIONS[x.na]; try { drawAvatar(cv, x.lk, n ? { c1: n.c1, c2: n.c2 || '#fff' } : { c1: '#1d6b4f', c2: '#fff' }, x.nu, true); } catch (e) {} });
     sig = stateSig();
   }
   function stateSig() { const r = role(); return JSON.stringify([r, COOP.C.ready, COOP.C.code, r === 'host' ? COOP.C.slots.filter(s => s.ready).map(s => s.prof && s.prof.cid) : COOP.C.room, COOP.C.ask && COOP.C.ask.kind, lob && lob.k, tab, saves.length, typeof G !== 'undefined' && G && G.online ? G.week + ':' + (G.user ? G.user.pid : '') : 0, !!load()]); }
-  async function lobby() { try { saves = (await Store.all()).filter(x => x.meta && x.meta.onl).sort((a, b) => (b.meta.saved || 0) - (a.meta.saved || 0)); } catch (e) {} hubOK = false; closeModal(); scr(); render(); if (!inLobby()) show('s-onl');
+  async function lobby() { try { saves = (await Store.all()).filter(x => x.meta && x.meta.onl).sort((a, b) => (b.meta.saved || 0) - (a.meta.saved || 0)); } catch (e) {} hubOK = false; if (!document.querySelector('#modal-box .ocsum')) closeModal(); scr(); render(); if (!inLobby()) show('s-onl');
     try { if (!localStorage.getItem('rodix_onl_tut')) { localStorage.setItem('rodix_onl_tut', '1'); localStorage.setItem('rodix_coop_tut', '1'); setTimeout(() => { const b = document.querySelector('#s-onl [data-act="coop-tut"]'); b && b.click(); }, 80); } } catch (e) {} }
   const open = lobby;
   function setLob(m) { lob = m; if (inLobby() && stateSig() !== sig) render(); }
@@ -116,7 +121,7 @@ const OCX = (function () {
   function addStats(d) {
     const m = load(); if (!m || !d) return; const ap = Math.max(0, d.ap | 0), g = Math.max(0, d.g | 0), a = Math.max(0, d.a | 0); if (!ap && !g && !a) return;
     m.st.j += ap; m.st.g += g; m.st.a += a; m.xp = (m.xp || 0) + ap * 3 + g * 2 + a; let up = 0; while (m.xp >= 9 && m.ovr < m.pot) { m.xp -= 9; m.ovr++; up++; } save(m);
-    if (d.sc && typeof COOP !== 'undefined' && COOP.C.role === 'guest') { summary(d, m, up); return; }
+    if (d.sc && typeof COOP !== 'undefined' && COOP.C.role === 'guest') { const sd = [d, JSON.parse(JSON.stringify(m)), up]; try { COOP.back(true); } catch (x) {} setTimeout(() => { lobby().then(() => setTimeout(() => summary(sd[0], sd[1], sd[2]), 250)); }, 300); return; }
     toast(tr('Seu jogador online') + ': ' + (g ? '+' + g + ' ' + tr('gol(s)') + ' · ' : '') + (a ? '+' + a + ' ' + tr('assist.') + ' · ' : '') + 'OVR ' + m.ovr + (up ? ' ▲' : ''));
   }
   setInterval(() => { try {
@@ -169,8 +174,8 @@ CSS = '''#s-onl{overflow:hidden}#s-onl .ol{position:absolute;inset:0;display:fle
 .ol-room{display:flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(0,0,0,.35);border:1px solid rgba(74,222,128,.35);border-radius:999px;font:700 13px var(--body);white-space:nowrap}.ol-room b{letter-spacing:.2em;color:#facc15}.olib{background:none;border:0;font-size:16px;padding:0 2px;cursor:pointer}
 .oldot{width:9px;height:9px;border-radius:50%;background:#64748b}.oldot.on{background:#22c55e;box-shadow:0 0 8px #22c55e;animation:coopPing 1.6s infinite}
 .ol-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:12px}
-.ol-squad{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding-bottom:6px;background:radial-gradient(ellipse at 50% 92%,rgba(74,222,128,.25),transparent 55%)}
-.olc{position:relative;flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;padding:10px 8px 8px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.35));border:1px solid rgba(255,255,255,.14);border-radius:14px;text-align:center}
+.ol-squad{display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0;background:radial-gradient(ellipse at 50% 92%,rgba(74,222,128,.25),transparent 55%)}.ol-cards{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:0}.olteam{display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(90deg,rgba(34,197,94,.2),rgba(0,0,0,.2));border-left:4px solid #22c55e;border-radius:10px}.olteam img,.olteam svg{width:46px;height:auto;flex:none}.olteam small{display:block;font:800 10px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#86efac}.olteam b{display:block;font:900 22px/1.1 var(--display)}.olteam span{font-size:12px;opacity:.8}.olteam.empty{flex-direction:column;align-items:flex-start;gap:2px}
+.olc{position:relative;flex:1;max-width:min(230px,28vh);display:flex;flex-direction:column;align-items:center;padding:10px 8px 8px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.35));border:1px solid rgba(255,255,255,.14);border-radius:14px;text-align:center}
 .olc.me{border-color:#4ade80;box-shadow:0 0 0 1px #4ade80,0 8px 24px rgba(34,197,94,.25)}.olc.host .olc-ovr{background:#facc15;color:#1a1300}
 .olc-ovr{position:absolute;left:8px;top:8px;background:#22c55e;color:#04210f;font:900 18px/1 var(--display);padding:4px 6px;border-radius:6px;text-align:center}.olc-ovr small{display:block;font:800 9px var(--body)}
 .olc-av{width:100%;aspect-ratio:150/190;display:grid;place-items:center}.olc-av canvas{width:100%;height:100%}.olc-av span{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font:900 28px var(--display);border:2px dashed rgba(255,255,255,.25)}
@@ -178,7 +183,7 @@ CSS = '''#s-onl{overflow:hidden}#s-onl .ol{position:absolute;inset:0;display:fle
 .olc.empty{opacity:.75;cursor:pointer;border-style:dashed}.olc.empty .olc-av{aspect-ratio:auto;height:120px}
 .ol-side{display:flex;flex-direction:column;min-height:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden}
 .ol-tabs{display:flex}.ol-tabs button{flex:1;padding:9px 4px;background:none;border:0;border-bottom:2px solid transparent;color:#cfe9d8;font:800 12px var(--body);cursor:pointer}.ol-tabs button[aria-pressed=true]{color:#fff;border-bottom-color:#22c55e;background:rgba(34,197,94,.12)}
-.ol-panel{flex:1;overflow:auto;padding:10px}.olp h3{margin:0 0 4px}.olp .lbl{display:block;margin-bottom:6px}.olnext .card{margin:0;background:rgba(255,255,255,.04)}.olnext .fixture .tm b{font-size:15px}
+.ol-panel{flex:1;overflow:auto;padding:10px}#s-onl .ocstat{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#s-onl .ocstat span{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:6px 8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:8px;font-size:10px;opacity:.95;text-transform:uppercase}#s-onl .ocstat b{font:900 20px/1.1 var(--display)}.olp h3{margin:0 0 4px}.olp .lbl{display:block;margin-bottom:6px}.olnext .card{margin:0;background:rgba(255,255,255,.04)}.olnext .fixture .tm b{font-size:15px}
 .olstat{margin:10px 0;padding:10px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:700;text-align:center}.olstat.go{background:#14532d;border:1px solid #22c55e;animation:coopPing 1.4s infinite}
 .olsave{text-align:left}.oltbl{margin-top:10px;font-size:12px}.oltbl div{display:grid;grid-template-columns:24px 1fr 30px 34px;gap:4px;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.06)}.oltbl div.hd{opacity:.6;font-size:10px;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.2)}#s-onl .olnext .card .row:has(> .btn){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.oltbl div.me{background:rgba(34,197,94,.2);font-weight:800}.oltbl b{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ol-bot{display:flex;align-items:center;gap:10px}.ol-ctas{flex:1;display:flex;justify-content:flex-end;gap:8px}
@@ -226,7 +231,7 @@ def apply(s, rep):
     s = rep(s, "function guestLeave() { reset(); coopUi(false); try { E = null; MU = null; show('s-menu'); } catch (e) {}", "function guestLeave() { reset(); coopUi(false); try { E = null; MU = null; if (typeof OCX !== 'undefined') OCX.lobby(); else show('s-menu'); } catch (e) {}")
     s = rep(s, "a === 'coop-leave') { C.leaving = true; C.role === 'guest' ? guestLeave() : reset(); }", "a === 'coop-leave') { C.leaving = true; C.role === 'guest' ? guestLeave() : reset(); try { if (OCX.inLobby()) OCX.render(); } catch (x) {} }")
     s = rep(s, "else if (m.t === 'ost') {", "else if (m.t === 'lob') { try { OCX.setLob(m); } catch (x) {} }\n      else if (m.t === 'ost') {")
-    s = rep(s, "return { C, hostPre,", "return { C, lobby, sendProfile, hostPre,")
+    s = rep(s, "return { C, hostPre,", "return { C, lobby, sendProfile, back: guestBack, hostPre,")
     s = rep(s, "Pode voltar para a sua carreira. Quando o anfitrião começar a partida, aparece o botão <b>Pronto</b> e você entra em campo.",
             "O seu jogador já está no elenco do time do dono da carreira. Quando ele começar a partida, aparece o botão <b>Pronto</b> e você entra em campo.")
     s = rep(s, '<button class="btn primary" data-act="coop-close">Voltar para minha carreira</button>', '<button class="btn primary" data-act="coop-close">Ok, aguardar a partida</button>')

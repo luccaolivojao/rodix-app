@@ -20,6 +20,9 @@ def rep2(s2,a,b):
 s=coopx.apply(s, rep2)
 import coopfix
 s=coopfix.apply(s, rep2)
+import onlc
+s=onlc.apply(s, rep2)
+i=s.index('</style>'); s=s[:i]+onlc.CSS+s[i:]
 i=s.index('</style>'); s=s[:i]+coopfix.CSS+s[i:]
 i=s.index('</style>'); s=s[:i]+coopx.CSS+s[i:]
 rep('<small>Jogue com um amigo</small>','<small>Com amigos · jogador ou técnico</small>')

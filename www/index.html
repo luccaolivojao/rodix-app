@@ -5304,12 +5304,15 @@ function mgCentral(f, opt, done) {
   };
   const tick = () => {
     if (C.ended) return; C.min++;
-    const pp = possP(); const atk = rnd() * 100 < pp ? 0 : 1; C.posT[atk]++; C.pos = atk;
-    C.bt = [atk ? clamp(.2 + rnd() * .45, .06, .94) : clamp(.35 + rnd() * .45, .06, .94), .2 + rnd() * .6];
+    const pp = possP(); const prevPos = C.pos, keep = C.prog != null && prevPos === (rnd() * 100 < pp ? 0 : 1) && rnd() < .78; const atk = keep ? prevPos : (rnd() * 100 < pp ? 0 : 1); C.posT[atk]++; C.pos = atk;
+    /* jogada: o time com a bola avança aos poucos até a área adversária */
+    if (!keep || atk !== prevPos) { C.prog = .12 + rnd() * .2; C.by = .2 + rnd() * .6; }
+    else { C.prog = Math.min(.95, C.prog + .07 + rnd() * .17); C.by = clamp(C.by + (rnd() - .5) * .4, .08, .92); if (rnd() < .12) C.prog = Math.max(.15, C.prog - .3); }
+    { const x = .14 + C.prog * .76; C.bt = [atk ? 1 - x : x, C.by]; }
     if (C.live) {
       for (const side of [0, 1]) if (rnd() < rate(side)) { let p = null; try { p = pickScorer(onPitch(side)); } catch (e) { p = pick(onPitch(side)); } C.shots[side]++; goal(side, p); }
     } else { (C.pre || []).filter(e => e.m === C.min).forEach(e => { C.shots[e.side]++; goal(e.side, e.p); }); }
-    if (rnd() < .2) { const side = atk, p = pick(onPitch(side)); if (p) { if (rnd() < .55) { C.shots[side]++; push(pick(FILL)(p), 'c', side); C.bt = [side ? .1 : .9, .35 + rnd() * .3]; } else push(pick(CALM)(p), 'n', side); } }
+    if (rnd() < .2) { const side = atk, p = pick(onPitch(side)); if (p) { if (rnd() < .55) { C.shots[side]++; push(pick(FILL)(p), 'c', side); C.bt = [side ? .05 : .95, .38 + rnd() * .24]; C.prog = null; } else push(pick(CALM)(p), 'n', side); } }
     /* o adversário também mexe no time */
     const opp = 1 - us; if (C.aiSubs < 3 && C.min >= [62, 70, 78][C.aiSubs]) { const b = benchOf(opp), out = onPitch(opp).filter(p => p.pos !== 'GOL').sort((x, y) => x.ovr - y.ovr)[0]; if (b.length && out) { const inn = b.find(q => q.pos === out.pos) || b.find(q => q.pos !== 'GOL'); if (inn) { xis[opp] = xis[opp].map(p => p === out ? inn : p); C.subIn[opp].push(inn); push('Substituição no ' + T[opp].name + ': sai ' + nm(out) + ', entra ' + nm(inn) + '.', 's', opp); } } C.aiSubs++; }
     if (C.min === 45) { push('Fim do primeiro tempo.', 'w'); if (C.live && !C.htDone) C.htPending = true; }
@@ -5358,7 +5361,7 @@ function mgCentral(f, opt, done) {
     ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; line([[0, 0], [1, 0], [1, 1], [0, 1]], 1); ctx.stroke(); line([[.5, 0], [.5, 1]]); ctx.stroke();
     ctx.beginPath(); for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 2, x = .5 + Math.cos(a) * .085, y = .5 + Math.sin(a) * .15; k ? ctx.lineTo(PX(x, y), PY(y)) : ctx.moveTo(PX(x, y), PY(y)); } ctx.stroke();
     [[0, .16], [1, .84]].forEach(([g, b]) => { line([[g, .22], [b, .22], [b, .78], [g, .78]], 1); ctx.stroke(); const s = g ? .055 : -.055; line([[g, .44], [g - s * .4, .44], [g - s * .4, .56], [g, .56]]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.8)'; });
-    C.ball[0] += (C.bt[0] - C.ball[0]) * .05; C.ball[1] += (C.bt[1] - C.ball[1]) * .05;
+    { const bk = C.paused ? 0 : 1 - Math.pow(.94, [0, 1, 2, 4.5][C.sp] || 1); C.ball[0] += (C.bt[0] - C.ball[0]) * bk; C.ball[1] += (C.bt[1] - C.ball[1]) * bk; }
     if (!C.dots) C.dots = [0, 1].map(s => mgcSpots(xis[s], slots[s]).map(([x, y]) => ({ x: s ? 1 - x : x, y, ph: Math.random() * 6, fx: s ? -1 : 1, v: 0 })));
     const list = [];
     [0, 1].forEach(s => {
@@ -9842,7 +9845,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 164). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 165). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

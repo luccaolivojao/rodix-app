@@ -92,6 +92,27 @@ def apply(s, rep):
     s = rep(s, "if (!E) waitTxt('Aguardando o próximo lance…  ' + m.sc[0] + ' – ' + m.sc[1] + '  ' + m.min + \"'\");",
             "if (!E) { const w = $c('#coopwait'); if (w) { w.style.display = ''; w.innerHTML = '<div>' + m.sc[0] + ' – ' + m.sc[1] + ' · ' + m.min + \"'</div>\" + ((m.fd || []).length ? '<small class=\"cxfeed\">' + m.fd.map(esc).join('<br>') + '</small>' : '') + '<small class=\"cxwait\">Aguardando o próximo lance…</small>'; } }")
     s = rep(s, "function guestEnter() { if (C.role !== 'guest') return;", "function guestEnter() { if (C.role !== 'guest') return; try { document.querySelectorAll('#cintro,.cintro,#kickintro,#d2scene,.ivx').forEach(x => { if (x.id === 'd2scene' || x.classList.contains('ivx')) x.remove(); else x.hidden = true; }); closeModal(); } catch (x) {}")
+
+    # anfitrião transmite a partida inteira: lances E também o relógio simulado (convidado vê a mesma tela)
+    i = s.index("  function hostTick(dt) {"); j = s.index("\n  }\n", i) + 4
+    s = s[:i] + """  function hostSpect() {
+    C.slots.forEach(s => { if (s.g && E && s.g !== E.user) { s.g.user = false; s.g.guest = false; } s.g = null; s.gin = newGin(); }); C.hostOut = false;
+    send({ t: 'start', sp: 1, kind: E.type || 'idle', kits: MU.kits, gk: MU.gk, tn: [E.teams[0].name, E.teams[1].name], pl: E.players.map(p => [p.team, p.id, p.name, p.pos, p.num, p.look, 0]), g2: -1, hu: E.user ? E.players.indexOf(E.user) : -1 });
+    send(snap()); sendHud(true);
+  }
+  function hostTick(dt) {
+    if (C.role !== 'host' || !C.ready) return;
+    const live = !!(MU && E && !MU.drill && MU.phase !== 'post'), inM = live && MU.phase === 'moment';
+    if (live && (C.lastE !== E || C.lastM !== inM)) { C.lastE = E; C.lastM = inM; if (inM) hostMoment(); else hostSpect(); }
+    else if (!live && C.lastE) { C.lastE = null; C.lastM = null; C.slots.forEach(s => { if (s.g && E && s.g !== E.user) { s.g.user = false; s.g.guest = false; } s.g = null; }); C.hostOut = false; send({ t: 'end' }); sendHud(true); }
+    if (live && !inM) { C.tSnap += dt; if (C.tSnap >= 0.2) { C.tSnap = 0; send(snap()); } }
+    C.tHud += dt; if (C.tHud > 0.25) { C.tHud = 0; sendHud(false); }
+  }
+""" + s[j:]
+    s = rep(s, "waitTxt(m.g2 >= 0 ? '' : 'Seu parceiro joga este lance. Você está no banco.');", "waitTxt(m.g2 >= 0 || m.sp ? '' : 'Seu parceiro joga este lance. Você está no banco.');")
+    s = rep(s, "try { h.fd = ", "try { const gf = $c('#goalfx'), pf = $c('#phasefx'); h.ui = { feed: $c('#feed').innerHTML, sub: $c('#hud-sub').innerHTML, ban: $c('#banner').innerHTML, banc: $c('#banner').className, veil: $c('#veil').hidden ? 0 : 1, gf: gf.hidden ? '' : gf.innerHTML, gfc: gf.className, pf: pf.hidden ? '' : pf.innerHTML, pfc: pf.className }; } catch (e) {} try { h.fd = ")
+    s = s.replace("const key = JSON.stringify([h.sc, h.min, h.ph, h.hb, h.fd]);", "const key = JSON.stringify([h.sc, h.min, h.ph, h.hb, h.fd, h.ui]);")
+    s = rep(s, "const v = $c('#veil'); if (v) v.hidden = true;\n    if (!E) { const w = $c", "const v = $c('#veil'); if (v) v.hidden = !(m.ui && m.ui.veil);\n    if (m.ui) { const U = m.ui, set = (id, h, c) => { const el = $c(id); if (!el) return; if (el.innerHTML !== h) el.innerHTML = h; if (c != null && el.className !== c) el.className = c; }; set('#feed', U.feed); set('#hud-sub', U.sub); set('#banner', U.ban, U.banc); const g = $c('#goalfx'); if (g) { if (U.gf) { set('#goalfx', U.gf, U.gfc); g.hidden = false; } else g.hidden = true; } const f = $c('#phasefx'); if (f) { if (U.pf) { set('#phasefx', U.pf, U.pfc); f.hidden = false; } else f.hidden = true; } try { feedVis(); } catch (e) {} }\n    if (!E) { const w = $c")
     return s
 
 CSS = '#coopwait .cxfeed{display:block;font:600 13px/1.35 var(--body);letter-spacing:0;opacity:.9;margin-top:8px;max-width:70vw}#coopwait .cxwait{display:block;font:600 11px var(--body);letter-spacing:0;opacity:.6;margin-top:6px}\nbody.coopguest #b-speed,body.coopguest #b-pause,body.coopguest #b-skip,body.coopguest #b-simrest,body.coopguest #b-subs{display:none!important}\n'

@@ -27,6 +27,11 @@
 .oc .ocstat{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.oc .ocstat span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:4px 5px;background:rgba(0,0,0,.28);border-radius:8px;font-size:10px;opacity:.9}.oc .ocstat b{font-size:17px}
 .oc .ocjoin{gap:6px}.oc .ocjoin input{flex:1;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:800}.oc .ocroom{padding:8px 10px;border-radius:10px;background:rgba(34,197,94,.15);display:flex;gap:8px;align-items:center;justify-content:space-between}.oc .ocsave{text-align:left}
 body.oconl #coopmode,body.oconl #coopgo{display:none!important}
+.ocsum{text-align:center}.ocsum-top h2{margin:6px 0 10px;font-size:20px}.ocsum-top h2 b{display:inline-block;padding:2px 10px;background:#0b1410;border-radius:6px;margin:0 6px}.ocsum-tag{display:inline-block;padding:3px 10px;font:900 11px var(--body);letter-spacing:.12em;text-transform:uppercase;border-radius:4px}.ocsum-tag.w{background:#16a34a}.ocsum-tag.d{background:#64748b}.ocsum-tag.l{background:#b91c1c}
+.ocsum-mid{display:flex;gap:16px;align-items:center;justify-content:center}.ocsum-mid canvas{width:96px;height:120px}.ocsum-r{display:flex;flex-direction:column;align-items:flex-start}.ocsum-r small{opacity:.7;text-transform:uppercase;font-size:10px;letter-spacing:.1em}.ocsum-r b{font:900 52px/1 var(--display);color:#facc15}.ocsum-r b.hi{color:#4ade80}.ocsum-r b.lo{color:#f87171}
+.ocsum .ocstat{display:flex;gap:6px;justify-content:center;margin:10px 0}.ocsum .ocstat span{display:flex;flex-direction:column;min-width:60px;padding:6px;background:rgba(0,0,0,.3);border-radius:8px;font-size:10px}.ocsum .ocstat b{font-size:20px}
+.ocxp{text-align:left}.ocxp small{font-size:11px;opacity:.8}.ocxp i{display:block;height:6px;margin-top:4px;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:3px}
+.cxp.pc{position:relative}.cxp.pc canvas{width:72px;height:90px}.cxp.pc em{font-style:normal;font-size:10px;font-weight:800;color:#4ade80;margin-top:2px}.cxp.pc.host em{color:#facc15}
 #ocpill{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:61;background:#14532d;color:#fff;border:1px solid #22c55e;border-radius:999px;padding:7px 14px;font:700 13px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #coopwait .cxfeed{display:block;font:600 13px/1.35 var(--body);letter-spacing:0;opacity:.9;margin-top:8px;max-width:70vw}#coopwait .cxwait{display:block;font:600 11px var(--body);letter-spacing:0;opacity:.6;margin-top:6px}
 body.coopguest #b-speed,body.coopguest #b-pause,body.coopguest #b-skip,body.coopguest #b-simrest,body.coopguest #b-subs{display:none!important}
@@ -9875,7 +9880,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 157 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 158 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11083,22 +11088,33 @@ const OCX = (function () {
   }
   const isOn = c => typeof COOP !== 'undefined' && COOP.C.role === 'host' && COOP.C.slots.some(s => s.ready && s.prof && s.prof.cid === c);
   const snapP = p => p ? { ap: (p.s && p.s.ap) || 0, g: (p.s && p.s.g) || 0, a: (p.s && p.s.a) || 0 } : null;
+  function summary(d, m, up, o0) {
+    const c = m.cfg, win = d.sc[0] > d.sc[1], draw = d.sc[0] === d.sc[1], xp = Math.round(((m.xp || 0) / 9) * 100);
+    modal(`<div class="ocsum"><div class="ocsum-top"><span class="ocsum-tag ${win ? 'w' : draw ? 'd' : 'l'}">${tr(win ? 'Vitória' : draw ? 'Empate' : 'Derrota')}</span><h2>${esc(d.tn[0])} <b>${d.sc[0]} – ${d.sc[1]}</b> ${esc(d.tn[1])}</h2></div>
+      <div class="ocsum-mid"><canvas id="ocsumav" width="120" height="150"></canvas><div class="ocsum-r"><small>${tr('Sua nota')}</small><b class="${d.r >= 7.5 ? 'hi' : d.r < 6 ? 'lo' : ''}">${d.ap ? d.r.toFixed(1) : '–'}</b><span>${esc(c.fn + ' ' + c.ln)} · ${esc(tr(POSN[c.pos]))}</span></div></div>
+      <div class="ocstat"><span><b>${d.g}</b>${tr('Gols')}</span><span><b>${d.a}</b>${tr('Assist.')}</span><span><b>${m.st.j}</b>${tr('Jogos')}</span><span><b>${m.ovr}${up ? ' ▲' : ''}</b>OVR</span></div>
+      <div class="ocxp"><small>${tr('Evolução')} · OVR ${m.ovr} → ${Math.min(m.pot, m.ovr + 1)}</small><i style="width:${Math.max(3, Math.min(100, xp))}%"></i></div>
+      <button class="btn pri" data-act="close-modal" style="width:100%;margin-top:10px">${tr('Continuar')}</button></div>`);
+    try { drawAvatar($('#ocsumav'), c.look, kitOf(c), c.num, true); } catch (e) {}
+  }
   function addStats(d) {
     const m = load(); if (!m || !d) return; const ap = Math.max(0, d.ap | 0), g = Math.max(0, d.g | 0), a = Math.max(0, d.a | 0); if (!ap && !g && !a) return;
     m.st.j += ap; m.st.g += g; m.st.a += a; m.xp = (m.xp || 0) + ap * 3 + g * 2 + a; let up = 0; while (m.xp >= 9 && m.ovr < m.pot) { m.xp -= 9; m.ovr++; up++; } save(m);
+    if (d.sc && typeof COOP !== 'undefined' && COOP.C.role === 'guest') { summary(d, m, up); return; }
     toast(tr('Seu jogador online') + ': ' + (g ? '+' + g + ' ' + tr('gol(s)') + ' · ' : '') + (a ? '+' + a + ' ' + tr('assist.') + ' · ' : '') + 'OVR ' + m.ovr + (up ? ' ▲' : ''));
   }
   setInterval(() => { try {
     if (typeof G === 'undefined' || typeof COOP === 'undefined') return; const cs = typeof curScreen !== 'undefined' ? curScreen : '';
     if (G && G.online && cs === 's-hub' && !COOP.C.role && autoG !== G) { autoG = G; COOP.hostStart(); }
     let pill = document.getElementById('ocpill'); if (!pill) { pill = document.createElement('button'); pill.id = 'ocpill'; pill.dataset.act = 'onl-room'; document.body.appendChild(pill); }
-    const showP = G && G.online && cs === 's-hub' && COOP.C.role === 'host'; pill.hidden = !showP; document.body.classList.toggle('oconl', !!(G && G.online));
+    const showP = G && G.online && cs === 's-hub' && COOP.C.role === 'host' && document.getElementById('modal').hidden; pill.hidden = !showP; document.body.classList.toggle('oconl', !!(G && G.online));
     if (COOP.C.role === 'guest' && cs === 's-hub') show('s-menu');
     if (showP) { const n = COOP.C.slots.filter(s => s.ready).length; pill.innerHTML = `🌐 ${tr('Sala')} <b>${esc(COOP.C.code || '…')}</b> · ${n} ${tr(n === 1 ? 'amigo' : 'amigos')}`; }
     if (G && G.online && COOP.C.role === 'host') {
       const MC = cs === 's-match' && typeof MU !== 'undefined' && MU && MU.post;
       if (MC && mt !== MC) { mt = MC; const us = MC.uSide == null ? 0 : MC.uSide, t = MC.teams[us], gl = MC.goals[us] || [], inXI = id => (t.xi || []).concat(t.subOff || []).some(q => q && q.id === id);
-        const sum = id => ({ ap: inXI(id) ? 1 : 0, g: gl.filter(g => g.s === id).length, a: gl.filter(g => g.a === id).length });
+        const gf = MC.score[us], ga = MC.score[1 - us], res = gf > ga ? 0.5 : gf < ga ? -0.4 : 0.1, tn = [t.name || '', (MC.teams[1 - us] || {}).name || ''];
+        const sum = id => { const g = gl.filter(x => x.s === id).length, a = gl.filter(x => x.a === id).length, ap = inXI(id) ? 1 : 0; return { ap, g, a, r: ap ? Math.round(Math.max(5, Math.min(10, 6.2 + g * 1.1 + a * 0.6 + res + (ga === 0 ? 0.3 : 0))) * 10) / 10 : 0, sc: [gf, ga], tn }; };
         COOP.C.slots.forEach(s => { const c = s.prof && s.prof.cid; if (!c) return; const p = Object.values(G.players).find(q => q && q.onl === c); if (!p) return; try { s.tr.send(Object.assign({ t: 'ost' }, sum(p.id))); } catch (e) {} });
         try { const d = sum(up().id); if (MC.on != null && MC.on < 0) d.ap = 0; addStats(d); const m = load(); if (m) { m.ovr = up().ovr; save(m); } } catch (e) {} }
       if (cs !== 's-match') mt = null;
@@ -11202,11 +11218,11 @@ const COOP = (function () {
   /* ---------- lobby ---------- */
   function lobbyMsg(t) { const el = $c('#coopmsg'); if (el) el.textContent = t; else { try { toast(t); } catch (e) {} } }
   function myNm() { try { if (typeof G !== 'undefined' && G && G.user) { const p = up(); return G.mgr && G.mgr.name ? 'Téc. ' + G.mgr.name : fullName(p); } } catch (e) {} return 'Anfitrião'; }
-  function roomList() { return [{ n: myNm(), h: 1 }].concat(C.slots.filter(s => s.ready).map(s => ({ n: s.prof && s.prof.name ? s.prof.name : 'Convidado', o: s.prof && s.prof.ovr || 0 }))); }
+  function roomList() { const pf = x => x ? { ps: x.pos, nu: x.num, lk: x.look, na: x.nat, o: x.ovr || 0 } : {}; const hp = typeof OCX !== 'undefined' && OCX.me() ? OCX.prof() : null; return [Object.assign({ n: hp ? hp.name : myNm(), h: 1 }, pf(hp))].concat(C.slots.filter(s => s.ready).map(s => Object.assign({ n: s.prof && s.prof.name ? s.prof.name : 'Convidado' }, pf(s.prof)))); }
   function sendRoom() { if (C.role === 'host') send({ t: 'room', l: roomList() }); }
   function lobbyIsOpen() { const m = document.getElementById('modal'); return m && !m.hidden && !!document.getElementById('cooplobby'); }
   const AV = (n, cls) => `<span class="cxav ${cls || ''}">${esc(String(n || '?').trim().charAt(0).toUpperCase())}</span>`;
-  function people(list) { const slots = []; for (let i = 0; i < 3; i++) { const p = list[i]; slots.push(p ? `<div class="cxp ${p.h ? 'host' : ''}">${AV(p.n, p.h ? 'h' : '')}<b>${esc(p.n)}</b><small>${p.h ? '👑 anfitrião' : p.o ? 'OVR ' + p.o : 'convidado'}</small></div>` : `<div class="cxp empty"><span class="cxav e">+</span><b>Vaga livre</b><small>aguardando…</small></div>`); } return `<div class="cxpeople">${slots.join('')}</div>`; }
+  function people(list) { const slots = []; for (let i = 0; i < 3; i++) { const p = list[i]; slots.push(p ? `<div class="cxp pc ${p.h ? 'host' : ''}">${p.lk ? `<canvas class="cxavc" data-i="${i}" width="90" height="112"></canvas>` : AV(p.n, p.h ? 'h' : '')}<b>${esc(p.n)}</b><small>${p.ps ? esc(p.ps) + ' · #' + (p.nu || '') + ' · ' : ''}${p.o ? 'OVR ' + p.o : ''}</small><em>${p.h ? '👑 Dono' : '✅ Na sala'}</em></div>` : `<div class="cxp empty"><span class="cxav e">+</span><b>Vaga livre</b><small>chame um amigo</small></div>`); } setTimeout(() => { document.querySelectorAll('.cxavc').forEach(cv => { const p = list[+cv.dataset.i]; if (!p || !p.lk) return; const n = typeof NATIONS !== 'undefined' && NATIONS[p.na]; try { drawAvatar(cv, p.lk, n ? { c1: n.c1, c2: n.c2 || '#fff' } : { c1: '#1d6b4f', c2: '#fff' }, p.nu, true); } catch (e) {} }); }, 0); return `<div class="cxpeople">${slots.join('')}</div>`; }
   function lobby() {
     if (C.role === 'host') {
       const n = nready(), M3 = [['both', '👥 Todos jogam'], ['host', '🙋 Só eu'], ['guest', '🎮 Só os amigos']];
@@ -11321,7 +11337,7 @@ const COOP = (function () {
   function sendHud(force) {
     if (!MU || !MU.MC || MU.drill) return; const MC = MU.MC;
     const h = { t: 'hud', sc: MC.score.slice(), min: MC.min, tn: [$c('#tn0') ? $c('#tn0').textContent : '', $c('#tn1') ? $c('#tn1').textContent : ''], ph: MU.phase, us: MC.uSide };
-    try { h.fd = [...($c('#feed') ? $c('#feed').children : [])].slice(0, 3).map(e => e.textContent).filter(Boolean); } catch (e) {} try { h.hb = [$c('#hb0').innerHTML, $c('#hb1').innerHTML]; h.kc = [$c('#k0').getAttribute('style') || '', $c('#k1').getAttribute('style') || '']; } catch (e) {} const key = JSON.stringify([h.sc, h.min, h.ph, h.hb, h.fd]); if (!force && key === C.hud && (C.hudN = (C.hudN || 0) + 1) % 10) return; C.hud = key; send(h);
+    try { const gf = $c('#goalfx'), pf = $c('#phasefx'); h.ui = { feed: $c('#feed').innerHTML, sub: $c('#hud-sub').innerHTML, ban: $c('#banner').innerHTML, banc: $c('#banner').className, veil: $c('#veil').hidden ? 0 : 1, gf: gf.hidden ? '' : gf.innerHTML, gfc: gf.className, pf: pf.hidden ? '' : pf.innerHTML, pfc: pf.className }; } catch (e) {} try { h.fd = [...($c('#feed') ? $c('#feed').children : [])].slice(0, 3).map(e => e.textContent).filter(Boolean); } catch (e) {} try { h.hb = [$c('#hb0').innerHTML, $c('#hb1').innerHTML]; h.kc = [$c('#k0').getAttribute('style') || '', $c('#k1').getAttribute('style') || '']; } catch (e) {} const key = JSON.stringify([h.sc, h.min, h.ph, h.hb, h.fd, h.ui]); if (!force && key === C.hud && (C.hudN = (C.hudN || 0) + 1) % 10) return; C.hud = key; send(h);
   }
   function snap() {
     const b = E.ball;
@@ -11370,13 +11386,20 @@ const COOP = (function () {
     if (on) inMatchSent = true; else if (inMatchSent) { inMatchSent = false; C.lastE = null; send({ t: 'leave' }); }
     if (C.vote && Date.now() > C.vote.until) { toast('Votação cancelada: nem todos responderam.'); send({ t: 'vote-cancel' }); C.vote = null; }
   } catch (e) {} }, 1000);
+  function hostSpect() {
+    C.slots.forEach(s => { if (s.g && E && s.g !== E.user) { s.g.user = false; s.g.guest = false; } s.g = null; s.gin = newGin(); }); C.hostOut = false;
+    send({ t: 'start', sp: 1, kind: E.type || 'idle', kits: MU.kits, gk: MU.gk, tn: [E.teams[0].name, E.teams[1].name], pl: E.players.map(p => [p.team, p.id, p.name, p.pos, p.num, p.look, 0]), g2: -1, hu: E.user ? E.players.indexOf(E.user) : -1 });
+    send(snap()); sendHud(true);
+  }
   function hostTick(dt) {
     if (C.role !== 'host' || !C.ready) return;
-    const inM = MU && MU.phase === 'moment' && E && !MU.drill;
-    if (inM && C.lastE !== E) { C.lastE = E; hostMoment(); }
-    else if (!inM && C.lastE) { C.lastE = null; C.slots.forEach(s => { s.g = null; }); C.hostOut = false; send({ t: 'end' }); sendHud(true); }
-    C.tHud += dt; if (C.tHud > 0.5) { C.tHud = 0; sendHud(false); }
+    const live = !!(MU && E && !MU.drill && MU.phase !== 'post'), inM = live && MU.phase === 'moment';
+    if (live && (C.lastE !== E || C.lastM !== inM)) { C.lastE = E; C.lastM = inM; if (inM) hostMoment(); else hostSpect(); }
+    else if (!live && C.lastE) { C.lastE = null; C.lastM = null; C.slots.forEach(s => { if (s.g && E && s.g !== E.user) { s.g.user = false; s.g.guest = false; } s.g = null; }); C.hostOut = false; send({ t: 'end' }); sendHud(true); }
+    if (live && !inM) { C.tSnap += dt; if (C.tSnap >= 0.2) { C.tSnap = 0; send(snap()); } }
+    C.tHud += dt; if (C.tHud > 0.25) { C.tHud = 0; sendHud(false); }
   }
+
 
   /* ---------- convidado ---------- */
   function guestEnter() { if (C.role !== 'guest') return; try { document.querySelectorAll('#cintro,.cintro,#kickintro,#d2scene,.ivx').forEach(x => { if (x.id === 'd2scene' || x.classList.contains('ivx')) x.remove(); else x.hidden = true; }); closeModal(); } catch (x) {} MU = { phase: 'wait', paused: false, kits: [{ c1: '#ffffff', c2: '#111111' }, { c1: '#c00', c2: '#fff' }], gk: null, MC: null, drill: null, ev: null, feed: [], hold: 0, acc: 0, spd: 1 }; E = null; show('s-match'); coopUi(true); waitTxt('Aguardando o próximo lance…'); }
@@ -11401,7 +11424,8 @@ const COOP = (function () {
     if (m.tn) { const a = $c('#tn0'), b = $c('#tn1'); if (a) a.textContent = m.tn[0]; if (b) b.textContent = m.tn[1]; }
     if (m.hb) { const a = $c('#hb0'), b = $c('#hb1'); if (a && a.innerHTML !== m.hb[0]) a.innerHTML = m.hb[0]; if (b && b.innerHTML !== m.hb[1]) b.innerHTML = m.hb[1]; } if (m.kc) { const a = $c('#k0'), b = $c('#k1'); if (a) a.setAttribute('style', m.kc[0]); if (b) b.setAttribute('style', m.kc[1]); } const sc = $c('#score'); if (sc) sc.textContent = m.sc[0] + ' – ' + m.sc[1];
     const mn = $c('#minute'); if (mn) mn.textContent = m.min > 90 ? '90+' + (m.min - 90) + "'" : m.min + "'";
-    const v = $c('#veil'); if (v) v.hidden = true;
+    const v = $c('#veil'); if (v) v.hidden = !(m.ui && m.ui.veil);
+    if (m.ui) { const U = m.ui, set = (id, h, c) => { const el = $c(id); if (!el) return; if (el.innerHTML !== h) el.innerHTML = h; if (c != null && el.className !== c) el.className = c; }; set('#feed', U.feed); set('#hud-sub', U.sub); set('#banner', U.ban, U.banc); const g = $c('#goalfx'); if (g) { if (U.gf) { set('#goalfx', U.gf, U.gfc); g.hidden = false; } else g.hidden = true; } const f = $c('#phasefx'); if (f) { if (U.pf) { set('#phasefx', U.pf, U.pfc); f.hidden = false; } else f.hidden = true; } try { feedVis(); } catch (e) {} }
     if (!E) { const w = $c('#coopwait'); if (w) { w.style.display = ''; w.innerHTML = '<div>' + m.sc[0] + ' – ' + m.sc[1] + ' · ' + m.min + "'</div>" + ((m.fd || []).length ? '<small class="cxfeed">' + m.fd.map(esc).join('<br>') + '</small>' : '') + '<small class="cxwait">Aguardando o próximo lance…</small>'; } }
   }
   function guestStart(m) {
@@ -11410,7 +11434,7 @@ const COOP = (function () {
     e0.ball = { x: 52.5, y: 34, z: 0, vx: 0, vy: 0, owner: null, lastTeam: 0 };
     m.pl.forEach(a => e0.players.push({ team: a[0], id: a[1], name: a[2], pos: a[3], num: a[4], look: a[5], user: !!a[6], x: 52, y: 34, vx: 0, vy: 0, fx: a[0] === 0 ? 1 : -1, fy: 0, phase: Math.random() * 6, down: 0, dive: null, kickA: 0, jump: 0, slide: false, tx: 52, ty: 34, wall: false, hold: 0, cd: 0 }));
     e0.players.forEach(p => { p.user = false; }); if (m.g2 >= 0) e0.players[m.g2].user = true; e0.user = m.g2 >= 0 ? e0.players[m.g2] : null;
-    C.tgt = null; C.buf = []; C.seeded = false; C.lead = [0, 0]; { const o = $c('#coophub'); if (o) o.hidden = true; } E = e0; MU = Object.assign(MU || {}, { phase: 'moment', paused: false, kits: m.kits, gk: m.gk || m.kits, MC: null, drill: null }); waitTxt(m.g2 >= 0 ? '' : 'Seu parceiro joga este lance. Você está no banco.');
+    C.tgt = null; C.buf = []; C.seeded = false; C.lead = [0, 0]; { const o = $c('#coophub'); if (o) o.hidden = true; } E = e0; MU = Object.assign(MU || {}, { phase: 'moment', paused: false, kits: m.kits, gk: m.gk || m.kits, MC: null, drill: null }); waitTxt(m.g2 >= 0 || m.sp ? '' : 'Seu parceiro joga este lance. Você está no banco.');
     if (m.g2 >= 0) { waitTxt('Você joga: ' + e0.players[m.g2].name); setTimeout(() => { if (E === e0) waitTxt(''); }, 1200); }
     const v = $c('#veil'); if (v) v.hidden = true;
   }

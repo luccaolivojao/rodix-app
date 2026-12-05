@@ -73,7 +73,8 @@ const OCX = (function () {
     if (typeof G === 'undefined' || typeof COOP === 'undefined') return; const cs = typeof curScreen !== 'undefined' ? curScreen : '';
     if (G && G.online && cs === 's-hub' && !COOP.C.role && autoG !== G) { autoG = G; COOP.hostStart(); }
     let pill = document.getElementById('ocpill'); if (!pill) { pill = document.createElement('button'); pill.id = 'ocpill'; pill.dataset.act = 'onl-room'; document.body.appendChild(pill); }
-    const showP = G && G.online && cs === 's-hub' && COOP.C.role === 'host'; pill.hidden = !showP;
+    const showP = G && G.online && cs === 's-hub' && COOP.C.role === 'host'; pill.hidden = !showP; document.body.classList.toggle('oconl', !!(G && G.online));
+    if (COOP.C.role === 'guest' && cs === 's-hub') show('s-menu');
     if (showP) { const n = COOP.C.slots.filter(s => s.ready).length; pill.innerHTML = `🌐 ${tr('Sala')} <b>${esc(COOP.C.code || '…')}</b> · ${n} ${tr(n === 1 ? 'amigo' : 'amigos')}`; }
     if (G && G.online && COOP.C.role === 'host') {
       const MC = cs === 's-match' && typeof MU !== 'undefined' && MU && MU.post;
@@ -85,6 +86,8 @@ const OCX = (function () {
     }
   } catch (e) {} }, 1000);
   document.addEventListener('click', e => {
+    const g0 = e.target.closest && e.target.closest('[data-act="play"],[data-act="sim"],[data-m="playas"],[data-act="mgr-play"],[data-act="mgr-watch"],[data-act="adv"],[data-act="advance"]');
+    if (g0 && typeof COOP !== 'undefined' && COOP.C.role === 'guest' && !(typeof curScreen !== 'undefined' && curScreen === 's-match')) { e.preventDefault(); e.stopPropagation(); toast(tr('Você está na sala de um amigo. Saia da sala para jogar a sua carreira.')); try { COOP.lobby(); } catch (x) {} return; }
     const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
     if (a === 'to-menu' && mode) { mode = null; next = null; setTimeout(open, 60); return; }
     if (!a.startsWith('onl-')) return; e.preventDefault(); e.stopPropagation();
@@ -93,7 +96,7 @@ const OCX = (function () {
     else if (a === 'onl-new') newCareer();
     else if (a === 'onl-cont') { closeModal(); autoG = null; loadSlot(+b.dataset.slot); }
     else if (a === 'onl-room') { try { COOP.lobby(); } catch (x) {} }
-    else if (a === 'onl-join') { const code = (($('#ocode') || {}).value || '').toUpperCase().trim(); if (!load()) { toast(tr('Crie o seu jogador online antes de entrar.')); edit(); return; } if (code.length !== 4) { toast(tr('Digite o código de 4 letras.')); return; } COOP.guestJoin(code); }
+    else if (a === 'onl-join') { if (typeof G !== 'undefined' && G && G.user && !G.online && curScreen === 's-hub') { try { saveGame(true); } catch (x) {} } if (curScreen !== 's-menu') show('s-menu'); const code = (($('#ocode') || {}).value || '').toUpperCase().trim(); if (!load()) { toast(tr('Crie o seu jogador online antes de entrar.')); edit(); return; } if (code.length !== 4) { toast(tr('Digite o código de 4 letras.')); return; } COOP.guestJoin(code); }
   }, true);
   return { open, me, prof, lookDone, isCareer, begun, friend, isOn, addStats, cid, _test: { setMode(v) { mode = v; } } };
 })();
@@ -103,6 +106,7 @@ CSS = '''.oc .occard{display:flex;gap:14px;align-items:center;padding:12px;margi
 .oc .occard canvas{width:104px;height:128px;flex:none}.oc .ocinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.oc .ocinfo>small{color:#4ade80;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:10px}.oc .ocinfo>b{font-size:20px;line-height:1.1}
 .oc .ocstat{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.oc .ocstat span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:4px 5px;background:rgba(0,0,0,.28);border-radius:8px;font-size:10px;opacity:.9}.oc .ocstat b{font-size:17px}
 .oc .ocjoin{gap:6px}.oc .ocjoin input{flex:1;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:800}.oc .ocroom{padding:8px 10px;border-radius:10px;background:rgba(34,197,94,.15);display:flex;gap:8px;align-items:center;justify-content:space-between}.oc .ocsave{text-align:left}
+body.oconl #coopmode,body.oconl #coopgo{display:none!important}
 #ocpill{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:61;background:#14532d;color:#fff;border:1px solid #22c55e;border-radius:999px;padding:7px 14px;font:700 13px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.4)}
 '''
 

@@ -59,7 +59,7 @@ def apply(s, rep):
     # 3) anfitrião: carimbo de tempo nos snapshots e escudos/uniformes no HUD
     s = rep(s, "return { t: 's', b: [", "return { t: 's', w: Math.round(performance.now()), b: [")
     s = rep(s, "const key = JSON.stringify([h.sc, h.min, h.ph]); if (!force && key === C.hud) return; C.hud = key; send(h);",
-            "try { h.hb = [$c('#hb0').innerHTML, $c('#hb1').innerHTML]; h.kc = [$c('#k0').getAttribute('style') || '', $c('#k1').getAttribute('style') || '']; } catch (e) {} const key = JSON.stringify([h.sc, h.min, h.ph, h.hb]); if (!force && key === C.hud && (C.hudN = (C.hudN || 0) + 1) % 10) return; C.hud = key; send(h);")
+            "try { h.fd = [...($c('#feed') ? $c('#feed').children : [])].slice(0, 3).map(e => e.textContent).filter(Boolean); } catch (e) {} try { h.hb = [$c('#hb0').innerHTML, $c('#hb1').innerHTML]; h.kc = [$c('#k0').getAttribute('style') || '', $c('#k1').getAttribute('style') || '']; } catch (e) {} const key = JSON.stringify([h.sc, h.min, h.ph, h.hb, h.fd]); if (!force && key === C.hud && (C.hudN = (C.hudN || 0) + 1) % 10) return; C.hud = key; send(h);")
     s = rep(s, "const sc = $c('#score'); if (sc) sc.textContent = m.sc[0] + ' – ' + m.sc[1];",
             "if (m.hb) { const a = $c('#hb0'), b = $c('#hb1'); if (a && a.innerHTML !== m.hb[0]) a.innerHTML = m.hb[0]; if (b && b.innerHTML !== m.hb[1]) b.innerHTML = m.hb[1]; } if (m.kc) { const a = $c('#k0'), b = $c('#k1'); if (a) a.setAttribute('style', m.kc[0]); if (b) b.setAttribute('style', m.kc[1]); } const sc = $c('#score'); if (sc) sc.textContent = m.sc[0] + ' – ' + m.sc[1];")
     # 4) convidado não vê os botões que só o anfitrião pode usar
@@ -89,6 +89,9 @@ def apply(s, rep):
             "else { const rc = C.reconn; C.reconn = false; C.retry = 0; C.leaving = false; C.rx = performance.now(); sendProfile(); if (rc && typeof curScreen !== 'undefined' && curScreen === 's-match') { toast('Reconectado!'); try { waitTxt(E ? '' : 'Aguardando o próximo lance…'); } catch (e) {} } else lobby(); }")
     s = rep(s, "setTimeout(() => { if (!C.ready && C.role === 'guest') lobbyMsg('Não conectou. Confira o código e a internet dos dois.'); }, 15000);",
             "setTimeout(() => { if (!C.ready && C.role === 'guest') { if (C.reconn) { const n = C.retry || 0; C.reconn = false; C.ready = true; C.retry = n; onClose(); return; } lobbyMsg('Não conectou. Confira o código e a internet dos dois.'); } }, 12000);")
+    s = rep(s, "if (!E) waitTxt('Aguardando o próximo lance…  ' + m.sc[0] + ' – ' + m.sc[1] + '  ' + m.min + \"'\");",
+            "if (!E) { const w = $c('#coopwait'); if (w) { w.style.display = ''; w.innerHTML = '<div>' + m.sc[0] + ' – ' + m.sc[1] + ' · ' + m.min + \"'</div>\" + ((m.fd || []).length ? '<small class=\"cxfeed\">' + m.fd.map(esc).join('<br>') + '</small>' : '') + '<small class=\"cxwait\">Aguardando o próximo lance…</small>'; } }")
+    s = rep(s, "function guestEnter() { if (C.role !== 'guest') return;", "function guestEnter() { if (C.role !== 'guest') return; try { document.querySelectorAll('#cintro,.cintro,#kickintro,#d2scene,.ivx').forEach(x => { if (x.id === 'd2scene' || x.classList.contains('ivx')) x.remove(); else x.hidden = true; }); closeModal(); } catch (x) {}")
     return s
 
-CSS = 'body.coopguest #b-speed,body.coopguest #b-pause,body.coopguest #b-skip,body.coopguest #b-simrest,body.coopguest #b-subs{display:none!important}\n'
+CSS = '#coopwait .cxfeed{display:block;font:600 13px/1.35 var(--body);letter-spacing:0;opacity:.9;margin-top:8px;max-width:70vw}#coopwait .cxwait{display:block;font:600 11px var(--body);letter-spacing:0;opacity:.6;margin-top:6px}\nbody.coopguest #b-speed,body.coopguest #b-pause,body.coopguest #b-skip,body.coopguest #b-simrest,body.coopguest #b-subs{display:none!important}\n'

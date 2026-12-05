@@ -26,7 +26,9 @@
 .oc .occard canvas{width:104px;height:128px;flex:none}.oc .ocinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.oc .ocinfo>small{color:#4ade80;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:10px}.oc .ocinfo>b{font-size:20px;line-height:1.1}
 .oc .ocstat{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.oc .ocstat span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:4px 5px;background:rgba(0,0,0,.28);border-radius:8px;font-size:10px;opacity:.9}.oc .ocstat b{font-size:17px}
 .oc .ocjoin{gap:6px}.oc .ocjoin input{flex:1;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:800}.oc .ocroom{padding:8px 10px;border-radius:10px;background:rgba(34,197,94,.15);display:flex;gap:8px;align-items:center;justify-content:space-between}.oc .ocsave{text-align:left}
+body.oconl #coopmode,body.oconl #coopgo{display:none!important}
 #ocpill{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:61;background:#14532d;color:#fff;border:1px solid #22c55e;border-radius:999px;padding:7px 14px;font:700 13px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#coopwait .cxfeed{display:block;font:600 13px/1.35 var(--body);letter-spacing:0;opacity:.9;margin-top:8px;max-width:70vw}#coopwait .cxwait{display:block;font:600 11px var(--body);letter-spacing:0;opacity:.6;margin-top:6px}
 body.coopguest #b-speed,body.coopguest #b-pause,body.coopguest #b-skip,body.coopguest #b-simrest,body.coopguest #b-subs{display:none!important}
 
 /* co-op online: sala, tutorial e reações */
@@ -1444,8 +1446,12 @@ function pickXI(cid, excludeUser) {
   for (const id of c.sq) { const p = pl(id); if (!p || p.inj > 0 || p.sus > 0 || (excludeUser && p.u)) continue; by[p.pos].push(p); avail.push(p); }
   POS.forEach(pos => by[pos].sort((a, b) => selScore(b) - selScore(a)));
   const xi = [], used = new Set(), slots = SLOT_ORDER;
+  /* carreira online: o dono e os amigos conectados sempre jogam; posição repetida vai para a vizinha (ex.: 2º centroavante na ponta) */
+  if (G.online) { const pin = avail.filter(p => p.u || (p.onl && typeof OCX !== 'undefined' && OCX.isOn(p.onl))).sort((a, b) => (b.u ? 1 : 0) - (a.u ? 1 : 0));
+    const place = test => pin.forEach(p => { if (used.has(p.id)) return; const i = slots.findIndex((pos, k) => !xi[k] && test(p, pos)); if (i >= 0) { used.add(p.id); xi[i] = p; } });
+    place((p, pos) => p.pos === pos); place((p, pos) => (POS_NEAR[pos] || []).includes(p.pos)); place((p, pos) => (POS_NEAR[p.pos] || []).includes(pos)); place((p, pos) => (pos === 'GOL') === (p.pos === 'GOL')); }
   /* 1º: posição exata; 2º: posição vizinha (zagueiro na lateral, meia de volante, atacante na ponta); 3º: qualquer jogador de linha */
-  slots.forEach((pos, i) => { const p = by[pos].find(q => !used.has(q.id)); if (p) { used.add(p.id); xi[i] = p; } });
+  slots.forEach((pos, i) => { if (xi[i]) return; const p = by[pos].find(q => !used.has(q.id)); if (p) { used.add(p.id); xi[i] = p; } });
   slots.forEach((pos, i) => { if (xi[i]) return; for (const np of (POS_NEAR[pos] || [])) { const p = by[np].find(q => !used.has(q.id)); if (p) { used.add(p.id); xi[i] = p; return; } } });
   slots.forEach((pos, i) => { if (xi[i]) return; const p = avail.filter(q => !used.has(q.id) && (pos === 'GOL') === (q.pos === 'GOL')).sort((a, b) => b.ovr - a.ovr)[0] || avail.find(q => !used.has(q.id)); if (p) { used.add(p.id); xi[i] = p; } });
   return xi.filter(Boolean);
@@ -9869,7 +9875,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 156 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 157 · co-op. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11086,7 +11092,8 @@ const OCX = (function () {
     if (typeof G === 'undefined' || typeof COOP === 'undefined') return; const cs = typeof curScreen !== 'undefined' ? curScreen : '';
     if (G && G.online && cs === 's-hub' && !COOP.C.role && autoG !== G) { autoG = G; COOP.hostStart(); }
     let pill = document.getElementById('ocpill'); if (!pill) { pill = document.createElement('button'); pill.id = 'ocpill'; pill.dataset.act = 'onl-room'; document.body.appendChild(pill); }
-    const showP = G && G.online && cs === 's-hub' && COOP.C.role === 'host'; pill.hidden = !showP;
+    const showP = G && G.online && cs === 's-hub' && COOP.C.role === 'host'; pill.hidden = !showP; document.body.classList.toggle('oconl', !!(G && G.online));
+    if (COOP.C.role === 'guest' && cs === 's-hub') show('s-menu');
     if (showP) { const n = COOP.C.slots.filter(s => s.ready).length; pill.innerHTML = `🌐 ${tr('Sala')} <b>${esc(COOP.C.code || '…')}</b> · ${n} ${tr(n === 1 ? 'amigo' : 'amigos')}`; }
     if (G && G.online && COOP.C.role === 'host') {
       const MC = cs === 's-match' && typeof MU !== 'undefined' && MU && MU.post;
@@ -11098,6 +11105,8 @@ const OCX = (function () {
     }
   } catch (e) {} }, 1000);
   document.addEventListener('click', e => {
+    const g0 = e.target.closest && e.target.closest('[data-act="play"],[data-act="sim"],[data-m="playas"],[data-act="mgr-play"],[data-act="mgr-watch"],[data-act="adv"],[data-act="advance"]');
+    if (g0 && typeof COOP !== 'undefined' && COOP.C.role === 'guest' && !(typeof curScreen !== 'undefined' && curScreen === 's-match')) { e.preventDefault(); e.stopPropagation(); toast(tr('Você está na sala de um amigo. Saia da sala para jogar a sua carreira.')); try { COOP.lobby(); } catch (x) {} return; }
     const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
     if (a === 'to-menu' && mode) { mode = null; next = null; setTimeout(open, 60); return; }
     if (!a.startsWith('onl-')) return; e.preventDefault(); e.stopPropagation();
@@ -11106,7 +11115,7 @@ const OCX = (function () {
     else if (a === 'onl-new') newCareer();
     else if (a === 'onl-cont') { closeModal(); autoG = null; loadSlot(+b.dataset.slot); }
     else if (a === 'onl-room') { try { COOP.lobby(); } catch (x) {} }
-    else if (a === 'onl-join') { const code = (($('#ocode') || {}).value || '').toUpperCase().trim(); if (!load()) { toast(tr('Crie o seu jogador online antes de entrar.')); edit(); return; } if (code.length !== 4) { toast(tr('Digite o código de 4 letras.')); return; } COOP.guestJoin(code); }
+    else if (a === 'onl-join') { if (typeof G !== 'undefined' && G && G.user && !G.online && curScreen === 's-hub') { try { saveGame(true); } catch (x) {} } if (curScreen !== 's-menu') show('s-menu'); const code = (($('#ocode') || {}).value || '').toUpperCase().trim(); if (!load()) { toast(tr('Crie o seu jogador online antes de entrar.')); edit(); return; } if (code.length !== 4) { toast(tr('Digite o código de 4 letras.')); return; } COOP.guestJoin(code); }
   }, true);
   return { open, me, prof, lookDone, isCareer, begun, friend, isOn, addStats, cid, _test: { setMode(v) { mode = v; } } };
 })();
@@ -11312,7 +11321,7 @@ const COOP = (function () {
   function sendHud(force) {
     if (!MU || !MU.MC || MU.drill) return; const MC = MU.MC;
     const h = { t: 'hud', sc: MC.score.slice(), min: MC.min, tn: [$c('#tn0') ? $c('#tn0').textContent : '', $c('#tn1') ? $c('#tn1').textContent : ''], ph: MU.phase, us: MC.uSide };
-    try { h.hb = [$c('#hb0').innerHTML, $c('#hb1').innerHTML]; h.kc = [$c('#k0').getAttribute('style') || '', $c('#k1').getAttribute('style') || '']; } catch (e) {} const key = JSON.stringify([h.sc, h.min, h.ph, h.hb]); if (!force && key === C.hud && (C.hudN = (C.hudN || 0) + 1) % 10) return; C.hud = key; send(h);
+    try { h.fd = [...($c('#feed') ? $c('#feed').children : [])].slice(0, 3).map(e => e.textContent).filter(Boolean); } catch (e) {} try { h.hb = [$c('#hb0').innerHTML, $c('#hb1').innerHTML]; h.kc = [$c('#k0').getAttribute('style') || '', $c('#k1').getAttribute('style') || '']; } catch (e) {} const key = JSON.stringify([h.sc, h.min, h.ph, h.hb, h.fd]); if (!force && key === C.hud && (C.hudN = (C.hudN || 0) + 1) % 10) return; C.hud = key; send(h);
   }
   function snap() {
     const b = E.ball;
@@ -11370,7 +11379,7 @@ const COOP = (function () {
   }
 
   /* ---------- convidado ---------- */
-  function guestEnter() { if (C.role !== 'guest') return; MU = { phase: 'wait', paused: false, kits: [{ c1: '#ffffff', c2: '#111111' }, { c1: '#c00', c2: '#fff' }], gk: null, MC: null, drill: null, ev: null, feed: [], hold: 0, acc: 0, spd: 1 }; E = null; show('s-match'); coopUi(true); waitTxt('Aguardando o próximo lance…'); }
+  function guestEnter() { if (C.role !== 'guest') return; try { document.querySelectorAll('#cintro,.cintro,#kickintro,#d2scene,.ivx').forEach(x => { if (x.id === 'd2scene' || x.classList.contains('ivx')) x.remove(); else x.hidden = true; }); closeModal(); } catch (x) {} MU = { phase: 'wait', paused: false, kits: [{ c1: '#ffffff', c2: '#111111' }, { c1: '#c00', c2: '#fff' }], gk: null, MC: null, drill: null, ev: null, feed: [], hold: 0, acc: 0, spd: 1 }; E = null; show('s-match'); coopUi(true); waitTxt('Aguardando o próximo lance…'); }
   function guestLeave() { reset(); coopUi(false); try { E = null; MU = null; show('s-menu'); } catch (e) {} }
   function coopUi(on) {
     let ov = $c('#coopov');
@@ -11393,7 +11402,7 @@ const COOP = (function () {
     if (m.hb) { const a = $c('#hb0'), b = $c('#hb1'); if (a && a.innerHTML !== m.hb[0]) a.innerHTML = m.hb[0]; if (b && b.innerHTML !== m.hb[1]) b.innerHTML = m.hb[1]; } if (m.kc) { const a = $c('#k0'), b = $c('#k1'); if (a) a.setAttribute('style', m.kc[0]); if (b) b.setAttribute('style', m.kc[1]); } const sc = $c('#score'); if (sc) sc.textContent = m.sc[0] + ' – ' + m.sc[1];
     const mn = $c('#minute'); if (mn) mn.textContent = m.min > 90 ? '90+' + (m.min - 90) + "'" : m.min + "'";
     const v = $c('#veil'); if (v) v.hidden = true;
-    if (!E) waitTxt('Aguardando o próximo lance…  ' + m.sc[0] + ' – ' + m.sc[1] + '  ' + m.min + "'");
+    if (!E) { const w = $c('#coopwait'); if (w) { w.style.display = ''; w.innerHTML = '<div>' + m.sc[0] + ' – ' + m.sc[1] + ' · ' + m.min + "'</div>" + ((m.fd || []).length ? '<small class="cxfeed">' + m.fd.map(esc).join('<br>') + '</small>' : '') + '<small class="cxwait">Aguardando o próximo lance…</small>'; } }
   }
   function guestStart(m) {
     if (typeof curScreen !== 'undefined' && curScreen !== 's-match') guestEnter();

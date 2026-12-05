@@ -20,24 +20,64 @@ const OCX = (function () {
   function prof() { const m = load(); if (!m) return { cid: cid(), name: 'Convidado' }; const c = m.cfg; return { cid: cid(), name: (c.fn + ' ' + c.ln).trim(), fn: c.fn, ln: c.ln, nat: c.nat, age: c.age, pos: c.pos, num: c.num, look: c.look, ovr: m.ovr, pot: m.pot, foot: c.foot, height: c.height, weight: c.weight }; }
   const kitOf = c => { const n = typeof NATIONS !== 'undefined' && NATIONS[c.nat]; return n ? { c1: n.c1, c2: n.c2 || '#ffffff' } : { c1: '#1d6b4f', c2: '#ffffff' }; };
   const role = () => (typeof COOP !== 'undefined' && COOP.C.role) || null;
-  async function open() {
-    let list = []; try { list = (await Store.all()).filter(s => s.meta && s.meta.onl).sort((a, b) => (b.meta.saved || 0) - (a.meta.saved || 0)); } catch (e) {}
-    const m = load(), c = m && m.cfg, r = role();
-    const card = m ? `<div class="occard"><canvas id="ocav" width="130" height="160"></canvas><div class="ocinfo"><small>${tr('Seu jogador online')}</small><b>${esc(c.fn + ' ' + c.ln)}</b><span>${esc(tr(POSN[c.pos]))} · #${c.num} · ${c.age} ${tr('anos')}</span><div class="ocstat"><span><b>${m.ovr}</b>OVR</span><span><b>${m.st.j}</b>${tr('Jogos')}</span><span><b>${m.st.g}</b>${tr('Gols')}</span><span><b>${m.st.a}</b>${tr('Assist.')}</span></div><button class="btn sm" data-act="onl-edit">✏️ ${tr('Personalizar jogador')}</button></div></div>`
-      : `<div class="occard empty"><div><b>${tr('Crie o seu jogador online')}</b><p class="mut">${tr('Nome, posição, número e visual. É ele que você controla nas partidas com os amigos, e ele evolui a cada jogo.')}</p><button class="btn pri" data-act="onl-edit">🧑 ${tr('Criar meu jogador')}</button></div></div>`;
-    const inRoom = r ? `<div class="ocroom">🟢 ${r === 'host' ? tr('Sala aberta') + ': <b>' + esc(COOP.C.code) + '</b>' : tr('Você está na sala') + ' <b>' + esc(COOP.C.code) + '</b>'} <button class="btn sm" data-act="onl-room">${tr('Ver sala')}</button></div>` : '';
-    modal(`<div class="oc"><div class="cxhead"><h2>🌐 ${tr('Carreira online')}</h2><button class="btn sm ghost" data-act="coop-tut">❓ ${tr('Como funciona')}</button></div>${inRoom}${card}
-      <span class="lbl">${tr('Carreira do grupo')} · ${tr('você é o dono')}</span>
-      <div class="stack">${list.map(s => `<button class="btn ocsave" data-act="onl-cont" data-slot="${s.slot}">▶ <b>${esc(s.meta.club)}</b> · ${esc(s.meta.season)} · ${tr('sem.')} ${s.meta.week}</button>`).join('')}<button class="btn ${list.length ? '' : 'pri'}" data-act="onl-new">➕ ${tr('Nova carreira online')}</button></div>
-      <span class="lbl">${tr('Jogar na carreira de um amigo')}</span>
-      <div class="row ocjoin"><input id="ocode" maxlength="4" autocapitalize="characters" placeholder="ABCD" class="cxin"><button class="btn pri" data-act="onl-join">${tr('Entrar')}</button></div>
-      <p id="coopmsg" class="mut" style="text-align:center;margin:4px 0"></p>
-      <p class="fine">${tr('Na carreira de um amigo, o seu jogador entra no elenco do time dele e cada um controla o próprio jogador. Jogos, gols e evolução ficam no seu jogador online.')}</p>
-      <div class="row"><button class="btn ghost" data-act="close-modal" style="flex:1">${tr('Fechar')}</button></div></div>`);
-    setTimeout(() => { try { $('#modal-box').classList.add('wide'); } catch (e) {} }, 0);
-    if (m) try { drawAvatar($('#ocav'), c.look, kitOf(c), c.num, true); } catch (e) {}
-    try { if (!localStorage.getItem('rodix_onl_tut')) { localStorage.setItem('rodix_onl_tut', '1'); localStorage.setItem('rodix_coop_tut', '1'); setTimeout(() => { const b = document.querySelector('[data-act="coop-tut"]'); b && b.click(); }, 60); } } catch (e) {}
+  /* ---------- LOBBY em tela cheia ---------- */
+  let tab = 'match', saves = [], sig = '', hubOK = false, lob = null, prevCs = '';
+  const sanitize = h => String(h || '').replace(/<button[\s\S]*?<\/button>/g, '').replace(/\sdata-(act|tab|kind|m|v)="[^"]*"/g, '').replace(/\sid="[^"]*"/g, '');
+  function scr() { let el = document.getElementById('s-onl'); if (!el) { el = document.createElement('div'); el.id = 's-onl'; el.className = 'screen gamebg'; el.hidden = true; document.body.appendChild(el); } return el; }
+  const inLobby = () => typeof curScreen !== 'undefined' && curScreen === 's-onl';
+  function members() {
+    const r = role(), mine = load() ? prof() : null, pf = x => x ? { n: x.name || 'Jogador', ps: x.pos, nu: x.num, lk: x.look, na: x.nat, o: x.ovr || 0 } : null;
+    if (r === 'guest') return (COOP.C.room && COOP.C.room.length ? COOP.C.room : [{ n: tr('Dono da carreira'), h: 1 }]).map(x => Object.assign({}, x, { me: !!(mine && x.n === mine.name && !x.h) }));
+    const L = [Object.assign(pf(mine) || { n: tr('Você') }, { h: r === 'host' ? 1 : 0, me: 1 })];
+    if (r === 'host') COOP.C.slots.filter(s => s.ready).forEach(s => L.push(Object.assign(pf(s.prof) || { n: 'Convidado' }, { rd: 1 })));
+    return L;
   }
+  function card(x, i) {
+    if (!x) return `<div class="olc empty" data-act="${role() === 'host' ? 'coop-share' : 'onl-noop'}"><div class="olc-av"><span>+</span></div><b>${tr('Vaga livre')}</b><small>${role() === 'host' ? tr('Toque para convidar') : tr('aguardando…')}</small></div>`;
+    return `<div class="olc ${x.h ? 'host' : ''} ${x.me ? 'me' : ''}"><div class="olc-ovr">${x.o || '–'}<small>${esc(x.ps || '')}</small></div><div class="olc-av">${x.lk ? `<canvas class="olcv" data-i="${i}" width="150" height="190"></canvas>` : `<span>${esc(String(x.n || '?').charAt(0))}</span>`}</div><b>${esc(x.n)}</b><small>${x.nu ? '#' + x.nu : ''}</small><em>${x.h ? '👑 ' + tr('Dono') : x.rd || role() === 'guest' ? '✅ ' + tr('Na sala') : tr('Você')}</em></div>`;
+  }
+  function tableHtml(rows, meName) { return `<div class="oltbl"><div class="hd"><span>#</span><b>${tr('Clube')}</b><span>J</span><span>Pts</span></div>${rows.map((r, k) => `<div class="${r[0] === meName ? 'me' : ''}"><span>${k + 1}</span><b>${esc(r[0])}</b><span>${r[1]}</span><span>${r[2]}</span></div>`).join('')}</div>`; }
+  function clubInfo() {
+    if (typeof G === 'undefined' || !G || !G.online || !G.user) return null; const c = userClub(); if (!c) return null; let pos = 0, rows = [];
+    try { const t = table(c.lg); pos = t.findIndex(r => r.c === c.id) + 1; rows = t.map(r => [club(r.c).name, r.p, r.pts]); } catch (e) {}
+    return { n: c.name, b: badge(c, 54), lg: tr(LDEF[c.lg].n), pos, rows, s: genSeasonLabel(), w: G.week + 1 };
+  }
+  function panel() {
+    const r = role(), m = load(), ci = r === 'guest' ? (lob && lob.ci) : clubInfo();
+    if (tab === 'player') { if (!m) return `<div class="olp"><p class="mut">${tr('Nome, posição, número e visual. É ele que você controla nas partidas com os amigos, e ele evolui a cada jogo.')}</p><button class="btn pri" data-act="onl-edit">🧑 ${tr('Criar meu jogador')}</button></div>`;
+      const c = m.cfg, xp = Math.round(((m.xp || 0) / 9) * 100); return `<div class="olp"><h3>${esc(c.fn + ' ' + c.ln)}</h3><p class="mut">${esc(tr(POSN[c.pos]))} · #${c.num} · ${c.age} ${tr('anos')} · ${esc(c.foot || '')}</p><div class="ocstat"><span><b>${m.ovr}</b>OVR</span><span><b>${m.pot}</b>POT</span><span><b>${m.st.j}</b>${tr('Jogos')}</span><span><b>${m.st.g}</b>${tr('Gols')}</span><span><b>${m.st.a}</b>${tr('Assist.')}</span></div><div class="ocxp"><small>${tr('Evolução')} · OVR ${m.ovr} → ${Math.min(m.pot, m.ovr + 1)}</small><i style="width:${Math.max(3, Math.min(100, xp))}%"></i></div><button class="btn" data-act="onl-edit" style="margin-top:10px">✏️ ${tr('Personalizar jogador')}</button></div>`; }
+    if (tab === 'club') { if (!ci) return `<div class="olp"><p class="mut">${tr('Crie ou entre numa carreira online para ver o clube e a tabela.')}</p></div>`;
+      return `<div class="olp"><div class="row" style="gap:10px;align-items:center">${ci.b}<div><h3 style="margin:0">${esc(ci.n)}</h3><span class="mut">${esc(ci.lg)} · ${ci.pos}º · ${esc(ci.s)} · ${tr('sem.')} ${ci.w}</span></div></div>${tableHtml(ci.rows || [], ci.n)}</div>`; }
+    /* aba Partida */
+    if (r === 'host' && typeof G !== 'undefined' && G && G.online && G.user) { let nx = ''; try { nx = nextCard(); } catch (e) {} return `<div class="olp olnext">${nx}<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" data-act="onl-hub">🏟️ ${tr('Gerenciar carreira')}</button><button class="btn ghost" data-act="coop-leave">${tr('Encerrar sala')}</button></div></div>`; }
+    if (r === 'guest') { const ask = COOP.C.ask; return `<div class="olp">${lob && lob.next ? `<div class="olnext">${lob.next}</div>` : `<p class="mut">${tr('Conectado. Aguardando informações da partida…')}</p>`}<p class="olstat ${ask ? 'go' : ''}">${ask ? '⚽ ' + tr(ask.kind === 'sim' ? 'O dono quer simular a partida.' : 'O dono vai começar a partida!') : '⏳ ' + tr('Aguardando o dono da carreira começar a partida…')}</p><button class="btn ghost" data-act="coop-leave">${tr('Sair da sala')}</button></div>`; }
+    const sv = saves.map(x => `<button class="btn olsave" data-act="onl-cont" data-slot="${x.slot}">▶ <b>${esc(x.meta.club)}</b> · ${esc(x.meta.season)} · ${tr('sem.')} ${x.meta.week}</button>`).join('');
+    return `<div class="olp"><span class="lbl">${tr('Carreira do grupo')} · ${tr('você é o dono')}</span><div class="stack">${sv}<button class="btn ${saves.length ? '' : 'pri'}" data-act="onl-new">➕ ${tr('Nova carreira online')}</button></div>
+      <span class="lbl" style="margin-top:12px">${tr('Jogar na carreira de um amigo')}</span><div class="row ocjoin"><input id="ocode" maxlength="4" autocapitalize="characters" placeholder="ABCD" class="cxin"><button class="btn pri" data-act="onl-join">${tr('Entrar')}</button></div><p id="coopmsg" class="mut" style="margin:6px 0 0"></p></div>`;
+  }
+  function cta() {
+    const r = role();
+    if (r === 'host' && typeof G !== 'undefined' && G && G.online) return `<button class="olsec" data-act="onl-sim">${tr('Simular')}</button><button class="olcta" data-act="onl-play">▶ ${tr('JOGAR PARTIDA')}</button>`;
+    if (r === 'guest') return COOP.C.ask ? `<button class="olcta go" data-act="coop-yes">✅ ${tr('PRONTO')}</button><button class="olsec" data-act="coop-no">${tr('Agora não')}</button>` : `<div class="olcta wait">⏳ ${tr('Aguardando o dono…')}</div>`;
+    return load() ? `<button class="olcta" data-act="onl-new">➕ ${tr('NOVA CARREIRA ONLINE')}</button>` : `<button class="olcta" data-act="onl-edit">🧑 ${tr('CRIAR MEU JOGADOR')}</button>`;
+  }
+  function render() {
+    const el = scr(), r = role(), M = members(), code = COOP.C.code;
+    const st = r === 'host' ? `<span class="oldot on"></span>${tr('Sala')} <b>${esc(code || '…')}</b><button class="olib" data-act="coop-copy" title="Copiar">📋</button><button class="olib" data-act="coop-share" title="Convidar">📤</button>` : r === 'guest' ? `<span class="oldot ${COOP.C.ready ? 'on' : ''}"></span>${tr('Sala')} <b>${esc(code)}</b> · ${COOP.C.ready ? Math.round(COOP.C.rtt || 0) + ' ms' : tr('reconectando…')}` : `<span class="oldot"></span>${tr('Sem sala')}`;
+    const T = [['match', '⚽ ' + tr('Partida')], ['player', '🧑 ' + tr('Meu jogador')], ['club', '🏟️ ' + tr('Clube')]];
+    el.innerHTML = `<div class="ol"><header class="ol-top"><button class="olback" data-act="onl-back">‹ ${tr('Menu')}</button><div class="ol-title"><small>RODIX FOOTBALL</small>${tr('CARREIRA ONLINE')}</div><div class="ol-room">${st}</div></header>
+      <div class="ol-body"><section class="ol-squad">${[0, 1, 2].map(i => card(M[i], i)).join('')}</section>
+      <aside class="ol-side"><nav class="ol-tabs">${T.map(t => `<button data-act="onl-tab" data-v="${t[0]}" aria-pressed="${tab === t[0]}">${t[1]}</button>`).join('')}</nav><div class="ol-panel">${panel()}</div></aside></div>
+      <footer class="ol-bot"><button class="olsec" data-act="coop-tut">❓ ${tr('Como funciona')}</button><div class="ol-ctas">${cta()}</div></footer></div>`;
+    el.querySelectorAll('canvas.olcv').forEach(cv => { const x = M[+cv.dataset.i]; if (!x || !x.lk) return; const n = typeof NATIONS !== 'undefined' && NATIONS[x.na]; try { drawAvatar(cv, x.lk, n ? { c1: n.c1, c2: n.c2 || '#fff' } : { c1: '#1d6b4f', c2: '#fff' }, x.nu, true); } catch (e) {} });
+    sig = stateSig();
+  }
+  function stateSig() { const r = role(); return JSON.stringify([r, COOP.C.ready, COOP.C.code, r === 'host' ? COOP.C.slots.filter(s => s.ready).map(s => s.prof && s.prof.cid) : COOP.C.room, COOP.C.ask && COOP.C.ask.kind, lob && lob.k, tab, saves.length, typeof G !== 'undefined' && G && G.online ? G.week + ':' + (G.user ? G.user.pid : '') : 0, !!load()]); }
+  async function lobby() { try { saves = (await Store.all()).filter(x => x.meta && x.meta.onl).sort((a, b) => (b.meta.saved || 0) - (a.meta.saved || 0)); } catch (e) {} hubOK = false; closeModal(); scr(); render(); if (!inLobby()) show('s-onl');
+    try { if (!localStorage.getItem('rodix_onl_tut')) { localStorage.setItem('rodix_onl_tut', '1'); localStorage.setItem('rodix_coop_tut', '1'); setTimeout(() => { const b = document.querySelector('#s-onl [data-act="coop-tut"]'); b && b.click(); }, 80); } } catch (e) {} }
+  const open = lobby;
+  function setLob(m) { lob = m; if (inLobby() && stateSig() !== sig) render(); }
+  function hostLob() { const ci = clubInfo(); if (!ci) return null; let nx = ''; try { nx = sanitize(nextCard()); } catch (e) {} const o = { t: 'lob', ci, next: nx }; o.k = (JSON.stringify(ci).length + nx.length) + ':' + ci.w + ':' + ci.pos; return o; }
   function retitle() { document.querySelectorAll('#s-create h1, #s-create h2, #s-create .lbl, #s-create .kicker, #s-create small').forEach(el => { if (/passo 1 de 3|step 1 of 3/i.test(el.textContent)) el.textContent = tr('Carreira online') + ' · ' + tr('seu jogador'); if (/^\s*(Crie seu jogador|Create your player)\s*$/i.test(el.textContent)) el.textContent = tr('Seu jogador online'); }); }
   function edit(nx) { closeModal(); mode = 'profile'; next = nx || null; const m = load(); CR = m ? Object.assign(defaultCreate(), JSON.parse(JSON.stringify(m.cfg))) : defaultCreate(); CR.rec = false; renderCreate(); show('s-create'); retitle(); }
   function lookDone() {
@@ -48,7 +88,7 @@ const OCX = (function () {
     save(m); mode = null; const nx = next; next = null;
     try { if (typeof COOP !== 'undefined' && COOP.C.role === 'guest' && COOP.C.ready) COOP.sendProfile(); } catch (e) {}
     if (nx === 'new') { newCareer(); return true; }
-    show('s-menu'); toast(tr('Jogador online salvo!')); open(); return true;
+    toast(tr('Jogador online salvo!')); lobby(); return true;
   }
   function newCareer() { const m = load(); if (!m) { edit('new'); return; } closeModal(); CR = Object.assign(defaultCreate(), JSON.parse(JSON.stringify(m.cfg))); CR.rec = false; CR.base = false; DF = 'semi'; newWorld(); CP = { co: 'BRA', lg: 'BRA3', club: null }; mode = 'career'; renderDiff(); show('s-diff'); }
   function isCareer() { return mode === 'career'; }
@@ -81,11 +121,15 @@ const OCX = (function () {
   }
   setInterval(() => { try {
     if (typeof G === 'undefined' || typeof COOP === 'undefined') return; const cs = typeof curScreen !== 'undefined' ? curScreen : '';
-    if (G && G.online && cs === 's-hub' && !COOP.C.role && autoG !== G) { autoG = G; COOP.hostStart(); }
-    let pill = document.getElementById('ocpill'); if (!pill) { pill = document.createElement('button'); pill.id = 'ocpill'; pill.dataset.act = 'onl-room'; document.body.appendChild(pill); }
+    if (G && G.online && (cs === 's-hub' || cs === 's-onl') && !COOP.C.role && autoG !== G) { autoG = G; COOP.hostStart(); }
+    if (G && G.online && cs === 's-hub' && !hubOK && document.getElementById('modal').hidden) lobby();
+    if (inLobby() && stateSig() !== sig) render();
+    if (COOP.C.role === 'host' && G && G.online) { const L = hostLob(); if (L && (L.k !== OCX._lk || Date.now() - (OCX._lt || 0) > 5000)) { OCX._lk = L.k; OCX._lt = Date.now(); COOP.C.slots.forEach(s => { try { s.ready && s.tr.send(L); } catch (e) {} }); } }
+    prevCs = cs;
+    let pill = document.getElementById('ocpill'); if (!pill) { pill = document.createElement('button'); pill.id = 'ocpill'; pill.dataset.act = 'onl-lobby'; document.body.appendChild(pill); }
     const showP = G && G.online && cs === 's-hub' && COOP.C.role === 'host' && document.getElementById('modal').hidden; pill.hidden = !showP; document.body.classList.toggle('oconl', !!(G && G.online));
     if (COOP.C.role === 'guest' && cs === 's-hub') show('s-menu');
-    if (showP) { const n = COOP.C.slots.filter(s => s.ready).length; pill.innerHTML = `🌐 ${tr('Sala')} <b>${esc(COOP.C.code || '…')}</b> · ${n} ${tr(n === 1 ? 'amigo' : 'amigos')}`; }
+    if (showP) { const n = COOP.C.slots.filter(s => s.ready).length; pill.innerHTML = `‹ 🌐 ${tr('Voltar ao lobby')} · <b>${esc(COOP.C.code || '…')}</b> · ${n} ${tr(n === 1 ? 'amigo' : 'amigos')}`; }
     if (G && G.online && COOP.C.role === 'host') {
       const MC = cs === 's-match' && typeof MU !== 'undefined' && MU && MU.post;
       if (MC && mt !== MC) { mt = MC; const us = MC.uSide == null ? 0 : MC.uSide, t = MC.teams[us], gl = MC.goals[us] || [], inXI = id => (t.xi || []).concat(t.subOff || []).some(q => q && q.id === id);
@@ -100,20 +144,49 @@ const OCX = (function () {
     const g0 = e.target.closest && e.target.closest('[data-act="play"],[data-act="sim"],[data-m="playas"],[data-act="mgr-play"],[data-act="mgr-watch"],[data-act="adv"],[data-act="advance"]');
     if (g0 && typeof COOP !== 'undefined' && COOP.C.role === 'guest' && !(typeof curScreen !== 'undefined' && curScreen === 's-match')) { e.preventDefault(); e.stopPropagation(); toast(tr('Você está na sala de um amigo. Saia da sala para jogar a sua carreira.')); try { COOP.lobby(); } catch (x) {} return; }
     const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-    if (a === 'to-menu' && mode) { mode = null; next = null; setTimeout(open, 60); return; }
+    if (a === 'to-menu' && mode) { mode = null; next = null; setTimeout(lobby, 60); return; }
     if (!a.startsWith('onl-')) return; e.preventDefault(); e.stopPropagation();
-    if (a === 'onl-open') open();
+    if (a === 'onl-open' || a === 'onl-lobby') lobby();
+    else if (a === 'onl-back') { show('s-menu'); }
+    else if (a === 'onl-tab') { tab = b.dataset.v; render(); }
+    else if (a === 'onl-hub') { hubOK = true; openHub(); }
+    else if (a === 'onl-noop') {}
+    else if (a === 'onl-sim') { const sb = document.querySelector('#s-onl .olnext [data-act="sim"]') || document.querySelector('#s-onl .olnext [data-act="mgr-watch"]'); if (sb) sb.click(); else toast(tr('Sem partida para simular agora.')); }
+    else if (a === 'onl-play') { const pb = document.querySelector('#s-onl .olnext [data-act="play"]') || document.querySelector('#s-onl .olnext [data-act="mgr-play"]') || document.querySelector('#s-onl .olnext .btn.pri'); if (pb) pb.click(); else toast(tr('Sem partida para jogar agora. Use Gerenciar carreira.')); }
     else if (a === 'onl-edit') edit();
     else if (a === 'onl-new') newCareer();
     else if (a === 'onl-cont') { closeModal(); autoG = null; loadSlot(+b.dataset.slot); }
-    else if (a === 'onl-room') { try { COOP.lobby(); } catch (x) {} }
+    else if (a === 'onl-room') lobby();
     else if (a === 'onl-join') { if (typeof G !== 'undefined' && G && G.user && !G.online && curScreen === 's-hub') { try { saveGame(true); } catch (x) {} } if (curScreen !== 's-menu') show('s-menu'); const code = (($('#ocode') || {}).value || '').toUpperCase().trim(); if (!load()) { toast(tr('Crie o seu jogador online antes de entrar.')); edit(); return; } if (code.length !== 4) { toast(tr('Digite o código de 4 letras.')); return; } COOP.guestJoin(code); }
   }, true);
-  return { open, me, prof, lookDone, isCareer, begun, friend, isOn, addStats, cid, _test: { setMode(v) { mode = v; } } };
+  return { open, lobby, render, inLobby, setLob, me, prof, lookDone, isCareer, begun, friend, isOn, addStats, cid, _test: { setMode(v) { mode = v; } } };
 })();
 '''
 
-CSS = '''.oc .occard{display:flex;gap:14px;align-items:center;padding:12px;margin:8px 0 12px;background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(0,0,0,.2));border:1px solid rgba(74,222,128,.35);border-radius:14px}.oc .occard.empty{justify-content:center;text-align:center}
+CSS = '''#s-onl{overflow:hidden}#s-onl .ol{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));gap:8px;background:radial-gradient(ellipse at 30% 60%,rgba(34,197,94,.22),transparent 60%),linear-gradient(160deg,#07140d,#0b1f16 55%,#05100a);color:#eafff1}
+.ol-top{display:flex;align-items:center;gap:10px}.olback{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18);padding:7px 12px;font:800 13px var(--body);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.ol-title{flex:1;font:900 22px/1 var(--display);letter-spacing:.06em}.ol-title small{display:block;font:800 9px var(--body);letter-spacing:.3em;color:#4ade80;opacity:.85}
+.ol-room{display:flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(0,0,0,.35);border:1px solid rgba(74,222,128,.35);border-radius:999px;font:700 13px var(--body);white-space:nowrap}.ol-room b{letter-spacing:.2em;color:#facc15}.olib{background:none;border:0;font-size:16px;padding:0 2px;cursor:pointer}
+.oldot{width:9px;height:9px;border-radius:50%;background:#64748b}.oldot.on{background:#22c55e;box-shadow:0 0 8px #22c55e;animation:coopPing 1.6s infinite}
+.ol-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:12px}
+.ol-squad{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding-bottom:6px;background:radial-gradient(ellipse at 50% 92%,rgba(74,222,128,.25),transparent 55%)}
+.olc{position:relative;flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;padding:10px 8px 8px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.35));border:1px solid rgba(255,255,255,.14);border-radius:14px;text-align:center}
+.olc.me{border-color:#4ade80;box-shadow:0 0 0 1px #4ade80,0 8px 24px rgba(34,197,94,.25)}.olc.host .olc-ovr{background:#facc15;color:#1a1300}
+.olc-ovr{position:absolute;left:8px;top:8px;background:#22c55e;color:#04210f;font:900 18px/1 var(--display);padding:4px 6px;border-radius:6px;text-align:center}.olc-ovr small{display:block;font:800 9px var(--body)}
+.olc-av{width:100%;aspect-ratio:150/190;display:grid;place-items:center}.olc-av canvas{width:100%;height:100%}.olc-av span{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font:900 28px var(--display);border:2px dashed rgba(255,255,255,.25)}
+.olc b{font:800 14px/1.15 var(--body);margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.olc small{opacity:.7;font-size:11px}.olc em{font-style:normal;font:800 10px var(--body);color:#4ade80;margin-top:3px;letter-spacing:.05em}.olc.host em{color:#facc15}
+.olc.empty{opacity:.75;cursor:pointer;border-style:dashed}.olc.empty .olc-av{aspect-ratio:auto;height:120px}
+.ol-side{display:flex;flex-direction:column;min-height:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden}
+.ol-tabs{display:flex}.ol-tabs button{flex:1;padding:9px 4px;background:none;border:0;border-bottom:2px solid transparent;color:#cfe9d8;font:800 12px var(--body);cursor:pointer}.ol-tabs button[aria-pressed=true]{color:#fff;border-bottom-color:#22c55e;background:rgba(34,197,94,.12)}
+.ol-panel{flex:1;overflow:auto;padding:10px}.olp h3{margin:0 0 4px}.olp .lbl{display:block;margin-bottom:6px}.olnext .card{margin:0;background:rgba(255,255,255,.04)}.olnext .fixture .tm b{font-size:15px}
+.olstat{margin:10px 0;padding:10px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:700;text-align:center}.olstat.go{background:#14532d;border:1px solid #22c55e;animation:coopPing 1.4s infinite}
+.olsave{text-align:left}.oltbl{margin-top:10px;font-size:12px}.oltbl div{display:grid;grid-template-columns:24px 1fr 30px 34px;gap:4px;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.06)}.oltbl div.hd{opacity:.6;font-size:10px;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.2)}#s-onl .olnext .card .row:has(> .btn){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.oltbl div.me{background:rgba(34,197,94,.2);font-weight:800}.oltbl b{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ol-bot{display:flex;align-items:center;gap:10px}.ol-ctas{flex:1;display:flex;justify-content:flex-end;gap:8px}
+.olcta{min-width:min(340px,60vw);padding:13px 22px;background:linear-gradient(90deg,#facc15,#fde047);color:#1a1300;border:0;font:900 18px var(--display);letter-spacing:.06em;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);cursor:pointer;text-align:center}.olcta.go{background:linear-gradient(90deg,#22c55e,#4ade80);color:#032112;animation:coopPing 1.2s infinite}.olcta.wait{background:rgba(255,255,255,.1);color:#cfe9d8}
+.olsec{background:rgba(255,255,255,.08);color:#eafff1;border:1px solid rgba(255,255,255,.18);padding:10px 14px;font:800 13px var(--body);border-radius:10px;cursor:pointer}
+@media (orientation:portrait){.ol-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.olc{max-width:120px}.olc b{font-size:12px}.ol-title{font-size:17px}.ol-room{font-size:11px}.olcta{min-width:0;flex:1;font-size:16px}}
+@media (max-height:440px){.ol-title{font-size:18px}.olc{padding:6px}.olc.empty .olc-av{height:80px}.olcta{padding:10px 18px;font-size:16px}}
+.oc .occard{display:flex;gap:14px;align-items:center;padding:12px;margin:8px 0 12px;background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(0,0,0,.2));border:1px solid rgba(74,222,128,.35);border-radius:14px}.oc .occard.empty{justify-content:center;text-align:center}
 .oc .occard canvas{width:104px;height:128px;flex:none}.oc .ocinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.oc .ocinfo>small{color:#4ade80;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:10px}.oc .ocinfo>b{font-size:20px;line-height:1.1}
 .oc .ocstat{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.oc .ocstat span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:4px 5px;background:rgba(0,0,0,.28);border-radius:8px;font-size:10px;opacity:.9}.oc .ocstat b{font-size:17px}
 .oc .ocjoin{gap:6px}.oc .ocjoin input{flex:1;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:800}.oc .ocroom{padding:8px 10px;border-radius:10px;background:rgba(34,197,94,.15);display:flex;gap:8px;align-items:center;justify-content:space-between}.oc .ocsave{text-align:left}
@@ -142,6 +215,17 @@ def apply(s, rep):
             "function roomList() { const pf = x => x ? { ps: x.pos, nu: x.num, lk: x.look, na: x.nat, o: x.ovr || 0 } : {}; const hp = typeof OCX !== 'undefined' && OCX.me() ? OCX.prof() : null; return [Object.assign({ n: hp ? hp.name : myNm(), h: 1 }, pf(hp))].concat(C.slots.filter(s => s.ready).map(s => Object.assign({ n: s.prof && s.prof.name ? s.prof.name : 'Convidado' }, pf(s.prof)))); }")
     s = rep(s, "function people(list) { const slots = []; for (let i = 0; i < 3; i++) { const p = list[i]; slots.push(p ? `<div class=\"cxp ${p.h ? 'host' : ''}\">${AV(p.n, p.h ? 'h' : '')}<b>${esc(p.n)}</b><small>${p.h ? '👑 anfitrião' : p.o ? 'OVR ' + p.o : 'convidado'}</small></div>` : `<div class=\"cxp empty\"><span class=\"cxav e\">+</span><b>Vaga livre</b><small>aguardando…</small></div>`); } return `<div class=\"cxpeople\">${slots.join('')}</div>`; }",
             "function people(list) { const slots = []; for (let i = 0; i < 3; i++) { const p = list[i]; slots.push(p ? `<div class=\"cxp pc ${p.h ? 'host' : ''}\">${p.lk ? `<canvas class=\"cxavc\" data-i=\"${i}\" width=\"90\" height=\"112\"></canvas>` : AV(p.n, p.h ? 'h' : '')}<b>${esc(p.n)}</b><small>${p.ps ? esc(p.ps) + ' · #' + (p.nu || '') + ' · ' : ''}${p.o ? 'OVR ' + p.o : ''}</small><em>${p.h ? '👑 Dono' : '✅ Na sala'}</em></div>` : `<div class=\"cxp empty\"><span class=\"cxav e\">+</span><b>Vaga livre</b><small>chame um amigo</small></div>`); } setTimeout(() => { document.querySelectorAll('.cxavc').forEach(cv => { const p = list[+cv.dataset.i]; if (!p || !p.lk) return; const n = typeof NATIONS !== 'undefined' && NATIONS[p.na]; try { drawAvatar(cv, p.lk, n ? { c1: n.c1, c2: n.c2 || '#fff' } : { c1: '#1d6b4f', c2: '#fff' }, p.nu, true); } catch (e) {} }); }, 0); return `<div class=\"cxpeople\">${slots.join('')}</div>`; }")
+    s = rep(s, "  function lobby() {\n", "  function lobby() {\n    if (typeof OCX !== 'undefined') { OCX.lobby(); return; }\n")
+    s = rep(s, "function lobbyIsOpen() {", "function lobbyIsOpen() { if (typeof OCX !== 'undefined') return OCX.inLobby();")
+    s = rep(s, "function guestAsk(m) {", "function guestAsk(m) { C.ask = m; if (typeof OCX !== 'undefined' && OCX.inLobby()) { OCX.render(); try { sfx('ok'); navigator.vibrate && navigator.vibrate(80); } catch (e) {} return; }")
+    s = rep(s, "a === 'coop-yes') { closeModal();", "a === 'coop-yes') { C.ask = null; closeModal();")
+    s = rep(s, "a === 'coop-no') { closeModal();", "a === 'coop-no') { C.ask = null; closeModal();")
+    s = rep(s, "function guestGo(m) { closeModal();", "function guestGo(m) { C.ask = null; closeModal();")
+    s = rep(s, "else if (m.t === 'vote-cancel') { closeModal();", "else if (m.t === 'vote-cancel') { C.ask = null; try { OCX.render(); } catch (x) {} closeModal();")
+    s = rep(s, "const hasG = typeof G !== 'undefined' && G && G.user; if (hasG) { show('s-hub'); try { renderHub(); } catch (e) {} } else show('s-menu');", "if (typeof OCX !== 'undefined') OCX.lobby(); else show('s-menu');")
+    s = rep(s, "function guestLeave() { reset(); coopUi(false); try { E = null; MU = null; show('s-menu'); } catch (e) {}", "function guestLeave() { reset(); coopUi(false); try { E = null; MU = null; if (typeof OCX !== 'undefined') OCX.lobby(); else show('s-menu'); } catch (e) {}")
+    s = rep(s, "a === 'coop-leave') { C.leaving = true; C.role === 'guest' ? guestLeave() : reset(); }", "a === 'coop-leave') { C.leaving = true; C.role === 'guest' ? guestLeave() : reset(); try { if (OCX.inLobby()) OCX.render(); } catch (x) {} }")
+    s = rep(s, "else if (m.t === 'ost') {", "else if (m.t === 'lob') { try { OCX.setLob(m); } catch (x) {} }\n      else if (m.t === 'ost') {")
     s = rep(s, "return { C, hostPre,", "return { C, lobby, sendProfile, hostPre,")
     s = rep(s, "Pode voltar para a sua carreira. Quando o anfitrião começar a partida, aparece o botão <b>Pronto</b> e você entra em campo.",
             "O seu jogador já está no elenco do time do dono da carreira. Quando ele começar a partida, aparece o botão <b>Pronto</b> e você entra em campo.")

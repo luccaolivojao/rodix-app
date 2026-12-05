@@ -50,7 +50,7 @@ const OCX = (function () {
       return `<div class="olp"><div class="row" style="gap:10px;align-items:center">${ci.b}<div><h3 style="margin:0">${esc(ci.n)}</h3><span class="mut">${esc(ci.lg)} · ${ci.pos}º · ${esc(ci.s)} · ${tr('sem.')} ${ci.w}</span></div></div>${tableHtml(ci.rows || [], ci.n)}</div>`; }
     /* aba Partida */
     if (r === 'host' && typeof G !== 'undefined' && G && G.online && G.user) { let nx = ''; try { nx = nextCard(); } catch (e) {} return `<div class="olp olnext">${nx}<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" data-act="onl-hub">🏟️ ${tr('Gerenciar carreira')}</button><button class="btn ghost" data-act="coop-leave">${tr('Encerrar sala')}</button></div></div>`; }
-    if (r === 'guest') { const ask = COOP.C.ask; return `<div class="olp">${lob && lob.next ? `<div class="olnext">${lob.next}</div>` : `<p class="mut">${tr('Conectado. Aguardando informações da partida…')}</p>`}<p class="olstat ${ask ? 'go' : ''}">${ask ? '⚽ ' + tr(ask.kind === 'sim' ? 'O dono quer simular a partida.' : 'O dono vai começar a partida!') : '⏳ ' + tr('Aguardando o dono da carreira começar a partida…')}</p><button class="btn ghost" data-act="coop-leave">${tr('Sair da sala')}</button></div>`; }
+    if (r === 'guest') { const ask = COOP.C.ask; return `<div class="olp">${lob && lob.next ? `<div class="olnext">${lob.next}</div>` : `<p class="mut">${tr('Conectado. Aguardando informações da partida…')}</p>`}<button class="btn" data-act="onl-view" style="width:100%;margin-top:8px">📋 ${tr('Ver a carreira (menu completo)')}</button><p class="olstat ${ask ? 'go' : ''}">${ask ? '⚽ ' + tr(ask.kind === 'sim' ? 'O dono quer simular a partida.' : 'O dono vai começar a partida!') : '⏳ ' + tr('Aguardando o dono da carreira começar a partida…')}</p><button class="btn ghost" data-act="coop-leave">${tr('Sair da sala')}</button></div>`; }
     const sv = saves.map(x => `<button class="btn olsave" data-act="onl-cont" data-slot="${x.slot}">▶ <b>${esc(x.meta.club)}</b> · ${esc(x.meta.season)} · ${tr('sem.')} ${x.meta.week}</button>`).join('');
     return `<div class="olp"><span class="lbl">${tr('Carreira do grupo')} · ${tr('você é o dono')}</span><div class="stack">${sv}<button class="btn ${saves.length ? '' : 'pri'}" data-act="onl-new">➕ ${tr('Nova carreira online')}</button></div>
       <span class="lbl" style="margin-top:12px">${tr('Jogar na carreira de um amigo')}</span><div class="row ocjoin"><input id="ocode" maxlength="4" autocapitalize="characters" placeholder="ABCD" class="cxin"><button class="btn pri" data-act="onl-join">${tr('Entrar')}</button></div><p id="coopmsg" class="mut" style="margin:6px 0 0"></p></div>`;
@@ -73,15 +73,31 @@ const OCX = (function () {
     el.innerHTML = `<div class="ol"><header class="ol-top"><button class="olback" data-act="onl-back">‹ ${tr('Menu')}</button><div class="ol-title"><small>RODIX FOOTBALL</small>${tr('CARREIRA ONLINE')}</div><div class="ol-room">${st}</div></header>
       <div class="ol-body"><section class="ol-squad">${teamBar()}<div class="ol-cards">${[0, 1, 2].map(i => card(M[i], i)).join('')}</div></section>
       <aside class="ol-side"><nav class="ol-tabs">${T.map(t => `<button data-act="onl-tab" data-v="${t[0]}" aria-pressed="${tab === t[0]}">${t[1]}</button>`).join('')}</nav><div class="ol-panel">${panel()}</div></aside></div>
-      <footer class="ol-bot"><button class="olsec" data-act="coop-tut">❓ ${tr('Como funciona')}</button><div class="ol-ctas">${cta()}</div></footer></div>`;
+      <footer class="ol-bot"><button class="olsec" data-act="coop-tut">❓</button>${r === 'host' && typeof G !== 'undefined' && G && G.online ? `<button class="olsec olcar" data-act="onl-hub">📋 ${tr('Carreira')}</button>` : r === 'guest' && COOP.C.ready ? `<button class="olsec olcar" data-act="onl-view">📋 ${tr('Carreira')}</button>` : ''}<div class="ol-ctas">${cta()}</div></footer></div>`;
     el.querySelectorAll('canvas.olcv').forEach(cv => { const x = M[+cv.dataset.i]; if (!x || !x.lk) return; const n = typeof NATIONS !== 'undefined' && NATIONS[x.na]; try { drawAvatar(cv, x.lk, n ? { c1: n.c1, c2: n.c2 || '#fff' } : { c1: '#1d6b4f', c2: '#fff' }, x.nu, true); } catch (e) {} });
     sig = stateSig();
   }
   function stateSig() { const r = role(); return JSON.stringify([r, COOP.C.ready, COOP.C.code, r === 'host' ? COOP.C.slots.filter(s => s.ready).map(s => s.prof && s.prof.cid) : COOP.C.room, COOP.C.ask && COOP.C.ask.kind, lob && lob.k, tab, saves.length, typeof G !== 'undefined' && G && G.online ? G.week + ':' + (G.user ? G.user.pid : '') : 0, !!load()]); }
-  async function lobby() { try { saves = (await Store.all()).filter(x => x.meta && x.meta.onl).sort((a, b) => (b.meta.saved || 0) - (a.meta.saved || 0)); } catch (e) {} hubOK = false; if (!document.querySelector('#modal-box .ocsum')) closeModal(); scr(); render(); if (!inLobby()) show('s-onl');
+  async function lobby() { closeViewer(); try { saves = (await Store.all()).filter(x => x.meta && x.meta.onl).sort((a, b) => (b.meta.saved || 0) - (a.meta.saved || 0)); } catch (e) {} hubOK = false; if (!document.querySelector('#modal-box .ocsum')) closeModal(); scr(); render(); if (!inLobby()) show('s-onl');
     try { if (!localStorage.getItem('rodix_onl_tut')) { localStorage.setItem('rodix_onl_tut', '1'); localStorage.setItem('rodix_coop_tut', '1'); setTimeout(() => { const b = document.querySelector('#s-onl [data-act="coop-tut"]'); b && b.click(); }, 80); } } catch (e) {} }
   const open = lobby;
-  function setLob(m) { lob = m; if (inLobby() && stateSig() !== sig) render(); }
+  /* ---------- carreira do dono vista pelo amigo (mesmo menu, só leitura) ---------- */
+  let viewer = false, vtab = 'home';
+  const VIEW_OK = ['home', 'me', 'club', 'comp', 'cal', 'stats', 'nat', 'hist', 'news'];
+  function hostView(m, slot) {
+    if (typeof G === 'undefined' || !G || !G.online || !G.user || !slot) return;
+    const t = VIEW_OK.includes(m.tab) ? m.tab : null; let html = '';
+    if (!t) html = head(tr('Carreira')) + `<div class="card"><p style="margin:0">${tr('Esta área é só do dono da carreira.')}</p></div>`;
+    else { const sv = hubTab; hubTab = t; try { html = ({ home: vHome, me: vMe, club: vClub, comp: vComp, cal: vCal, stats: vStats, nat: vNat, hist: vHist, news: vNews })[t](); } catch (e) { html = head(tr('Carreira')) + '<div class="card"><p>…</p></div>'; } hubTab = sv; }
+    html = html.replace(/<canvas[^>]*><\/canvas>/g, '').replace(/\sdata-act="(?!home")[^"]*"/g, '').replace(/\s{2,}/g, ' '); if (html.length > 60000) html = html.slice(0, 60000);
+    const p = up(), c = userClub(); const hd = { n: fullName(p), sub: `<span>${esc(tr(POSN[p.pos]))}</span> · <b>${p.ovr}</b> OVR · ${c ? esc(c.name) : ''}`, se: tr('Temporada') + ' ' + genSeasonLabel() + ' · ' + tr('Semana') + ' ' + Math.min(G.week + 1, totalWeeks()) + '/' + totalWeeks() };
+    try { slot.tr.send({ t: 'hvr', tab: m.tab, html, hd }); } catch (e) {}
+  }
+  function viewReq(tab) { vtab = tab || 'home'; try { COOP.C.tr && COOP.C.tr.send({ t: 'hv', tab: vtab }); } catch (e) {} const v = document.getElementById('view'); if (v && !v.innerHTML.trim()) v.innerHTML = `<div class="card"><p class="mut" style="margin:0">${tr('Carregando a carreira do dono…')}</p></div>`; }
+  function openViewer() { if (role() !== 'guest' || !COOP.C.ready) { toast(tr('Entre na sala de um amigo para ver a carreira dele.')); return; } viewer = true; document.body.classList.add('ocview'); const v = document.getElementById('view'); if (v) v.innerHTML = ''; show('s-hub'); viewReq('home'); }
+  function viewRes(m) { if (!viewer || typeof curScreen === 'undefined' || curScreen !== 's-hub') return; const v = document.getElementById('view'); if (!v) return; v.innerHTML = m.html || ''; try { $('#hub-name').textContent = m.hd.n; $('#hub-sub').innerHTML = m.hd.sub; $('#hub-season').textContent = m.hd.se; const cv = $('#hub-av'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); } catch (e) {} try { window.scrollTo(0, 0); v.scrollTop = 0; } catch (e) {} }
+  function closeViewer() { viewer = false; document.body.classList.remove('ocview'); }
+  function setLob(m) { const ch = !lob || lob.k !== m.k; lob = m; if (inLobby() && stateSig() !== sig) render(); if (viewer && ch) viewReq(vtab); }
   function hostLob() { const ci = clubInfo(); if (!ci) return null; let nx = ''; try { nx = sanitize(nextCard()); } catch (e) {} const o = { t: 'lob', ci, next: nx }; o.k = (JSON.stringify(ci).length + nx.length) + ':' + ci.w + ':' + ci.pos; return o; }
   function retitle() { document.querySelectorAll('#s-create h1, #s-create h2, #s-create .lbl, #s-create .kicker, #s-create small').forEach(el => { if (/passo 1 de 3|step 1 of 3/i.test(el.textContent)) el.textContent = tr('Carreira online') + ' · ' + tr('seu jogador'); if (/^\s*(Crie seu jogador|Create your player)\s*$/i.test(el.textContent)) el.textContent = tr('Seu jogador online'); }); }
   function edit(nx) { closeModal(); mode = 'profile'; next = nx || null; const m = load(); CR = m ? Object.assign(defaultCreate(), JSON.parse(JSON.stringify(m.cfg))) : defaultCreate(); CR.rec = false; renderCreate(); show('s-create'); retitle(); }
@@ -142,9 +158,9 @@ const OCX = (function () {
     if (COOP.C.role === 'host' && G && G.online) { const L = hostLob(); if (L && (L.k !== OCX._lk || Date.now() - (OCX._lt || 0) > 5000)) { OCX._lk = L.k; OCX._lt = Date.now(); COOP.C.slots.forEach(s => { try { s.ready && s.tr.send(L); } catch (e) {} }); } }
     prevCs = cs;
     let pill = document.getElementById('ocpill'); if (!pill) { pill = document.createElement('button'); pill.id = 'ocpill'; pill.dataset.act = 'onl-lobby'; document.body.appendChild(pill); }
-    const showP = G && G.online && cs === 's-hub' && COOP.C.role === 'host' && document.getElementById('modal').hidden; pill.hidden = !showP; document.body.classList.toggle('oconl', !!(G && G.online));
-    if (COOP.C.role === 'guest' && cs === 's-hub') show('s-menu');
-    if (showP) { const n = COOP.C.slots.filter(s => s.ready).length; pill.innerHTML = `‹ 🌐 ${tr('Voltar ao lobby')} · <b>${esc(COOP.C.code || '…')}</b> · ${n} ${tr(n === 1 ? 'amigo' : 'amigos')}`; }
+    const showP = ((G && G.online && COOP.C.role === 'host') || viewer) && cs === 's-hub' && document.getElementById('modal').hidden; pill.hidden = !showP; document.body.classList.toggle('oconl', !!(G && G.online));
+    if (COOP.C.role === 'guest' && cs === 's-hub' && !viewer) show('s-menu'); if (viewer && cs !== 's-hub') closeViewer();
+    if (showP && viewer) pill.innerHTML = `‹ 🌐 ${tr('Voltar ao lobby')} · <b>${esc(COOP.C.code || '')}</b>`; else if (showP) { const n = COOP.C.slots.filter(s => s.ready).length; pill.innerHTML = `‹ 🌐 ${tr('Voltar ao lobby')} · <b>${esc(COOP.C.code || '…')}</b> · ${n} ${tr(n === 1 ? 'amigo' : 'amigos')}`; }
     if (G && G.online && COOP.C.role === 'host') {
       if (cs === 's-match') { hubOK = false; if (!OCX._r0) { OCX._r0 = {}; Object.values(G.players).forEach(p => { if (p && p.onl) OCX._r0[p.onl] = { r: (p.s && p.s.r) || 0, ap: (p.s && p.s.ap) || 0 }; }); } } else OCX._r0 = null;
       const MC = cs === 's-match' && typeof MU !== 'undefined' && MU && MU.post;
@@ -162,6 +178,7 @@ const OCX = (function () {
     }
   } catch (e) {} }, 1000);
   document.addEventListener('click', e => {
+    if (viewer && typeof curScreen !== 'undefined' && curScreen === 's-hub') { const t = e.target.closest && e.target.closest('[data-tab],[data-act]'); if (t && !(t.dataset.act || '').startsWith('onl-')) { e.preventDefault(); e.stopPropagation(); if (t.dataset.tab) viewReq(t.dataset.tab); else if (t.dataset.act === 'home') viewReq('home'); return; } }
     const g0 = e.target.closest && e.target.closest('[data-act="play"],[data-act="sim"],[data-m="playas"],[data-act="mgr-play"],[data-act="mgr-watch"],[data-act="adv"],[data-act="advance"]');
     if (g0 && typeof COOP !== 'undefined' && COOP.C.role === 'guest' && !(typeof curScreen !== 'undefined' && curScreen === 's-match')) { e.preventDefault(); e.stopPropagation(); toast(tr('Você está na sala de um amigo. Saia da sala para jogar a sua carreira.')); try { COOP.lobby(); } catch (x) {} return; }
     const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
@@ -172,6 +189,7 @@ const OCX = (function () {
     else if (a === 'onl-tab') { tab = b.dataset.v; render(); }
     else if (a === 'onl-hub') { hubOK = true; openHub(); }
     else if (a === 'onl-noop') {}
+    else if (a === 'onl-view') openViewer();
     else if (a === 'onl-postok') { closeModal(); try { if (COOP.C.role === 'guest' && curScreen === 's-match') COOP.back(true); } catch (x) {} lobby(); }
     else if (a === 'onl-sim') { const sb = document.querySelector('#s-onl .olnext [data-act="sim"]') || document.querySelector('#s-onl .olnext [data-act="mgr-watch"]'); if (sb) sb.click(); else toast(tr('Sem partida para simular agora.')); }
     else if (a === 'onl-play') { const pb = document.querySelector('#s-onl .olnext [data-act="play"]') || document.querySelector('#s-onl .olnext [data-act="mgr-play"]') || document.querySelector('#s-onl .olnext .btn.pri'); if (pb) pb.click(); else toast(tr('Sem partida para jogar agora. Use Gerenciar carreira.')); }
@@ -181,7 +199,7 @@ const OCX = (function () {
     else if (a === 'onl-room') lobby();
     else if (a === 'onl-join') { if (typeof G !== 'undefined' && G && G.user && !G.online && curScreen === 's-hub') { try { saveGame(true); } catch (x) {} } if (curScreen !== 's-menu') show('s-menu'); const code = (($('#ocode') || {}).value || '').toUpperCase().trim(); if (!load()) { toast(tr('Crie o seu jogador online antes de entrar.')); edit(); return; } if (code.length !== 4) { toast(tr('Digite o código de 4 letras.')); return; } COOP.guestJoin(code); }
   }, true);
-  return { open, lobby, render, inLobby, setLob, me, prof, lookDone, isCareer, begun, friend, isOn, addStats, cid, _test: { setMode(v) { mode = v; } } };
+  return { open, lobby, hostView, viewRes, render, inLobby, setLob, me, prof, lookDone, isCareer, begun, friend, isOn, addStats, cid, _test: { setMode(v) { mode = v; } } };
 })();
 '''
 
@@ -218,6 +236,7 @@ body.oconl #coopmode,body.oconl #coopgo{display:none!important}
 .ocsum .ocstat{display:flex;gap:6px;justify-content:center;margin:10px 0}.ocsum .ocstat span{display:flex;flex-direction:column;min-width:60px;padding:6px;background:rgba(0,0,0,.3);border-radius:8px;font-size:10px}.ocsum .ocstat b{font-size:20px}
 .ocxp{text-align:left}.ocxp small{font-size:11px;opacity:.8}.ocxp i{display:block;height:6px;margin-top:4px;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:3px}
 .cxp.pc{position:relative}.cxp.pc canvas{width:72px;height:90px}.cxp.pc em{font-style:normal;font-size:10px;font-weight:800;color:#4ade80;margin-top:2px}.cxp.pc.host em{color:#facc15}
+body.ocview #s-hub .bandbtns .btn,body.ocview #view .card.next .row>.btn,body.ocview #view .ft .btn{display:none!important}.olsec.olcar{background:#14532d;border-color:#22c55e}
 #ocpill{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:61;background:#14532d;color:#fff;border:1px solid #22c55e;border-radius:999px;padding:7px 14px;font:700 13px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.4)}
 '''
 
@@ -249,6 +268,8 @@ def apply(s, rep):
     s = rep(s, "a === 'coop-leave') { C.leaving = true; C.role === 'guest' ? guestLeave() : reset(); }", "a === 'coop-leave') { C.leaving = true; C.role === 'guest' ? guestLeave() : reset(); try { if (OCX.inLobby()) OCX.render(); } catch (x) {} }")
     s = rep(s, "else if (m.t === 'ost') {", "else if (m.t === 'lob') { try { OCX.setLob(m); } catch (x) {} }\n      else if (m.t === 'ost') {")
     s = rep(s, "toast('Partida terminada. De volta à sua carreira.');", "if (!document.querySelector('#modal-box .ocsum')) toast(typeof OCX !== 'undefined' ? 'Partida terminada.' : 'Partida terminada. De volta à sua carreira.');")
+    s = rep(s, "else if (m.t === 'in') {", "else if (m.t === 'hv') { try { OCX.hostView(m, slot); } catch (x) {} }\n      else if (m.t === 'in') {")
+    s = rep(s, "else if (m.t === 'lob') {", "else if (m.t === 'hvr') { try { OCX.viewRes(m); } catch (x) {} }\n      else if (m.t === 'lob') {")
     s = rep(s, "return { C, hostPre,", "return { C, lobby, sendProfile, back: guestBack, hostPre,")
     s = rep(s, "Pode voltar para a sua carreira. Quando o anfitrião começar a partida, aparece o botão <b>Pronto</b> e você entra em campo.",
             "O seu jogador já está no elenco do time do dono da carreira. Quando ele começar a partida, aparece o botão <b>Pronto</b> e você entra em campo.")

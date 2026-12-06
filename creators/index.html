@@ -125,7 +125,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .fine{font-size:12px;color:var(--dim);line-height:1.5}
 /* hub */
 #s-hub{padding:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);flex-wrap:wrap}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .pchip{display:flex;gap:10px;align-items:center;min-width:0}
 .pchip canvas{width:44px;height:44px;border-radius:10px;background:var(--panel2)}
 .pchip #hub-name{font-family:var(--display);font-size:20px;font-weight:800;display:block;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -421,7 +421,7 @@ main#view{min-width:0;padding-bottom:40px}
 
 /* ===== ajuste: volta ao visual noturno original ===== */
 .gamebg{background:radial-gradient(120% 70% at 50% -10%,#1c3a2a 0,var(--bg) 60%)}
-.band{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--fg);box-shadow:none;border-bottom:1px solid var(--line);position:sticky;top:0;backdrop-filter:blur(6px)}
+.band{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--fg);box-shadow:none;border-bottom:1px solid var(--line);position:sticky;top:0}
 .brand.sm{font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);text-shadow:none}
 .band .pchip #hub-name{color:var(--fg)} .band .pchip #hub-sub{color:var(--mut)} .band .pchip canvas{background:var(--panel2)} .band .lbl{color:var(--mut)}
 .btn.dark{background:var(--panel2);color:var(--fg);border-color:var(--line2)} .btn.dark:hover{border-color:var(--acc)}
@@ -5350,7 +5350,7 @@ function mgCentral(f, opt, done) {
   };
   /* campinho tático: bolinhas numeradas que se movem com a bola */
   const draw = () => {
-    const cv = document.getElementById('mgc-cv'); if (!cv || !MGC) return; const ctx = cv.getContext('2d'), rc = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (!rc.width) { C.raf = requestAnimationFrame(draw); return; }
+    const cv = document.getElementById('mgc-cv'); if (!cv || !MGC) return; const ctx = cv.getContext('2d'), rc = cv.getBoundingClientRect(), dpr = Math.min(GPU_DPR(), devicePixelRatio || 1); if (!rc.width) { C.raf = requestAnimationFrame(draw); return; }
     if (cv.width !== Math.round(rc.width * dpr) || cv.height !== Math.round(rc.height * dpr)) { cv.width = Math.round(rc.width * dpr); cv.height = Math.round(rc.height * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0); const W = rc.width, Hh = rc.height;
     const now = performance.now() / 1000, dt = Math.min(.05, now - (C.lt || now)) || .016; C.lt = now;
     /* câmera de transmissão: campo levemente inclinado, mais estreito no fundo */
@@ -5491,7 +5491,7 @@ function mbgFrame(ts) {
   const cv = document.getElementById('mbg'); if (!cv || !MBG.on) return; MBG.raf = requestAnimationFrame(mbgFrame);
   if (typeof curScreen !== 'undefined' && curScreen !== 's-menu') return; if (document.hidden) return;
   const dt = Math.min(.05, (ts - (MBG.last || ts)) / 1000) || .016; MBG.last = ts; MBG.t += dt;
-  const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const dpr = Math.min(GPU_DPR(), devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   /* campo em perspectiva isométrica, como uma transmissão vista do alto */
   const S = Math.max(W, H) * .95, ox = W * .5, oy = H * .52;
@@ -5826,7 +5826,7 @@ function cutSign(p, me, fee, yrs, done) {
   <div class="cs-bot"><button class="btn ghost sm" data-cs="never">${tr('Não mostrar mais')}</button><button class="btn pri" data-cs="go">${tr('Continuar')} ›</button></div>`;
   document.body.appendChild(ov);
   const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'); let W = 0, H = 0, raf = 0, t0 = performance.now(), ended = false;
-  const fit = () => { const d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }; fit(); addEventListener('resize', fit);
+  const fit = () => { const d = Math.min(GPU_DPR(), window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }; fit(); addEventListener('resize', fit);
   const kit = { c1: k1, c2: k2 }, look = lookOf(p), coach = (() => { try { return coachFig(me); } catch (e) { return null; } })();
   const sig = []; { let x = 0; for (let i = 0; i < 60; i++) { x += 1 / 60; sig.push([x, Math.sin(i * .9) * .5 + Math.sin(i * 2.3) * .35 + (i % 13 === 0 ? -.9 : 0)]); } }
   const flashes = Array.from({ length: 14 }, () => ({ t: 3.1 + Math.random() * 2.2, x: Math.random(), y: .1 + Math.random() * .35 }));
@@ -9466,7 +9466,12 @@ function perfWeak() { try { return (navigator.hardwareConcurrency || 8) <= 4 || 
 function perfLow() { const m = CFG.perf || 'auto'; if (m === 'low') return true; if (m === 'normal') return false; return PERF_AUTO_LOW === null ? perfWeak() : PERF_AUTO_LOW; }
 let perfSlow = 0;
 function perfWatch(dt) { if ((CFG.perf || 'auto') !== 'auto' || PERF_AUTO_LOW === true || curScreen !== 's-match') { perfSlow = 0; return; } if (dt > 0.034) perfSlow++; else perfSlow = Math.max(0, perfSlow - 2); if (perfSlow > 120) { PERF_AUTO_LOW = true; perfSlow = 0; try { resizePitch(); toast('Modo economia ligado automaticamente. Mude em Configurações > Desempenho.'); } catch (e) { } } }
-function resizePitch() { const c = cv(); DPR = perfLow() ? 0.7 : Math.min(perfMid() ? 1.25 : 2, window.devicePixelRatio || 1); c.width = Math.round(innerWidth * DPR); c.height = Math.round(innerHeight * DPR); }
+/* teto de resolução dos canvas: no Android a GPU (Adreno/Mali) trava com canvas 2x de tela cheia */
+const GPU_DPR = () => /Android/i.test(navigator.userAgent || '') ? 1.5 : 2;
+
+/* libera a memória de vídeo dos canvas removidos (cenas, filmes, stories) */
+try { new MutationObserver(ms => { for (const m of ms) for (const n of m.removedNodes) { if (n.nodeType !== 1) continue; const L = n.tagName === 'CANVAS' ? [n] : n.querySelectorAll ? n.querySelectorAll('canvas') : []; for (const c of L) { if (!c.isConnected) { c.width = 0; c.height = 0; } } } }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+function resizePitch() { const c = cv(); DPR = perfLow() ? 0.7 : Math.min(perfMid() ? 1.25 : GPU_DPR(), window.devicePixelRatio || 1); c.width = Math.round(innerWidth * DPR); c.height = Math.round(innerHeight * DPR); }
 const CAMZ = { perto: 1.15, normal: 1, longe: 0.84, alta: 0.72 };
 function pitchScale() { const w = innerWidth, h = innerHeight, z = CAMZ[CFG.cam] || 1; if (h > w) return clamp(w / 27, 9, 24) * z; return clamp(Math.min(w / 44, h / (30 * TILT)), 7.5, 24) * z; }
 function numFor(p, i, used) { const l = DEF_NUM[p.pos] || [14]; for (const n of l) if (!used.has(n)) { used.add(n); return n; } let n = 13 + i; while (used.has(n)) n++; used.add(n); return n; }
@@ -9849,7 +9854,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 166. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 167. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -10202,7 +10207,7 @@ function repStep(dt) {
   RE.players.forEach((p, j) => { const a = A[4][j], b = B[4][j]; const nx = L(a[0], b[0]) / 10, ny = L(a[1], b[1]) / 10; const sp = dt > 0 ? Math.hypot(nx - p.x, ny - p.y) / dt : 0; if (R.t > 0) { p.vx = (nx - p.x) / Math.max(dt, 0.001) * 0.5 + p.vx * 0.5; p.vy = (ny - p.y) / Math.max(dt, 0.001) * 0.5 + p.vy * 0.5; p.phase += Math.min(sp, 9) * dt * 1.25; } p.x = nx; p.y = ny; p.fx = a[2] / 10; p.fy = a[3] / 10; const fl = a[4], dv = (fl >> 1) - 1; p.down = fl & 1; p.dive = dv ? { vy: dv * (p.team === 0 ? 1 : -1) } : null; p.jump = a[5] / 10; p.kickA = a[6] / 10; });
   RE.ball.owner = A[3] >= 0 ? RE.players[A[3]] : null;
   const pb = $('#rp-pb'); if (pb) pb.style.width = Math.min(100, fi / (n - 1) * 100) + '%';
-  const cc = $('#rpc'); const w = innerWidth, h = innerHeight; const d = perfLow() ? 0.7 : Math.min(perfMid() ? 1.25 : 2, window.devicePixelRatio || 1); if (cc.width !== Math.round(w * d) || cc.height !== Math.round(h * d)) { cc.width = Math.round(w * d); cc.height = Math.round(h * d); }
+  const cc = $('#rpc'); const w = innerWidth, h = innerHeight; const d = perfLow() ? 0.7 : Math.min(perfMid() ? 1.25 : GPU_DPR(), window.devicePixelRatio || 1); if (cc.width !== Math.round(w * d) || cc.height !== Math.round(h * d)) { cc.width = Math.round(w * d); cc.height = Math.round(h * d); }
   const sE = E, sD = DPR; E = RE; RCV = cc; RK = c; DPR = d;
   try { renderMatch(); } finally { E = sE; RCV = null; RK = null; DPR = sD; }
   if (R.rec) { try { const x = cc.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.font = '800 15px "Big Shoulders Display",sans-serif'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(10, 10, 290, 28); x.fillStyle = '#ffd23f'; x.fillText('RODIX FOOTBALL', 18, 30); x.fillStyle = '#fff'; x.fillText(String(R.o.sub || '').slice(0, 22), 150, 30); } catch (e) { } }
@@ -10286,7 +10291,7 @@ function varReview(o, cb) {
   loop();
 }
 function varEnd(silent) {
-  const V = VAR2; if (!V) return; VAR2 = null; cancelAnimationFrame(V.raf); V.el.remove();
+  const V = VAR2; if (!V) return; VAR2 = null; cancelAnimationFrame(V.raf); V.el.remove(); try { V.pip.width = 0; V.pip.height = 0; } catch (e) { }
   if (MU) MU.phase = MU.varPrev === 'moment' ? 'moment' : 'ticker';
   const o = V.o, msg = { goal: o.over ? 'VAR: gol anulado por impedimento.' : 'VAR: gol confirmado, posição legal.', gchk: 'VAR: checagem concluída, gol confirmado.', pen: o.over ? 'VAR: pênalti anulado.' : 'VAR: pênalti confirmado.', red: o.over ? 'VAR: cartão vermelho anulado, vira amarelo.' : 'VAR: cartão vermelho confirmado.' }[o.kind];
   if (!silent) { feedMsg(`${o.m}' ` + msg, false); V.cb(!!o.over); }
@@ -10320,7 +10325,7 @@ function varFrame3(V, dt) {
     else { const a = RE.players[0]; RE.vcam = [a.x, a.y]; RE.gz = 1 + .9 * zk; RE.varF = { x: a.x + (o.over ? 0 : .4), y: a.y, k: Math.min(1, pk * 2.5), over: o.over, red: o.kind === 'red' }; }
   } else RE.gz += (1 - RE.gz) * Math.min(1, dt * 3);
   /* desenha o lance com o motor gráfico da partida */
-  const cc = V.cv, w = innerWidth, h = innerHeight, d = perfLow() ? .8 : Math.min(perfMid() ? 1.25 : 2, devicePixelRatio || 1);
+  const cc = V.cv, w = innerWidth, h = innerHeight, d = perfLow() ? .8 : Math.min(perfMid() ? 1.25 : GPU_DPR(), devicePixelRatio || 1);
   if (cc.width !== Math.round(w * d) || cc.height !== Math.round(h * d)) { cc.width = Math.round(w * d); cc.height = Math.round(h * d); }
   if (frz && !V.camSnap) { V.camSnap = 1; }
   const sE = E, sD = DPR; E = RE; RCV = cc; RK = c; DPR = d; try { renderMatch(); } finally { E = sE; RCV = null; RK = null; DPR = sD; }

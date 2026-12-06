@@ -1,0 +1,25 @@
+name: ASC captura das compras
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'inspect ou go', default: 'inspect' }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Run
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          NEEDIAP: '0'
+          PREPARE_ONLY: '0'
+        run: |
+          python3 -u scripts/asc_iapshot.py > /tmp/asc_log.txt 2>&1 || true; echo END >> /tmp/asc_log.txt
+          gh release delete asc-iapshot -y --cleanup-tag 2>/dev/null || true
+          gh release create asc-iapshot --title asc-iapshot --notes-file /tmp/asc_log.txt

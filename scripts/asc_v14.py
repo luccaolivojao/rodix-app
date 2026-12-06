@@ -41,7 +41,7 @@ import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
 VS='1.3.8'; MINB=67  # builds 52 a 66 = Edição Creators (só TestFlight), nunca enviar para revisão
-WN='Novidades:\n• Modo técnico: negociação de verdade em duas etapas, com clube e jogador (salário, luvas, duração, papel no elenco e multa).\n• Prancheta tática: arraste jogadores no campinho e escolha estilos prontos.\n• Estrutura do clube: centro de treinamento, departamento médico e categoria de base.\n• Peneira da base a cada temporada.\n• Modo jogador: negocie o seu próprio contrato e renove patrocínios ao bater as metas.\n• Nova carta do jogador com radar de atributos.\n• Substituições durante a partida com o time e propostas de outros clubes.\n• Botões do site, Discord, TikTok, Instagram e YouTube no menu.\n• Correções e melhorias em geral.'
+WN='Novidades:\n• Atualizar times 2027 com um toque.\n• Contratos no modo técnico: cena opcional (desligue nas configurações) e elenco de até 36 jogadores.\n• Jogador fora de posição perde overall; o modo automático escala cada um na posição certa.\n• Entrevista pós-jogo corrigida em aparelhos com movimento reduzido.\n• Modo técnico: a bola agora circula pelo campo em jogadas.\n• Stories duram menos, como na vida real.\n• Escudo do Ferroviário e melhor desempenho gráfico no Android.\n• Correções e melhorias em geral.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)

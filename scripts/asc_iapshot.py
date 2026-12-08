@@ -39,21 +39,15 @@ def do_upload(created,fpath,patch_path,rtype):
 
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
-
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
-IDS=['rodix_budget_editor','rodix_club_editor','rodix_lawyer']
-FP='scripts/iap_review_shot.png'
-iaps=api('GET',f'/v1/apps/{APP}/inAppPurchasesV2?limit=50')['data']
-for q in iaps:
-    pid=q['attributes']['productId']
-    if pid not in IDS: continue
-    L('IAP',pid,q['id'],q['attributes'].get('state'))
-    ex=api('GET',f"/v2/inAppPurchases/{q['id']}/appStoreReviewScreenshot",quiet=True)
-    if ex and ex.get('data'): L('HAS_SHOT',pid,ex['data']['attributes'].get('assetDeliveryState')); continue
-    size=os.path.getsize(FP)
-    cr=api('POST','/v1/inAppPurchaseAppStoreReviewScreenshots',{'data':{'type':'inAppPurchaseAppStoreReviewScreenshots','attributes':{'fileName':'loja.png','fileSize':size},'relationships':{'inAppPurchaseV2':{'data':{'type':'inAppPurchases','id':q['id']}}}}})
-    if not cr: continue
-    ok=do_upload(cr,FP,'/v1/inAppPurchaseAppStoreReviewScreenshots','inAppPurchaseAppStoreReviewScreenshots'); L('UPLOAD',pid,'ok' if ok else 'fail')
-for q in api('GET',f'/v1/apps/{APP}/inAppPurchasesV2?limit=50')['data']: L('STATE',q['attributes']['productId'],q['attributes'].get('state'))
+for q in api('GET',f'/v1/apps/{APP}/inAppPurchasesV2?limit=50')['data']:
+    pid=q['attributes']['productId']; i=q['id']
+    L('IAP',pid,q['attributes'].get('state'),q['attributes'].get('inAppPurchaseType'))
+    a=api('GET',f'/v2/inAppPurchases/{i}/inAppPurchaseAvailability?include=availableTerritories&limit=1',quiet=True)
+    L(' AVAIL',json.dumps((a or {}).get('data',{}).get('attributes')), 'territories', len(((a or {}).get('included') or [])), (a or {}).get('meta'))
+    p=api('GET',f'/v2/inAppPurchases/{i}/iapPriceSchedule?include=manualPrices,baseTerritory',quiet=True)
+    L(' PRICE', 'has' if p and p.get('data') else 'NONE', ' '.join(json.dumps(p.get('included',[]))[:200].split()) if p else '')
+    lo=api('GET',f'/v2/inAppPurchases/{i}/inAppPurchaseLocalizations',quiet=True)
+    L(' LOC',[(x['attributes']['locale'],x['attributes'].get('state')) for x in (lo or {}).get('data',[])])
 L('END')

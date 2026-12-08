@@ -40,8 +40,8 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.8'; MINB=67  # builds 52 a 66 = Edição Creators (só TestFlight), nunca enviar para revisão
-WN='Novidades:\n• Atualizar times 2027 com um toque.\n• Contratos no modo técnico: cena opcional (desligue nas configurações) e elenco de até 36 jogadores.\n• Jogador fora de posição perde overall; o modo automático escala cada um na posição certa.\n• Entrevista pós-jogo corrigida em aparelhos com movimento reduzido.\n• Modo técnico: a bola agora circula pelo campo em jogadas.\n• Stories duram menos, como na vida real.\n• Escudo do Ferroviário e melhor desempenho gráfico no Android.\n• Correções e melhorias em geral.'
+VS='1.3.9'; MINB=69  # builds 52 a 68 = Edição Creators (só TestFlight), nunca enviar para revisão
+WN='Novidades:\n• Gols e cartões ao lado dos escudos durante a partida.\n• Novos stories: Minha caminhada, Sala de troféus e Elenco.\n• Taças com formatos e cores diferentes para cada campeonato.\n• Loja: botão para tentar de novo quando os produtos não carregam.\n• Correções e melhorias em geral.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)

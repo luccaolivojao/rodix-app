@@ -23,7 +23,7 @@ jobs:
           xcodebuild -version
       - name: Conteúdo do app
         if: ${{ inputs.src == 'creators' }}
-        run: cp creators/index.html www/index.html && grep -c 'Edição Creators' www/index.html
+        run: cp creators/index.html www/index.html && cp creators/game.html www/game.html && grep -c 'Edição Creators' www/game.html
       - run: npm ci && npx cap sync ios
       - name: App Store Connect API key
         env:

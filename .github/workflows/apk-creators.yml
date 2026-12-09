@@ -13,7 +13,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - name: Troca o jogo pela Edição Creators
         run: |
-          cp creators/index.html www/index.html
+          cp creators/index.html www/index.html && cp creators/game.html www/game.html
           sed -i 's/"appId": "com.rodix.football"/"appId": "com.rodix.football.creators"/; s/"appName": "Rodix Football"/"appName": "Rodix Creators"/' capacitor.config.json
       - run: npm ci && npx cap sync android
       - name: Ajusta pacote e nome do app

@@ -2069,6 +2069,7 @@ function worldNews(w) {
 }
 function advanceWeek() {
   const w = G.week; const res = { seasonEnded: false, msgs: [] };
+  try { socWeek(); } catch (e) { }
   if (G.pendingIntl && G.pendingIntl.q) G.pendingIntl = null;
   for (const lid in G.leagues) { const r = G.leagues[lid].rounds[w]; if (!r) continue; r.forEach(f => { if (f.hg == null) simFixture(f); }); }
   simCompsWeek(w);
@@ -4398,6 +4399,32 @@ function socPost(acc, text, o) {
   S.posts.unshift({ id: S.nid++, a, t: text, w: G.week, s: genSeasonLabel(), lk: Math.round(base * (o.mul || 1) * (0.4 + rnd() * 1.2)), liked: false, hate: !!o.hate, replied: false, cm: o.cm || [], img: o.img || d10Auto(text, o) });
   if (S.posts.length > 40) S.posts.length = 40;
 }
+
+/* ---------- Rodix Social 2.0: feed vivo, menos repetição, crescimento de seguidores ---------- */
+const SOC_MATE = ['Treino puxado hoje. Foco total no {opp}! 💪', 'Recuperação em dia. Bora, {clube}! 🔋', 'Que torcida! Obrigado pelo apoio de sempre. ❤️', 'Concentrado para o jogo contra o {opp}. 🎯', 'Dia de folga com a família. Segunda tem mais. 🏡', 'Cabelo novo, mesma vontade de ganhar. 😎', 'Vídeo game com os parças depois do treino. Quem ganha? 🎮', 'Parabéns pro nosso roupeiro, seu Zé! O cara que segura esse vestiário. 🎂', 'Trabalho extra de finalização hoje. Detalhe faz diferença. ⚽', 'Visitamos o hospital infantil da cidade. Dia que não se esquece. 💛', 'Academia cedo. Ninguém vê, mas aparece no jogo. 🏋️', 'Chegou a camisa nova! O que acharam? 👕'];
+const SOC_CLUBP = ['DIA DE JOGO! {clube} x {opp}. Vamos juntos! 🏟️', 'Ingressos esgotados para {clube} x {opp}. Obrigado, torcida! 🎟️', 'Bastidores: o elenco já está concentrado para enfrentar o {opp}. 📸', 'Semana de treinos no CT. Próximo desafio: {opp}. 💪', 'Sócio-torcedor tem prioridade nos ingressos contra o {opp}. Garanta o seu! 🎫', 'Nosso elenco visitou a escolinha do clube. O futuro está em boas mãos. ⚽'];
+const SOC_CMF = ['Vamoooo! 🔥', 'Bora, time!', 'Confiante pra esse jogo 🙏', 'Esse ano é nosso!', 'Quero ver raça em campo.', 'Cadê o reforço, diretoria?', 'Que fase boa! 👏', 'Ninguém segura esse elenco.', 'Joga muito! 💯', 'Vou estar no estádio! 🏟️', 'Saudade de título, hein 😅', 'Respeita a história! 🏆', 'Hoje eu tô confiante 😤', 'Que camisa linda 😍', 'Manda um salve pra escolinha do bairro!', 'Vem com tudo, time!', 'Primeiro comentário! 🥇', 'Meu ídolo ⭐', 'A torcida tá contigo!', 'Esse elenco tem futuro.', 'Só não pode perder de novo, hein 😬', 'Tô com o ingresso na mão! 🎟️', 'Joguei com esse cara no bairro, jogava igual 😂', 'Orgulho de torcer por esse clube 💚', 'Já tô rouco de tanto gritar 📣', 'Treina, que o resultado vem. 💪', 'Respeito máximo pelo trabalho!', 'Se ganhar, pago a pizza 🍕', 'Coração não aguenta 😵', 'Cadê o treinador nessas fotos? 🤔'];
+function compDa(n) { return /^(Campeonato|Brasileirão|Mundial|Paulistão|Carioca|Torneio|Troféu)/i.test(String(n || '')) ? 'do' : 'da'; }
+function socFresh(S, arr, key) { S.rec2 = S.rec2 || {}; const k = key || 'x', R = S.rec2[k] = S.rec2[k] || []; const f = arr.filter(x => !R.includes(x)); const t = pick(f.length ? f : arr); R.unshift(t); R.length = Math.min(R.length, Math.max(1, arr.length - 2)); return t; }
+function socNextOpp() { try { const c = userClub(); if (!c) return null; const R = G.leagues[c.lg].rounds[G.week]; const f = R && R.find(x => x.h === c.id || x.a === c.id); return f ? club(f.h === c.id ? f.a : f.h).name : null; } catch (e) { return null; } }
+function socCms(n) { const out = [], used = new Set(); for (let i = 0; i < n; i++) { let t = pick(SOC_CMF), g = 0; while (used.has(t) && g++ < 6) t = pick(SOC_CMF); used.add(t); out.push({ n: pick(['torcedor_raiz', 'maria.fc', 'fiel_10', 'ana_na_arquibancada', 'zeca_craque', 'tio_do_estadio', 'lari_fan', 'gui_sonhador', 'arquibancada_viva', 'camisa12']) + (rnd() < .5 ? '_' + ri(1, 99) : ''), t }); } return out; }
+function socWeek() {
+  if (!socOn() || !G || !G.user || G.mgr) return; const S = soc(); if (S.wk2 === absWk()) return; S.wk2 = absWk();
+  const p = up(), c = userClub(); if (!c) return; const opp = socNextOpp(), fill = t => t.replace(/\{clube\}/g, c.name).replace(/\{opp\}/g, opp || 'próximo adversário');
+  /* crescimento natural: fama, nível e tamanho do clube */
+  const D = G.user.d2 || {}, base = Math.max(0, (p.ovr - 55)) * 6 + (c.rep || 60) * 2 + (D.fame || 0) * 30; S.fol = Math.max(50, S.fol + Math.round(base * (0.6 + rnd() * .8) + S.fol * 0.0025)); socMilestone(S);
+  /* conta oficial do clube ou companheiro de time */
+  if (opp && rnd() < .55) socPost({ n: c.name + ' Oficial', c: c.c1, i: c.name[0] }, fill(socFresh(S, SOC_CLUBP, 'club')), { mul: 1.5, cm: socCms(ri(1, 3)), img: null });
+  else if (rnd() < .5) { const mates = Object.values(G.players).filter(q => q.club === c.id && !q.u); if (mates.length) { const m = pick(mates); socPost({ n: fullName(m), c: c.c1, i: (m.fn || m.ln || '?')[0] }, fill(socFresh(S, SOC_MATE, 'mate')), { mul: .8, cm: socCms(ri(1, 3)), img: null }); } }
+  /* notícias do mundo da bola */
+  if (rnd() < .5) { try { const lg = c.lg, L = LDEF[lg], t = table(lg), wk = G.week;
+      const opts = [], cd = S.wcd = S.wcd || {}, ok = k => absWk() - (cd[k] || -99) >= 5;
+      if (ok('lead') && wk >= 4 && t[0]) opts.push(['lead', `${L.n}: ${club(t[0].c).name} segue na ponta, com ${t[0].pts} pontos em ${wk} rodadas.`]);
+      const sc = leagueScorers(lg, 'g', 1)[0]; if (ok('top') && wk >= 4 && sc) opts.push(['top', `${L.n}: ${fullName(sc)} (${club(sc.club).name}) lidera a artilharia, com ${slGet(sc, lg, 'g')} gols.`]);
+      const stars = Object.values(G.players).filter(q => q.ovr >= 82 && q.club && q.club !== c.id); if (ok('rum') && stars.length) { const st = pick(stars), to = pick(Object.values(G.clubs).filter(k => k.rep >= 80 && k.id !== st.club)); if (to) opts.push(['rum', `Mercado: ${to.name} prepara proposta por ${fullName(st)} (${club(st.club).name}). 👀`]); }
+      if (ok('low') && wk >= 6 && t.length > 4) { const z = t[t.length - 1]; opts.push(['low', `${L.n}: ${club(z.c).name} é o lanterna, e a torcida já protesta.`]); }
+      if (opts.length) { const [k, txt] = pick(opts); cd[k] = absWk(); socPost(pick(['cro', 'mkt', 'res']), txt, { mul: 1, img: null }); } } catch (e) { } }
+}
 function socAfterMatch(MC, rating, mins, st, gf, ga) {
   if (!socOn()) return;
   try {
@@ -4412,7 +4439,7 @@ function socAfterMatch(MC, rating, mins, st, gf, ga) {
     if (gf > ga && rnd() < 0.5 * SOC_F) socPost('cro', `Vitória do ${MC.teams[MC.uSide].name} por ${gf}x${ga} sobre o ${opp}.`);
     if (!derby && rnd() < SOC_F && (rating <= 5.6 || (gf < ga && rnd() < 0.35))) { socPost({ n: pick(SOC_HATERS), c: '#ff5a5a', i: 'H' }, pick(['Esse aí só joga no modo fácil kkkk. Overrated demais. 😂', `Nota ${r1}? Devia pendurar as chuteiras.`, 'Contrataram errado, o time joga melhor sem ele.', `Perdeu para o ${opp} e ainda tem coragem de postar.`]), { hate: true }); d -= 10; }
     if (rnd() < 0.12 * SOC_F && p.ovr >= 60) socPost('mkt', `${shortName(p)} está na mira de outros clubes. Até onde vai a sondagem?`);
-    S.fol = Math.max(50, S.fol + Math.round(d * (1 + (p.ovr - 55) / 100))); socMilestone(S);
+    d += S.fol * (0.004 * (st.g || 0) + 0.002 * (st.a || 0) + (rating >= 7.5 ? 0.003 : 0) - (rating < 5.8 ? 0.002 : 0)); S.fol = Math.max(50, S.fol + Math.round(d * (1 + (p.ovr - 55) / 100))); socMilestone(S);
   } catch (e) { }
 }
 /* avatares desenhados: pessoas com rosto, perfis de mídia com logo */
@@ -4422,6 +4449,7 @@ function socMeAcc() { const c = userClub() || {}; return { n: socMeName(), c: c.
 function coachLookFix() { const M = G.mgr; if (!M || M.lk2 || M.lookOk) return; const p = up(); p.look = { skin: ri(0, 5), hair: pick([1, 3, 6, 0]), hairC: ri(0, 3), beard: pick([0, 0, 1, 2, 3]), brow: 0, eyes: 0, mouth: 0, acc: 0, sockS: 0, boot: 0 }; M.lk2 = 1; }
 function socAvTag(a, sz) { a = a || {}; const key = a.me ? 'me' : Object.keys(SOC_ACC).find(k => SOC_ACC[k] === a || SOC_ACC[k].n === a.n) || ''; const j = { n: a.n || '?', c: a.c || '#3fc27a', me: !!a.me, k: key, h: !!a.hate }; return `<canvas class="sc-avc" width="${sz * 2}" height="${sz * 2}" style="width:${sz}px;height:${sz}px" data-av="${esc(JSON.stringify(j))}"></canvas>`; }
 function socAvDraw(cv) { const j = JSON.parse(cv.dataset.av), ctx = cv.getContext('2d'), w = cv.width; ctx.save(); ctx.beginPath(); ctx.arc(w / 2, w / 2, w / 2, 0, 7); ctx.clip();
+  if (/ Oficial$/.test(j.n || '')) { const g = ctx.createLinearGradient(0, 0, w, w); g.addColorStop(0, j.c); g.addColorStop(1, shade(j.c, -.5)); ctx.fillStyle = g; ctx.fillRect(0, 0, w, w); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = w * .06; ctx.beginPath(); ctx.moveTo(w * .3, w * .24); ctx.lineTo(w * .7, w * .24); ctx.lineTo(w * .7, w * .55); ctx.quadraticCurveTo(w * .7, w * .74, w * .5, w * .8); ctx.quadraticCurveTo(w * .3, w * .74, w * .3, w * .55); ctx.closePath(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.round(w * .26)}px ${CNF}`; ctx.fillText(j.n.replace(/ Oficial$/, '').split(/[\s-]+/).map(x => x[0]).join('').slice(0, 3).toUpperCase(), w / 2, w * .5); ctx.restore(); return; }
   if (j.k && !j.me) { const g = ctx.createLinearGradient(0, 0, w, w); g.addColorStop(0, j.c); g.addColorStop(1, shade(j.c, -.45)); ctx.fillStyle = g; ctx.fillRect(0, 0, w, w); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.round(w * .5)}px ${CNF}`; ctx.fillStyle = '#fff'; ctx.fillText(SOC_LOGO[j.k] || j.n[0], w / 2, w / 2 + w * .03); ctx.restore(); return; }
   let look, kit; if (j.me) { const p = up(); look = p.look || lookOf(p); kit = G.mgr ? null : userKit(); } else { const h = Math.abs([...j.n].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7)); look = { skin: h % 6, hair: (h >> 3) % HAIRS.length, hairC: (h >> 6) % HAIRC.length, beard: (h >> 9) % 4 === 0 ? 1 + (h >> 11) % 3 : 0, eyes: (h >> 13) % 3, brow: (h >> 15) % 3, mouth: j.h ? 2 : (h >> 17) % 3 }; kit = { c1: ['#c1121f', '#1d4ed8', '#0f7a3d', '#111111', '#f2f2f2', '#7b2ff7', '#ff8c00'][(h >> 19) % 7], c2: '#ffffff' }; }
   ctx.fillStyle = j.me ? shade((kit || { c1: '#2a9d8f' }).c1, -.25) : j.h ? '#4a1518' : ['#24324a', '#2b3d2f', '#3d2b3a', '#3a3424', '#23383d'][[...j.n].length % 5]; ctx.fillRect(0, 0, w, w);
@@ -7252,7 +7280,7 @@ function cnFilmFall(o) {
   const p = up(), name = shortName(p), c = userClub() || { c1: '#2a9d8f', c2: '#ffffff', name: 'Clube' }, me = cnMe(c), mate = cnTeamFig(c, 77), rel = o.kind === 'releg';
   const head = rel ? 'REBAIXADO' : 'ELIMINADO', what = o.what || '';
   return [
-    { d: 5.6, k: 'SILÊNCIO', sub: rel ? `Apito final. O ${c.name} está rebaixado${what ? ' para a ' + what : ''}. O estádio fica em silêncio.` : `Apito final. O ${c.name} está fora${what ? ' da ' + what : ''}. Ninguém na arquibancada se mexe.`, enter: () => { try { crowdStop(); } catch (e) { } }, draw: (ctx, t) => {
+    { d: 5.6, k: 'SILÊNCIO', sub: rel ? `Apito final. O ${c.name} está rebaixado${what ? ' para a ' + what : ''}. O estádio fica em silêncio.` : `Apito final. O ${c.name} está fora${what ? ' ' + compDa(what) + ' ' + what : ''}. Ninguém na arquibancada se mexe.`, enter: () => { try { crowdStop(); } catch (e) { } }, draw: (ctx, t) => {
       cnCam(ctx, 1.1 - t * .015, 640, 470); cnStad(ctx, t, c, { hype: 0, screen: [head, c.name.toUpperCase().slice(0, 18)] }); ctx.fillStyle = 'rgba(10,14,30,.45)'; ctx.fillRect(-100, -100, 1500, 1000);
       for (let i = 0; i < 4; i++) cnFig(ctx, 200 + i * 300 + (i > 1 ? 120 : 0), 520 + (i % 2) * 30, 100, Object.assign(cnTeamFig(c, i + 90), { lean: .25, la: .1, ra: .1 }));
       cnFig(ctx, 640, 640, 175, Object.assign({}, me, { la: .06, ra: .06, lean: .2 + Math.sin(t * .8) * .02 }));
@@ -7879,7 +7907,7 @@ function d9Act(a, el) { if (a === 'd9-cele') { G.user.celeFav = +el.dataset.i; s
 /* ======================= DROP 10 · Rodix Social 2.0: fotos dos posts, perfil e publicações ======================= */
 function d10Auto(text, o) {
   let m; const t = text || '';
-  if (o && o.hate) return { k: 'meme' };
+  if (o && o.hate) { try { const S = soc(); if (S.memeWk !== absWk() && rnd() < .4) { S.memeWk = absWk(); return { k: 'meme' }; } } catch (e) { } return null; }
   if ((m = /^(\d+) gols contra o (.+?)!/.exec(t))) return { k: 'goal', n: +m[1], b: m[2] };
   if ((m = /^Golaço contra o (.+?)!/.exec(t))) return { k: 'goal', n: 1, b: m[1] };
   if (/^Assistência de/.test(t)) return { k: 'assist' };
@@ -10064,7 +10092,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 185). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 186). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

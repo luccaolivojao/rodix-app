@@ -1529,7 +1529,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=173;
+const RX_BUILD=174;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -2599,11 +2599,14 @@ for (const [id, n, co, lgs, two] of DOMCUPS) {
   CLUB_COMPS.push(id);
 }
 const REGLG = { BRA: 'BRA1', GER: 'GER1', ESP: 'ESP1', ENG: 'ENG1', POR: 'POR1' };
-const REGSCHED = { R16: [0], QF: [1], SF: [4], F: [6] };
+const REGFW = [0, 1, 4, 6, 14, 16, 17, 23, 25, 30, 32, 34]; /* semanas livres de outras competições */
 const REGIDS = [];
 REGCOMPS.forEach(([n, co, names], i) => {
-  const id = 'RG' + i; const P = Math.min(16, Math.pow(2, Math.ceil(Math.log2(names.length))));
-  COMPDEF[id] = { n, kind: 'club', dom: true, reg: true, home: true, co, lgs: [REGLG[co]], st: ['R16', 'QF', 'SF', 'F'].slice(-Math.log2(P)), two: [], ng: 0, names };
+  const id = 'RG' + i, c = names.length; let ng, st, sched;
+  if (c >= 16) { ng = 4; st = ['G', 'QF', 'SF', 'F']; sched = { G: [0, 1, 4], QF: [6], SF: [14], F: [16] }; }
+  else if (c >= 8) { ng = 2; st = ['G', 'SF', 'F']; sched = { G: [0, 1, 4], SF: [6], F: [14] }; }
+  else { ng = 1; st = ['G', 'F']; const r = c % 2 ? c : c - 1; sched = { G: REGFW.slice(0, r), F: [REGFW[r]] }; }
+  COMPDEF[id] = { n, kind: 'club', dom: true, reg: true, home: true, co, lgs: [REGLG[co]], st, two: [], ng, names, sched };
   CLUB_COMPS.push(id); REGIDS.push(id);
 });
 const STAGE_N = { R64: '32-avos de final', PO: 'Primeira fase', G: 'Fase de grupos', R32: 'Dezesseis-avos', R16: 'Oitavas de final', QF: 'Quartas de final', SF: 'Semifinal', F: 'Final' };
@@ -2690,7 +2693,7 @@ function anyTeam(id) { return G.clubs[id] ? clubTeam(id) : guestTeam(id); }
 function wcYear() { return G.season >= WC_FIRST && (G.season - WC_FIRST) % 4 === 0; }
 function cwcYear() { return G.season >= CWC_FIRST && (G.season - CWC_FIRST) % 4 === 0; }
 function totalWeeks() { return maxRounds() + ((G.comps && (G.comps.WC || G.comps.EUR || G.comps.COPA)) || cwcYear() ? WC_WEEKS : 0); }
-function weeksFor(comp, st) { return NATSCHED[comp.id] ? NATSCHED[comp.id][st].map(x => comp.base + x) : comp.id === 'CWC' ? CWCSCHED[st].map(x => comp.base + x) : comp.id === 'ICC' ? ICCSCHED[st] : COMPDEF[comp.id].reg ? REGSCHED[st] : COMPDEF[comp.id].dom ? DCSCHED[st] : CSCHED[st]; }
+function weeksFor(comp, st) { return NATSCHED[comp.id] ? NATSCHED[comp.id][st].map(x => comp.base + x) : comp.id === 'CWC' ? CWCSCHED[st].map(x => comp.base + x) : comp.id === 'ICC' ? ICCSCHED[st] : COMPDEF[comp.id].reg ? COMPDEF[comp.id].sched[st] : COMPDEF[comp.id].dom ? DCSCHED[st] : CSCHED[st]; }
 function ensureGuests() {
   G.guests = G.guests || {};
   for (const e of GUEST_EU) { const id = guestId(e[1]); if (!G.guests[id]) G.guests[id] = { id, name: e[0], sh: e[1], rep: e[2], c1: e[3], c2: e[4], nat: e[5], reg: 'EU' }; }
@@ -2798,17 +2801,26 @@ function makeGroupComp(id, teams, base) {
   const sorted = teams.slice().sort((a, b) => ent(b).rep - ent(a).rep); const ng = def.ng; const pots = [];
   for (let k = 0; k < 4; k++) pots.push(shuffle(sorted.slice(k * ng, (k + 1) * ng)));
   for (let g = 0; g < ng; g++) comp.groups.push([0, 1, 2, 3].map(k => pots[k][g]));
-  const rounds = (isNatComp(id) || id === 'CWC') ? 3 : 6; const wk = weeksFor(comp, 'G');
+  const rounds = (isNatComp(id) || id === 'CWC' || def.reg) ? 3 : 6; const wk = weeksFor(comp, 'G');
   comp.groups.forEach((ids, gi) => roundRobin(shuffle(ids.slice())).slice(0, rounds).forEach((pairs, ri) => pairs.forEach(([h, a]) => comp.matches.push({ id: comp.nextM++, st: 'G', gi, w: wk[ri], h, a, hg: null, ag: null }))));
   return comp;
 }
-function cupTeams(id) { const d = COMPDEF[id]; let ids = []; if (d.reg) { const by = {}; for (const c in G.clubs) by[G.clubs[c].name] = c; ids = d.names.map(n => by[n]).filter(Boolean); ids.sort((a, b) => club(b).rep - club(a).rep); return ids.slice(0, Math.pow(2, d.st.length)); } d.lgs.forEach(l => { if (G.leagues[l]) ids.push(...G.leagues[l].clubs); }); ids.sort((a, b) => club(b).rep - club(a).rep); return ids.slice(0, Math.pow(2, d.st.length)); }
+function cupTeams(id) { const d = COMPDEF[id]; let ids = []; if (d.reg) { const by = {}; for (const c in G.clubs) by[G.clubs[c].name] = c; ids = d.names.map(n => by[n]).filter(Boolean); ids.sort((a, b) => club(b).rep - club(a).rep); const T = d.ng === 1 ? ids.length : d.ng * 4; let my = null; try { my = G.user ? userClub() : null; } catch (e) { } const cut = ids.slice(0, T); if (my && ids.includes(my.id) && !cut.includes(my.id)) cut[T - 1] = my.id; return cut; } if (d.reg) { const by = {}; for (const c in G.clubs) by[G.clubs[c].name] = c; ids = d.names.map(n => by[n]).filter(Boolean); ids.sort((a, b) => club(b).rep - club(a).rep); return ids.slice(0, Math.pow(2, d.st.length)); } d.lgs.forEach(l => { if (G.leagues[l]) ids.push(...G.leagues[l].clubs); }); ids.sort((a, b) => club(b).rep - club(a).rep); return ids.slice(0, Math.pow(2, d.st.length)); }
 function makeKO(id) {
-  const d = COMPDEF[id]; const teams = cupTeams(id); if (teams.length < (d.reg ? 4 : 8)) return null;
+  const d = COMPDEF[id]; const teams = cupTeams(id); if (teams.length < 8) return null;
   const comp = { id, season: seasonLabel(d.lgs[0]), teams, groups: [], matches: [], ties: [], stage: d.st[0], champ: null, nextM: 1, done: false, base: 0 };
   const P = Math.pow(2, d.st.length), o = bracketOrder(P);
   for (let i = 0; i < P; i += 2) { const a = teams[o[i] - 1], b = teams[o[i + 1] - 1]; if (a && b) mkTie(comp, d.st[0], a, b); else comp.ties.push({ id: comp.ties.length + 1, st: d.st[0], a: a || b, b: null, m: [], win: a || b, pk: null, agg: null, bye: true }); }
   return comp;
+}
+function makeReg(id) {
+  const d = COMPDEF[id]; const teams = cupTeams(id); if (teams.length < 4) return null;
+  let comp;
+  if (d.ng === 1) {
+    comp = { id, season: '', teams: teams.slice(), groups: [teams.slice()], matches: [], ties: [], stage: 'G', champ: null, nextM: 1, done: false, base: 0 };
+    const wk = weeksFor(comp, 'G'); roundRobin(shuffle(teams.slice())).slice(0, wk.length).forEach((pairs, ri) => pairs.forEach(([h, a]) => comp.matches.push({ id: comp.nextM++, st: 'G', gi: 0, w: wk[ri], h, a, hg: null, ag: null })));
+  } else comp = makeGroupComp(id, teams, 0);
+  comp.season = seasonLabel(d.lgs[0]); return comp;
 }
 function initComps(tables) {
   ensureGuests();
@@ -2820,7 +2832,7 @@ function initComps(tables) {
   if (G.leagues.SAU1) G.comps.ACL = makeGroupComp('ACL', qualACL(tables));
   if (G.leagues.USA1) G.comps.CCC = makeGroupComp('CCC', qualCCC(tables));
   G.comps.ICC = makeICC();
-  for (const id of DOMIDS.concat(REGIDS)) { const k = makeKO(id); if (k) G.comps[id] = k; }
+  for (const id of DOMIDS) { const k = makeKO(id); if (k) G.comps[id] = k; } for (const id of REGIDS) { const k = makeReg(id); if (k) G.comps[id] = k; }
   if (wcYear()) G.comps.WC = makeGroupComp('WC', wcQualified(), maxRounds());
   if (eurYear()) { G.comps.EUR = makeGroupComp('EUR', eurTeams(), maxRounds()); G.comps.COPA = makeGroupComp('COPA', copaTeams(), maxRounds()); }
   if (keepQ) G.comps.WCQ = keepQ; else if (G.season >= WCQ_FIRST && (G.season - WCQ_FIRST) % 4 === 0) G.comps.WCQ = makeWCQ(G.season);
@@ -2838,7 +2850,7 @@ function migrateWorld() {
   }
   if (G.comps && !G.comps.EUR && eurYear() && G.week < maxRounds()) { G.comps.EUR = makeGroupComp('EUR', eurTeams(), maxRounds()); G.comps.COPA = makeGroupComp('COPA', copaTeams(), maxRounds()); }
   if (G.comps && !G.comps.WCQ && G.season === WCQ_FIRST && G.week < INTL_WEEKS[0]) G.comps.WCQ = makeWCQ(G.season);
-  if (G.comps && G.guests) { ensureGuests(); for (const id of DOMIDS.concat(REGIDS)) { if (G.comps[id]) continue; const k = makeKO(id); if (!k) continue; G.comps[id] = k; G.champions[id] = G.champions[id] || []; for (let w = 0; w < G.week; w++) { k.matches.forEach(mm => { if (mm.w === w && mm.hg == null) simCompMatch(k, mm); }); compAdvance(k); } } if (!G.comps.SUD && G.comps.LIB) { G.comps.SUD = makeGroupComp('SUD', qualSUD(null, G.comps.LIB.teams)); G.comps.ICC = makeICC(); for (const id in COMPDEF) G.champions[id] = G.champions[id] || []; for (let w = 0; w < G.week; w++) for (const k of ['SUD', 'ICC']) { const cp = G.comps[k]; cp.matches.forEach(mm => { if (mm.w === w && mm.hg == null) simCompMatch(cp, mm); }); compAdvance(cp); } } if (!G.comps.ACL && G.leagues.SAU1) { G.comps.ACL = makeGroupComp('ACL', qualACL(null)); G.comps.CCC = makeGroupComp('CCC', qualCCC(null)); for (const id in COMPDEF) G.champions[id] = G.champions[id] || []; for (let w = 0; w < G.week; w++) { for (const k of ['ACL', 'CCC']) { const cp = G.comps[k]; cp.matches.forEach(m => { if (m.w === w && m.hg == null) simCompMatch(cp, m); }); compAdvance(cp); } } } return; }
+  if (G.comps && G.guests) { ensureGuests(); for (const id of DOMIDS.concat(REGIDS)) { if (G.comps[id]) continue; const k = COMPDEF[id].reg ? makeReg(id) : makeKO(id); if (!k) continue; G.comps[id] = k; G.champions[id] = G.champions[id] || []; for (let w = 0; w < G.week; w++) { k.matches.forEach(mm => { if (mm.w === w && mm.hg == null) simCompMatch(k, mm); }); compAdvance(k); } } if (!G.comps.SUD && G.comps.LIB) { G.comps.SUD = makeGroupComp('SUD', qualSUD(null, G.comps.LIB.teams)); G.comps.ICC = makeICC(); for (const id in COMPDEF) G.champions[id] = G.champions[id] || []; for (let w = 0; w < G.week; w++) for (const k of ['SUD', 'ICC']) { const cp = G.comps[k]; cp.matches.forEach(mm => { if (mm.w === w && mm.hg == null) simCompMatch(cp, mm); }); compAdvance(cp); } } if (!G.comps.ACL && G.leagues.SAU1) { G.comps.ACL = makeGroupComp('ACL', qualACL(null)); G.comps.CCC = makeGroupComp('CCC', qualCCC(null)); for (const id in COMPDEF) G.champions[id] = G.champions[id] || []; for (let w = 0; w < G.week; w++) { for (const k of ['ACL', 'CCC']) { const cp = G.comps[k]; cp.matches.forEach(m => { if (m.w === w && m.hg == null) simCompMatch(cp, m); }); compAdvance(cp); } } } return; }
   G.champions = G.champions || {};
   initComps(null);
   for (let w = 0; w < G.week; w++) simCompsWeek(w);
@@ -2879,7 +2891,8 @@ function tieResolve(comp, t) {
 }
 function buildNext(comp) {
   const sts = COMPDEF[comp.id].st; const ns = sts[sts.indexOf(comp.stage) + 1]; const ng = comp.groups.length;
-  if (comp.stage === 'G') {
+  if (comp.stage === 'G' && ng === 1) { const t = groupTable(comp, 0); mkTie(comp, 'F', t[0].c, t[1].c); }
+  else if (comp.stage === 'G') {
     if (isNatComp(comp.id) && !comp.q && comp.groups.length >= 6) {
       const rk = (x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || NATIONS[y.c].str - NATIONS[x.c].str;
       const tabs = comp.groups.map((g, gi) => groupTable(comp, gi));
@@ -9956,7 +9969,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 173. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 174. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

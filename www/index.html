@@ -1245,9 +1245,35 @@ const up = () => G.players[G.user.pid];
 const club = id => G.clubs[id];
 const pl = id => G.players[id];
 
-function nameFor(nat) { const pool = NPOOL[(NATIONS[nat] || NATIONS.BRA).pool]; return [pick(pool[0]), pick(pool[1])]; }
-function shortName(p) { return p.ln ? (p.fn ? p.fn[0] + '. ' : '') + p.ln : p.name || '?'; }
-function fullName(p) { return (p.fn ? p.fn + ' ' : '') + (p.ln || ''); }
+let NSEEN = null, NSEEN_G = null;
+function nameFor(nat) {
+  const pool = NPOOL[(NATIONS[nat] || NATIONS.BRA).pool];
+  try { if (typeof G !== 'undefined' && G && G.players && NSEEN_G !== G) { NSEEN = new Set(); for (const id in G.players) { const q = G.players[id]; NSEEN.add((q.fn || '') + ' ' + (q.ln || '')); } NSEEN_G = G; } } catch (e) { NSEEN = null; }
+  let r = [pick(pool[0]), pick(pool[1])];
+  for (let i = 0; NSEEN && i < 8 && NSEEN.has(r[0] + ' ' + r[1]); i++) r = [pick(pool[0]), pick(pool[1])];
+  if (NSEEN) NSEEN.add(r[0] + ' ' + r[1]); return r;
+}
+/* nomes: partículas em minúsculo e nomes de registro longos/cortados viram nome de camisa */
+const NPART = new Set(['de', 'da', 'do', 'dos', 'das', 'e', 'van', 'von', 'der', 'den', 'di', 'del', 'la', 'le', 'du']);
+const NMC = new Map();
+function nmParts(p) {
+  const lus = ['BRA', 'POR', 'ANG', 'MOZ', 'CPV'].includes(p.nat); const key = (p.fn || '') + '|' + (p.ln || '') + '|' + (lus ? 1 : 0); let r = NMC.get(key); if (r) return r;
+  let ln = (p.ln || '').trim(); const fn = (p.fn || '').trim();
+  let t = ln ? ln.split(/\s+/) : [];
+  if (ln.length >= 24 && t.length > 1) t.pop(); /* sobrenome cortado no limite de 24 letras */
+  while (t.length > 1 && NPART.has(t[t.length - 1].toLowerCase())) t.pop();
+  t = t.map((w, i) => (i > 0 || (lus && fn)) && ['de', 'da', 'do', 'dos', 'das', 'e'].includes(w.toLowerCase()) && (lus || i > 0) ? w.toLowerCase() : w);
+  let sur = t.join(' ');
+  const fnFirst = fn.split(/\s+/)[0] || '';
+  if ((fn + ' ' + sur).length > 22 && t.length > 1) { let k = t.length - 1; sur = t[k]; if (k > 0 && NPART.has(t[k - 1].toLowerCase())) sur = t[k - 1] + ' ' + sur; }
+  const full = (fn && (fn + ' ' + sur).length > 22 ? fnFirst : fn);
+  r = { full: (full ? full + ' ' : '') + sur, short: sur ? (fn ? fn[0] + '. ' : '') + nmShort(sur) : '' };
+  if (NMC.size > 40000) NMC.clear(); NMC.set(key, r); return r;
+}
+const NKEEP = new Set(['van', 'von', 'der', 'den', 'di', 'del', 'la', 'le', 'du', 'de la', 'van der', 'van den']);
+function nmShort(sur) { const w = sur.split(' '); let k = w.length - 1; while (k > 0 && NPART.has(w[k].toLowerCase())) k--; let out = w[k]; while (k > 0 && NKEEP.has(w[k - 1].toLowerCase())) { out = w[k - 1] + ' ' + out; k--; } return out; }
+function fullName(p) { if (p.u || p.rare) return (p.fn ? p.fn + ' ' : '') + (p.ln || ''); return nmParts(p).full.trim() || (p.fn || ''); }
+function shortName(p) { if (!p.ln) return p.name || p.fn || '?'; if (p.u || p.rare) return (p.fn ? p.fn[0] + '. ' : '') + p.ln; return nmParts(p).short || p.ln; }
 function lookOf(p) { if (p.look) return p.look; const n = p.n || 1; return { skin: Math.floor(hash(n * 3 + 1) * 6), hair: Math.floor(hash(n * 5 + 2) * 6), hairC: Math.floor(hash(n * 7 + 3) * 5) }; }
 
 function ovrOf(a, pos) { let s = 0; for (const k in W[pos]) s += W[pos][k] * a[k]; return Math.round(s); }
@@ -2058,7 +2084,7 @@ function checkWindows(res) {
     res.msgs.push('Você foi convocado para a seleção!');
   } else {
     u.intl.called = false;
-    addNews('Convocação da seleção ' + N.n + ' divulgada. Você ficou fora (nível exigido ≈ ' + thr + ', seu índice ' + Math.round(score) + ').');
+    addNews('Saiu a convocação da seleção ' + N.n + ' e você ficou de fora. O técnico está chamando jogadores com nível perto de ' + thr + ', e o seu está em ' + Math.round(score) + '.');
   }
 }
 
@@ -2093,7 +2119,7 @@ function genOffers(kind) {
     const lc = clubs.filter(c => c.rep < curRep - 3 && clubAvg(c.id) <= p.ovr + 2).sort((a, b) => b.rep - a.rep).slice(0, 8);
     shuffle(lc).slice(0, rnd() < 0.7 ? 2 : 1).forEach(c => G.offers.push({ id: 'o' + (G.records.nextId++), club: c.id, type: 'loan', fee: 0, wage: u.contract.wage, years: 1, exp: G.week + 4, neg: 0, clause: rnd() < 0.7, buy: rnd() < 0.55 ? Math.round(valueOf(p) * rf(0.9, 1.3) / 1e4) * 1e4 : 0 }));
   }
-  const n = G.offers.length; if (n) addNews('Mercado: você tem ' + n + ' proposta(s) em aberto.', 'good');
+  const n = G.offers.length; if (n && n !== G._lastOffN) addNews(n === 1 ? 'Mercado: chegou uma proposta por você. Veja em Transferências.' : 'Mercado: você tem ' + n + ' propostas em aberto. Veja em Transferências.', 'good'); G._lastOffN = n;
   return sel.length;
 }
 function renewalCheck() {
@@ -2967,7 +2993,7 @@ function skipCupFixture() {
 }
 function skipWCMatch() { const f = userWCMatch(); if (!f) return null; simCompMatch(f.comp, f.m); compAdvance(f.comp); if (G.pendingIntl && G.pendingIntl.q) G.pendingIntl = null; return f.m; }
 function stageLabel(comp, m) {
-  if (m.st === 'G') { if (comp.q) return comp.gn[m.gi] + ' · rodada ' + (m.r + 1); const md = (isNatComp(comp.id) || comp.id === 'CWC') ? m.w - comp.base + 1 : CSCHED.G.indexOf(m.w) + 1; return 'Grupo ' + String.fromCharCode(65 + m.gi) + ' · rodada ' + md; }
+  if (m.st === 'G') { if (comp.q) return comp.gn[m.gi] + ' · rodada ' + (m.r + 1); const md = (isNatComp(comp.id) || comp.id === 'CWC') ? m.w - comp.base + 1 : (COMPDEF[comp.id] && COMPDEF[comp.id].reg ? COMPDEF[comp.id].sched.G : CSCHED.G).indexOf(m.w) + 1; if (COMPDEF[comp.id] && COMPDEF[comp.id].ng === 1) return 'Fase de grupos · rodada ' + md; return 'Grupo ' + String.fromCharCode(65 + m.gi) + ' · rodada ' + md; }
   if (m.tie) { const t = comp.ties.find(x => x.id === m.tie); if (t && t.lbl) return t.lbl; }
   return STAGE_N[m.st] + (m.leg ? ' · ' + (m.leg === 1 ? tr('ida') : tr('volta')) : '');
 }
@@ -2998,9 +3024,9 @@ function wcCallup(res, id) {
     else if (id === 'EUR') { addNews('CONVOCADO PARA A EUROCOPA! Você está na lista final da seleção ' + N.n + '.', 'good'); if (res) res.msgs.push('Convocado para a Eurocopa!'); }
     else { addNews('CONVOCADO PARA A COPA AMÉRICA! Você está na lista final da seleção ' + N.n + '.', 'good'); if (res) res.msgs.push('Convocado para a Copa América!'); }
   }
-  else if (id === 'WC') addNews('Copa do Mundo: você não está na lista final da ' + N.n + (p.inj > 0 ? ' (lesionado).' : ' (índice ' + Math.round(score) + ', exigido ≈ ' + thr + ').'));
-  else if (id === 'EUR') addNews('Eurocopa: você não está na lista final da ' + N.n + (p.inj > 0 ? ' (lesionado).' : ' (índice ' + Math.round(score) + ', exigido ≈ ' + thr + ').'));
-  else addNews('Copa América: você não está na lista final da ' + N.n + (p.inj > 0 ? ' (lesionado).' : ' (índice ' + Math.round(score) + ', exigido ≈ ' + thr + ').'));
+  else if (id === 'WC') addNews('Copa do Mundo: você ficou fora da lista final da ' + N.n + (p.inj > 0 ? ', por causa da lesão.' : '. O corte ficou perto de ' + thr + ', e o seu nível está em ' + Math.round(score) + '.'));
+  else if (id === 'EUR') addNews('Eurocopa: você ficou fora da lista final da ' + N.n + (p.inj > 0 ? ', por causa da lesão.' : '. O corte ficou perto de ' + thr + ', e o seu nível está em ' + Math.round(score) + '.'));
+  else addNews('Copa América: você ficou fora da lista final da ' + N.n + (p.inj > 0 ? ', por causa da lesão.' : '. O corte ficou perto de ' + thr + ', e o seu nível está em ' + Math.round(score) + '.'));
 }
 /* fim de temporada: fecha as competições, registra campeões e a campanha do usuário */
 function closeComps(sum, u, me, myc) {
@@ -8057,7 +8083,7 @@ function d11VHome() {
   if (inj) al.push(['hp', 'medkit', 'Você está lesionado: ' + D.inj.n + '.', 'Ver tratamento']);
   if (D.bank < 0) al.push(['sum', 'coin', 'Conta no vermelho: juros de 1% por semana.', 'Ver finanças']);
   if ((D.sren || []).length) al.push(['spo', 'coin', tr('Patrocinador quer renovar com você.'), tr('Ver renovação')]);
-  if ((D.offers || []).length && D.spons.length < D2_SLOTS) al.push(['spo', 'coin', (D.offers || []).length + ' proposta(s) de patrocínio esperando.', 'Ver propostas']);
+  if ((D.offers || []).length && D.spons.length < D2_SLOTS) al.push(['spo', 'coin', ((D.offers || []).length === 1 ? '1 proposta de patrocínio esperando.' : (D.offers || []).length + ' propostas de patrocínio esperando.'), 'Ver propostas']);
   if (un) al.push(['ms', 'phone', un + ' mensagem(ns) sem resposta.', 'Responder']);
   const alh = al.length ? `<div class="v11al">${al.map(a => `<button data-act="d2-tab" data-t="${a[0]}"><i>${ico(a[1], 22)}</i><span>${esc(a[2])}</span><em>${a[3]} ›</em></button>`).join('')}</div>` : '';
   const tiles = S.map(s => { const v = d11VStat(s[0]); return `<button class="v11tile" data-act="d2-tab" data-t="${s[3][0][0]}"><i>${ico(s[2], 28)}</i><span><b>${s[1]}</b><small>${esc(v[0])}</small></span>${v[1] ? `<u>${v[1]}</u>` : '<span></span>'}</button>`; }).join('');
@@ -8132,7 +8158,7 @@ function d11Cen() {
   } else nx = `<div class="ft fhero w2 h2"><span class="ft-h">Semana ${G.week + 1}</span><span class="ft-t">Sem jogo do ${esc(c.name)} nesta semana</span><small>${cf ? esc(COMPDEF[cf.comp.id].n) + ': ' + esc(ent(cf.m.h).name) + ' × ' + esc(ent(cf.m.a).name) : 'A rodada segue sem a sua equipe.'}</small><div class="f11act"><button class="btn pri" data-act="mgr-play">Avançar semana</button></div></div>`;
   const nw = allNews().slice(0, 3).map(x => `<span class="ft-nw">${esc(x.t)}</span>`).join('') || '<small>Sem notícias.</small>';
   const inbox = A.callQ ? `<span class="ft-t">Chamada pendente</span><small>Alguém está tentando falar com você.</small>` : A.pressQ != null ? `<span class="ft-t">Coletiva marcada</span><small>A imprensa espera as suas respostas.</small>` : `<span class="ft-t">Sem pendências</span><small>${esc(((A.calls || [])[0] || {}).r || 'Presidente, agentes e rivais ligam durante a temporada.')}</small>`;
-  const jo = mgJobsLive(); const jt = jo.length ? `<div class="ft w2 r2job"><span class="ft-h">Mercado de técnicos</span><b>${jo.length} proposta(s) de emprego</b><small>${jo.map(o => esc(club(o.club).name)).join(' · ')}</small><button class="btn pri sm" data-act="mgr-jobs">Ver propostas</button></div>` : '';
+  const jo = mgJobsLive(); const jt = jo.length ? `<div class="ft w2 r2job"><span class="ft-h">Mercado de técnicos</span><b>${jo.length === 1 ? '1 proposta de emprego' : jo.length + ' propostas de emprego'}</b><small>${jo.map(o => esc(club(o.club).name)).join(' · ')}</small><button class="btn pri sm" data-act="mgr-jobs">Ver propostas</button></div>` : '';
   return `<div class="f11grid">${jt}${nx}${mgBoardCard()}<div class="ft w2 drmft">${drmCard()}</div>
   ${d11Ft('comp', 'h2', 'Classificação', d11Tbl(c, 7, true), 'Tabela completa')}
   ${d11Ft('bd', '', 'Diretoria', `<span class="ft-n">${Math.round(M.conf)}%</span>${mgBar(M.conf)}<small>Meta: ${esc(M.obj.text)}</small>`, 'Ver diretoria')}
@@ -9541,7 +9567,7 @@ function showSeasonSummary(sum) { if (sum.titles && sum.titles.length && !sum._s
   <dl class="kv"><dt>Melhor do mundo</dt><dd>${A.ballon ? esc(A.ballon.name) : '—'}</dd><dt>Chuteira de Ouro</dt><dd>${A.boot ? esc(A.boot.name) + ' (' + A.boot.g + ')' : '—'}</dd><dt>Melhor jovem</dt><dd>${A.young ? esc(A.young.name) : '—'}</dd>${sum.champs.map(c => `<dt>${esc(c.n || LDEF[c.lid].n)}</dt><dd>${esc(c.name)}</dd>`).join('')}</dl>
   ${puskasHtml(sum.awards.A)}
   ${movesHtml(sum)}
-  <p class="mut" style="margin:0">${sum.retired} atletas se aposentaram e novas promessas surgiram nas bases. ${G.offers.length ? 'Você tem ' + G.offers.length + ' proposta(s) na aba Transferências.' : ''}</p>
+  <p class="mut" style="margin:0">${sum.retired} atletas se aposentaram e novas promessas surgiram nas bases. ${G.offers.length ? (G.offers.length === 1 ? 'Você tem 1 proposta na aba Transferências.' : 'Você tem ' + G.offers.length + ' propostas na aba Transferências.') : ''}</p>
   <button class="btn pri" data-act="close-modal">Começar ${genSeasonLabel()}</button>`);
 }
 function showRetired() {
@@ -9968,7 +9994,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 174). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 175). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11000,6 +11026,9 @@ const I18N_DATA={"k":["use strict","Goleiro","Zagueiro","Lateral","Volante","Mei
    atributos aria-label/title/placeholder/alt) a partir de dicionários, guardando o original. */
 let LANG = 'pt';
 const LANGS = [['pt', 'Português', 'PT'], ['en', 'English', 'EN'], ['es', 'Español', 'ES'], ['fr', 'Français', 'FR'], ['de', 'Deutsch', 'DE'], ['tr', 'Türkçe', 'TR']];
+/* plural automático: "3 semana(s)" -> "3 semanas", "1 gol(s)" -> "1 gol" */
+function fixPl(t) { if (typeof t !== 'string' || t.indexOf('(s)') < 0) return t; return t.replace(/(\d+)(\s+)([A-Za-zÀ-ÿ]+)\(s\)/g, (m, n, sp, w) => n + sp + (+n === 1 ? w : w + 's')).replace(/([A-Za-zÀ-ÿ]+)\(s\)/g, '$1s'); }
+function plScan(root) { try { if (root.nodeType === 3) { if (root.nodeValue.indexOf('(s)') >= 0) root.nodeValue = fixPl(root.nodeValue); return; } if (root.nodeType !== 1 || root.nodeName === 'SCRIPT' || root.nodeName === 'STYLE' || root.nodeName === 'TEXTAREA') return; if ((root.textContent || '').indexOf('(s)') < 0) return; const w = document.createTreeWalker(root, 4); let n; while ((n = w.nextNode())) if (n.nodeValue.indexOf('(s)') >= 0) n.nodeValue = fixPl(n.nodeValue); } catch (e) { } }
 const I18N = (() => {
   const norm = s => s.replace(/\s+/g, ' ').trim();
   const comp = {};
@@ -11066,7 +11095,7 @@ const I18N = (() => {
       if (c.cache.size > 30000) c.cache.clear();
       c.cache.set(core, r);
     }
-    return lead + r + trail;
+    return fixPl(lead + r + trail);
   }
   const ATTRS = ['aria-label', 'title', 'placeholder', 'alt', 'label'];
   const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1 };
@@ -11094,7 +11123,7 @@ const I18N = (() => {
   function start() {
     if (mo || typeof MutationObserver === 'undefined') return;
     mo = new MutationObserver(ms => {
-      if (LANG === 'pt') { for (const m of ms) { if (m.type === 'characterData') { const n = m.target; if (n.__t !== undefined && n.nodeValue !== n.__t) { n.__o = n.nodeValue; n.__t = n.nodeValue; } } } return; }
+      if (LANG === 'pt') { for (const m of ms) { if (m.type === 'childList') m.addedNodes.forEach(plScan); if (m.type === 'characterData') { const n = m.target; if (n.__t !== undefined && n.nodeValue !== n.__t) { n.__o = n.nodeValue; n.__t = n.nodeValue; } } } return; }
       for (const m of ms) {
         if (m.type === 'childList') m.addedNodes.forEach(scan);
         else if (m.type === 'characterData') { if (m.target.nodeValue !== m.target.__t) doText(m.target); }

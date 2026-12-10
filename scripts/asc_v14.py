@@ -40,8 +40,8 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.9'; MINB=69  # builds 52 a 68 = Edição Creators (só TestFlight), nunca enviar para revisão
-WN='Novidades:\n• Gols e cartões ao lado dos escudos durante a partida.\n• Novos stories: Minha caminhada, Sala de troféus e Elenco.\n• Taças com formatos e cores diferentes para cada campeonato.\n• Loja: botão para tentar de novo quando os produtos não carregam.\n• Correções e melhorias em geral.'
+VS='1.3.10'; MINB=74  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
+WN='Novidades:\n• Estaduais e copas regionais jogáveis, com fase de grupos e mata-mata.\n• Taças novas, desenhadas para cada campeonato.\n• Rodix Social renovado: muito mais posts, notícias da liga e escudos dos clubes.\n• Premiações e placas por seguidores.\n• Desfile único com todas as taças da temporada e Bola de Ouro junto com a gala.\n• Nova tela do jogador e tela inicial com ícones coloridos.\n• Nomes de jogadores mais naturais e várias correções.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)

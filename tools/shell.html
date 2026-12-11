@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Rodix Creators</title><style>html,body{margin:0;height:100%;background:#070d1a}</style></head><body><script>
+/* Rodix Creators · carregador com atualização automática.
+   Usa a versão mais nova entre a embutida (game.html) e a baixada (IndexedDB). */
+(function(){
+  var DBN='rxupd',ST='g';
+  function idb(){return new Promise(function(ok,no){try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}})}
+  function get(k){return idb().then(function(d){return new Promise(function(ok,no){var q=d.transaction(ST).objectStore(ST).get(k);q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}})})}
+  function del(k){return idb().then(function(d){return new Promise(function(ok){var t=d.transaction(ST,'readwrite');t.objectStore(ST).delete(k);t.oncomplete=function(){ok()};t.onerror=function(){ok()}})})}
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+  function boot(h){document.open();document.write(h);document.close()}
+  fetch('game.html').then(function(r){return r.text()}).then(function(bundled){
+    var m=bundled.match(/RX_BUILD\s*=\s*(\d+)/),bb=m?+m[1]:0;
+    return get('cur').catch(function(){return null}).then(function(st){
+      if(!st||!st.h||st.b<=bb){ if(st)del('cur'); ls('rx_try',null); ls('rx_have',null); return boot(bundled); }
+      /* update baixado: se a tentativa anterior não confirmou que abriu, descarta */
+      if(ls('rx_try')===String(st.b)&&ls('rx_ok')!==String(st.b)){ del('cur'); ls('rx_try',null); ls('rx_bad',String(st.b)); return boot(bundled); }
+      ls('rx_try',String(st.b)); boot(st.h);
+    });
+  }).catch(function(e){document.body.innerHTML='<p style="color:#fff;font:16px sans-serif;padding:24px">Falha ao abrir o jogo: '+e+'</p>'});
+})();
+</script></body></html>

@@ -1,0 +1,30 @@
+name: Google Play upload
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Trilha do Google Play (production, beta, alpha, internal)'
+        default: 'production'
+      notes:
+        description: 'Novidades (pt-BR)'
+        default: 'Melhorias e correções.'
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir credencial
+        env: { SA: '${{ secrets.PLAY_SA_JSON }}' }
+        run: '[ -n "$SA" ] || { echo "Falta o segredo PLAY_SA_JSON (conta de serviço do Play Console)."; exit 1; }'
+      - name: Baixar AAB mais recente
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download aab-latest -R ${{ github.repository }} -p '*.aab' -O app-release.aab
+          mkdir -p notes && printf '%s' "${{ github.event.inputs.notes }}" > notes/whatsnew-pt-BR
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SA_JSON }}
+          packageName: com.rodix.football
+          releaseFiles: app-release.aab
+          track: ${{ github.event.inputs.track }}
+          status: completed
+          whatsNewDirectory: notes

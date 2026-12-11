@@ -1632,7 +1632,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=191;
+const RX_BUILD=192;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -10041,7 +10041,7 @@ function processEvents(m) {
       if (e.kind === 'pen' || e.kind === 'gkpen') { const ov = Math.random() < 0.1; varReview({ kind: 'pen', side: e.side, over: ov, m }, o => { if (o) { feedMsg(m + "' O pênalti foi anulado."); processEvents(m); } else startMoment(e); }); return; }
       startMoment(e); return;
     }
-    if (CFG.offside !== false && e.kind !== 'pen' && e.kind !== 'gkpen' && rnd() < .07) { feedMsg(`${m}' ` + pick([`Bola na rede do ${teamName(MC, 1 - e.side)}, mas o assistente levanta a bandeira: impedimento!`, `${teamName(MC, e.side)} chega com perigo, mas o atacante estava impedido.`, `Lançamento para o ${teamName(MC, e.side)}... bandeira levantada, impedimento.`])); continue; }
+    if (CFG.offside && e.kind !== 'pen' && e.kind !== 'gkpen' && rnd() < .07) { feedMsg(`${m}' ` + pick([`Bola na rede do ${teamName(MC, 1 - e.side)}, mas o assistente levanta a bandeira: impedimento!`, `${teamName(MC, e.side)} chega com perigo, mas o atacante estava impedido.`, `Lançamento para o ${teamName(MC, e.side)}... bandeira levantada, impedimento.`])); continue; }
     const before = MC.score.slice(); const r = resolveStatChance(MC, e);
     if (r.goal && CFG.varOn !== false && !MU.drill && rnd() < .16) { const side = e.side, over = rnd() < .5, why = pick(['Falta no ataque', 'Falta no ataque', 'Mão na bola']);
       varReview({ kind: 'gann', side, over, why, m }, o => { if (o) { if (MC.score[side] > 0) MC.score[side]--; const gl = MC.goals[side].pop(); feedMsg(`${m}' Gol do ${teamName(MC, side)} anulado pelo VAR: ${why.toLowerCase()}${gl && gl.sn ? ' de ' + gl.sn : ''}.`, false); try { updateHud(); } catch (e2) { } } processEvents(m); }); return; }
@@ -10265,7 +10265,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 191. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 192. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -10636,7 +10636,7 @@ document.addEventListener('keydown', e => { if (REP && (e.code === 'KeyX' || e.c
 /* ---------- VAR ---------- */
 /* ================= VAR realista + impedimento (opcional) ================= */
 /* --- impedimento no motor da partida --- */
-function offOn() { return !!(CFG.offside !== false && typeof MU !== 'undefined' && MU && MU.MC && !MU.drill && E && !E.drill && !['pen', 'gkpen', 'fk', 'corner'].includes(E.type)); }
+function offOn() { return !!(CFG.offside && typeof MU !== 'undefined' && MU && MU.MC && !MU.drill && E && !E.drill && !['pen', 'gkpen', 'fk', 'corner'].includes(E.type)); }
 function offCheckKick(p) {
   E.offK = null; if (!offOn()) return; const b = E.ball, T = p.team, s = T === 0 ? 1 : -1, half = FL / 2;
   const defs = E.players.filter(q => q.team !== T).map(q => ({ q, d: s * q.x })).sort((a, c) => c.d - a.d); if (defs.length < 2) return;
@@ -10883,7 +10883,7 @@ function renderSettings() {
     <label class="row"><input type="checkbox" id="cfg-derby" ${CFG.derby !== false ? 'checked' : ''}> Clima de clássico (torcida mais alta e mais cartões)</label>
     <label class="row"><input type="checkbox" id="cfg-cutsign" ${CFG.cutSign !== false ? 'checked' : ''}> ${tr('Cena de assinatura ao contratar (modo técnico)')}</label>
     <label class="row"><input type="checkbox" id="cfg-var" ${CFG.varOn !== false ? 'checked' : ''}> VAR em pênaltis e cartões vermelhos</label>
-    <label class="row"><input type="checkbox" id="cfg-offside" ${CFG.offside !== false ? 'checked' : ''}> Impedimento (bandeira do assistente e checagem do VAR)</label>
+    <label class="row"><input type="checkbox" id="cfg-offside" ${CFG.offside ? 'checked' : ''}> Impedimento (bandeira do assistente e checagem do VAR)</label>
     <label class="row"><input type="checkbox" id="cfg-real" ${CFG.realNames !== false ? 'checked' : ''}> Nomes reais de jogadores (vale para novas carreiras)</label>
     <div class="field"><label class="lbl" for="cfg-perf">Desempenho</label><select id="cfg-perf"><option value="auto" ${(CFG.perf || 'auto') === 'auto' ? 'selected' : ''}>Automático</option><option value="normal" ${CFG.perf === 'normal' ? 'selected' : ''}>Normal (melhor visual)</option><option value="low" ${CFG.perf === 'low' ? 'selected' : ''}>Economia (celular travando)</option></select><p class="fine" style="margin:0">Economia reduz a resolução da partida e tira efeitos para rodar mais leve.</p></div>
     <div class="field"><label class="lbl" for="cfg-cam">Câmera da partida</label><select id="cfg-cam">${[['perto', 'Perto'], ['normal', 'Normal'], ['longe', 'Afastada'], ['alta', 'Bem afastada']].map(([v, t]) => `<option value="${v}" ${(CFG.cam || 'normal') === v ? 'selected' : ''}>${t}</option>`).join('')}</select><p class="fine" style="margin:0">Afastada mostra mais do campo e dos companheiros.</p></div></div>

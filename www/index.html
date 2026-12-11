@@ -3429,7 +3429,7 @@ function foul(p, car, cp, rp) {
   E.banner = 'Falta' + (redC ? ' · cartão vermelho' : card ? ' · cartão amarelo' : ''); E.bannerT = 1.2;
   const inPen = NX(car.team, car.x) > FL - 16.5 && Math.abs(car.y - GC) < 20.16;
   const dist = D(car.x, car.y, car.team === 0 ? FL : 0, GC);
-  if (car.team === 0) E.next = inPen ? { type: 'pen', x: car.x, y: car.y } : dist < 40 ? { type: 'fk', x: car.x, y: car.y, mine: !!car.user } : null;
+  if (car.team === 0) E.next = inPen ? { type: 'pen', x: car.x, y: car.y } : NX(car.team, car.x) >= FL / 2 ? { type: 'fk', x: car.x, y: car.y, mine: !!car.user } : null;
   else E.next = inPen ? { type: 'gkpen', x: car.x, y: car.y } : null;
   end('foul');
 }
@@ -3697,15 +3697,15 @@ function setupMoment(type, opts) {
     if (st === 1) E.aiKickAt = E.t + 1.6;
     E.penKeeperGuess = st === 0;
   } else if (type === 'fk') {
-    E.poss = 0; b.x = clamp(opts.x, FL - 32, FL - 18); b.y = clamp(opts.y, 12, 56);
+    E.poss = 0; b.x = clamp(opts.x, FL / 2, FL - 18); b.y = clamp(opts.y, 12, 56);
     placeAll();
     for (const p of E.players) { if (p.pos === 'GOL') continue; if (p.team === 0 && !p.user) { p.x = rf(FL - 15, FL - 7); p.y = rf(24, 44); } if (p.team === 1) { p.x = rf(FL - 14, FL - 6); p.y = rf(24, 44); } p.tgt = [p.x, p.y]; }
     const dx = FL - b.x, dy = GC - b.y, L = Math.hypot(dx, dy); const ux = dx / L, uy = dy / L;
-    const wallers = E.players.filter(p => p.team === 1 && p.pos !== 'GOL').slice(0, 4);
+    const wallers = L < 36 ? E.players.filter(p => p.team === 1 && p.pos !== 'GOL').slice(0, 4) : [];
     wallers.forEach((w, k) => { w.wall = true; const off = (k - 1.5) * 0.65; w.x = b.x + ux * 9.15 - uy * off; w.y = b.y + uy * 9.15 + ux * off; w.tgt = [w.x, w.y]; w.fx = -ux; w.fy = -uy; });
     const gk = keeper(1); gk.x = FL - 0.8; gk.y = GC + (b.y < GC ? 1.2 : -1.2);
     u.x = b.x - ux * 0.6; u.y = b.y - uy * 0.6; u.fx = ux; u.fy = uy; giveBall(u); E.frozen = true; E.maxT = 14;
-    E.banner = 'Falta perigosa!'; E.bannerT = 2;
+    E.banner = L < 36 ? 'Falta perigosa!' : 'Falta de longe!'; E.bannerT = 2;
   }
   E.cx = b.x; E.cy = b.y;
 }
@@ -10264,7 +10264,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 193). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 194). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -10317,6 +10317,7 @@ function renderMatch() {
   ctx.save(); if (FX2() && E.shk > 0.003) { const m = E.shk * S * 0.5; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); E.shk *= Math.exp(-E.rdt * 8); }
   let tx = b.x + (b.vx || 0) * 0.25, ty = b.y + (b.vy || 0) * 0.15;
   if (E.frozen && (E.type === 'pen' || E.type === 'fk' || E.type === 'gkpen')) { tx = (b.x + (E.type === 'gkpen' ? 0 : FL)) / 2; ty = (b.y + GC) / 2; }
+  if (E.frozen && E.type === 'fk' && FL - b.x > 32) { tx = b.x + 16; ty = (b.y * 2 + GC) / 3; }
   const PADC = padOn(); if (E.drill === 'fin' || E.drill === 'fk') { tx = (b.x + FL) / 2 + (PADC ? 4 : 0); ty = (b.y + GC) / 2; }
   else if (PADC && !E.frozen) { if (b.x > 58) tx += Math.min(12, (b.x - 58) * 0.45); else if (b.x < 47) tx -= Math.min(10, (47 - b.x) * 0.4); }
   if (E.cele > 0 && E.celeP) { tx = E.celeP.x; ty = E.celeP.y; if (!E.fxOn && MU && MU.MC && !MU.drill) { E.fxOn = true; const MC = MU.MC; goalFx(MC, E.celeTeam === 0 ? MC.uSide : 1 - MC.uSide, E.celeP, MC.min, false); } }

@@ -1566,7 +1566,6 @@ function newWorld() {
     G.leagues[L.id] = { id: L.id, clubs: [], rounds: [] }; G.champions[L.id] = [];
     for (const c of L.clubs) { const id = 'c' + (G.nextC++); G.clubs[id] = { id, name: c[0], sh: c[1], rep: c[2], rep0: c[2], c1: c[3], c2: c[4], lg: L.id, lg0: c.lg0 || L.id, co: L.co, sq: [], tt: {} }; G.leagues[L.id].clubs.push(id); }
   }
-  try { mcApply(); } catch (e) { }
   for (const id in G.clubs) fillSquad(G.clubs[id]);
   try { packApply(); } catch (e) { } try { posRefineAll(); } catch (e) { }
   for (const lid in G.leagues) makeFixtures(lid);
@@ -1702,7 +1701,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=198;
+const RX_BUILD=199;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -4435,11 +4434,12 @@ function wcDrawShow() {
 }
 
 /* ---------- Criação de clubes (evento de 16/jan) ---------- */
-function mcList() { try { return JSON.parse(localStorage.getItem('rx-myclubs') || '[]'); } catch (e) { return []; } }
-function mcSaveList(L) { try { localStorage.setItem('rx-myclubs', JSON.stringify(L)); return true; } catch (e) { toast('Sem espaço para salvar o escudo. Tente uma imagem menor.'); return false; } }
+function mcList() { return (typeof G !== 'undefined' && G && G.myClubs) || []; }
+function mcSaveList(L) { if (!G) return false; G.myClubs = L; return true; }
 function mcApply() {
-  if (!rxEvOn('clubmk')) return; const L = mcList(); const used = new Set();
-  for (const m of L) { const lg = G.leagues[m.lg]; if (!lg) continue; const cand = Object.values(G.clubs).filter(c => c.lg === m.lg && !used.has(c.id) && !c.custom).sort((a, b) => a.rep - b.rep)[0]; if (!cand) continue; used.add(cand.id);
+  if (!rxEvOn('clubmk') || !G) return; const L = mcList(); const used = new Set();
+  for (const m of L) { const lg = G.leagues[m.lg]; if (!lg || Object.values(G.clubs).some(c => c.custom === m.id)) continue; const cand = Object.values(G.clubs).filter(c => c.lg === m.lg && !used.has(c.id) && !c.custom).sort((a, b) => a.rep - b.rep)[0]; if (!cand) continue; used.add(cand.id);
+    if (!cand.orig) cand.orig = { name: cand.name, sh: cand.sh, c1: cand.c1, c2: cand.c2, pk: cand.pk, rep: cand.rep, rep0: cand.rep0 };
     Object.assign(cand, { name: m.name, sh: m.sh, c1: m.c1, c2: m.c2, logo: m.logo || null, pk: null, custom: m.id, cshape: m.shape || 0, cpat: m.pat || 0, cstars: m.stars || 0, stadium: m.stadium || null });
     if (m.rep) { cand.rep = m.rep; cand.rep0 = m.rep; } }
 }
@@ -4502,7 +4502,7 @@ function mcOpen(edit) {
       <label class="stack" style="gap:4px"><span class="lbl">${tr('Nome do estádio')}</span><input id="mc-std" class="inp" maxlength="28" value="${esc(E.stadium || '')}"></label></div>`
       : `<div class="mc-lock">🔒 ${tr('Com o Editor de Clube você escolhe formato, desenho e estrelas do escudo, a força do elenco e o nome do estádio, e cria até 10 clubes.')} <button class="btn sm" type="button" data-act="d16-shop">${tr('Ir para a Loja')}</button></div>`}
     ${L.length ? `<span class="lbl" style="margin-top:8px">${tr('Seus clubes')} (${L.length}/${max})</span><div class="stack" style="gap:6px">${L.map(m => `<div class="row" style="gap:8px;align-items:center">${m.logo ? `<img src="${m.logo}" width="26" height="30" style="object-fit:contain">` : mcBadgeSvg({ sh: m.sh, c1: m.c1, c2: m.c2, cshape: m.shape, cpat: m.pat, cstars: m.stars }, 26)}<b style="flex:1">${esc(m.name)}</b><span class="mut">${esc(LDEF[m.lg] ? LDEF[m.lg].n : '')}</span><button class="btn sm ghost" data-act="mc-del" data-id="${m.id}">${tr('Apagar')}</button></div>`).join('')}</div>` : ''}
-    <p class="fine">${tr('Seu clube entra no modo técnico no lugar do clube mais fraco da liga escolhida. Use um nome e um escudo seus.')}</p>
+    <p class="fine">${tr('O clube vale só para esta carreira e entra no lugar do clube mais fraco da liga escolhida. Use um nome e um escudo seus.')}</p>
     <div class="row" style="margin-top:8px"><button class="btn pri" style="flex:1" type="button" data-act="mc-save">${tr('Salvar clube')}</button><button class="btn ghost" data-act="mc-close">${tr('Fechar')}</button></div>`);
   const f = document.getElementById('mc-file'); if (f) f.onchange = async () => { mcRead(); const r = await mcLogoProcess(f.files[0]); const m = document.getElementById('mc-msg'); if (r.ok) { MCE.logo = r.url; mcOpen(); const m2 = document.getElementById('mc-msg'); if (m2) { m2.textContent = tr(r.msg); m2.className = 'fine good'; } } else if (m) { m.textContent = tr(r.msg); m.className = 'fine bad'; } };
   const rg = document.getElementById('mc-rep'); if (rg) rg.oninput = () => { const v = +rg.value; document.getElementById('mc-repv').textContent = v || 'auto'; };
@@ -4514,14 +4514,14 @@ function mcAct(a, el) {
   if (a === 'mc-col') { mcRead(); MCE[el.dataset.k] = el.dataset.c; mcOpen(); return true; }
   if (a === 'mc-opt') { mcRead(); MCE[el.dataset.k] = +el.dataset.v; mcOpen(); return true; }
   if (a === 'mc-generic') { mcRead(); MCE.logo = null; mcOpen(); return true; }
-  if (a === 'mc-del') { const L = mcList().filter(m => m.id !== el.dataset.id); mcSaveList(L); mcOpen(); return true; }
+  if (a === 'mc-del') { const id = el.dataset.id; const c = Object.values(G.clubs).find(x => x.custom === id); if (c && c.orig) { Object.assign(c, c.orig); delete c.orig; c.custom = null; c.logo = null; } mcSaveList(mcList().filter(m => m.id !== id)); if (typeof curScreen !== 'undefined' && curScreen === 's-mgr') { if (MGP.club === (c && c.id)) MGP.club = null; mgrRender(); } mcOpen(); return true; }
   if (a === 'mc-close') { MCE = null; closeModal(); return true; }
   if (a === 'mc-save') { mcRead(); const adv = typeof d16Has === 'function' && d16Has('club'), L = mcList(), max = adv ? 10 : 3, i = L.findIndex(m => m.id === MCE.id);
     if (i < 0 && L.length >= max) { toast(tr('Você chegou ao limite de clubes. Apague um para criar outro.')); return true; }
     const rec = Object.assign({}, MCE); if (!adv) { rec.shape = 0; rec.pat = 0; rec.stars = 0; rec.rep = 0; rec.stadium = ''; }
     if (i >= 0) L[i] = rec; else L.push(rec); if (mcSaveList(L)) { MCE = null; closeModal();
       if (typeof curScreen !== 'undefined' && curScreen === 's-mgr' && MGMODE === 'pick' && G && !G.mgr) { const ex = Object.values(G.clubs).find(c => c.custom === rec.id); if (ex) Object.assign(ex, { name: rec.name, sh: rec.sh, c1: rec.c1, c2: rec.c2, logo: rec.logo || null, cshape: rec.shape || 0, cpat: rec.pat || 0, cstars: rec.stars || 0, stadium: rec.stadium || null }); else mcApply(); const c = Object.values(G.clubs).find(c => c.custom === rec.id); if (c) { MGP.co = LDEF[c.lg] ? LEAGUE_DEFS.find(l => l.id === c.lg).co : MGP.co; MGP.lg = c.lg; MGP.club = c.id; } mgrRender(); toast(tr('Clube criado! Ele já está selecionado.')); }
-      else toast(tr('Clube salvo! Ele aparece no modo técnico.')); } return true; }
+      else { mcApply(); toast(tr('Clube salvo nesta carreira.')); } } return true; }
   return false;
 }
 
@@ -10597,7 +10597,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 198. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 199. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

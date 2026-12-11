@@ -3894,8 +3894,6 @@ const HAIRS = ['Raspado', 'Curto', 'Militar', 'Black power', 'Longo', 'Moicano',
 const TILT = 0.72, MIN_DUR = 0.13, SLOTS = 5;
 const CFG = { speed: 1, sens: 1, traj: true, touch: 'auto', lang: null, sound: true, padSize: 0.85, padOp: 1, lefty: false, padPos: {}, vol: 1, music: 0.6, vibe: true, hints: true };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem('scpc-cfg') || '{}')); } catch (e) { }
-/* Edição Creators: saldo de 67 Coins para testar os eventos (uma vez) */
-try { if (typeof CREATOR !== 'undefined' && CREATOR && !CFG.cre67) { CFG.cre67 = 1; if (!CFG.wallet) CFG.wallet = { coins: 0, kits: 0, turbos: 0 }; CFG.wallet.coins = 67; localStorage.setItem('scpc-cfg', JSON.stringify(CFG)); } } catch (e) { }
 setTimeout(() => { try { applyHints(); } catch (e) { } }, 0);
 const PADKEYS = ['joy', 'pass', 'shot', 'lob', 'run', 'trk'];
 function applyPadCfg(pos, size, op) {
@@ -7929,6 +7927,8 @@ function nyFire(cv) { const g = cv.getContext('2d'), P = []; let last = performa
   const Y = CFG.ny; if (Y && Array.isArray(Y.got)) { Y.got.forEach(d => { const r = NY_REW[d - 1]; if (r && r.length === 1) n += r[0]; }); if (Y.rev && Y.rev === Y.y) n += 10; }
   const paid = (CFG.iapDone || []).length > 0; if (!paid) w.coins = n; CFG.coinReset1 = 1; saveCfg();
 } catch (e) { } })();
+/* Edição Creators: saldo de 67 Coins para testar os eventos (uma vez) */
+try { if (typeof CREATOR !== 'undefined' && CREATOR && !CFG.cre67) { CFG.cre67 = 1; if (!CFG.wallet) CFG.wallet = { coins: 0, kits: 0, turbos: 0 }; CFG.wallet.coins = 67; localStorage.setItem('scpc-cfg', JSON.stringify(CFG)); } } catch (e) { }
 function cnFilmNy(o) {
   const p = up(), name = shortName(p), c = userClub() || { c1: '#2a9d8f', c2: '#ffffff', name: 'Clube' }, yr = nyYear(), gift = 10;
   const white = Object.assign(cnMe(c), { shirt: '#f4f4f4', shorts: '#f4f4f4', trim: '#e0e0e0', num: null, sock: '#f4f4f4' });

@@ -3429,8 +3429,8 @@ function foul(p, car, cp, rp) {
   E.banner = 'Falta' + (redC ? ' · cartão vermelho' : card ? ' · cartão amarelo' : ''); E.bannerT = 1.2;
   const inPen = NX(car.team, car.x) > FL - 16.5 && Math.abs(car.y - GC) < 20.16;
   const dist = D(car.x, car.y, car.team === 0 ? FL : 0, GC);
-  if (car.team === 0) E.next = inPen ? { type: 'pen' } : dist < 32 ? { type: 'fk', x: car.x, y: car.y } : null;
-  else E.next = inPen ? { type: 'gkpen' } : null;
+  if (car.team === 0) E.next = inPen ? { type: 'pen', x: car.x, y: car.y } : dist < 40 ? { type: 'fk', x: car.x, y: car.y, mine: !!car.user } : null;
+  else E.next = inPen ? { type: 'gkpen', x: car.x, y: car.y } : null;
   end('foul');
 }
 /* ---------- bola ---------- */
@@ -10078,14 +10078,14 @@ function momentDone() {
     const n = R.next; const us = MC.uSide;
     const after = () => {
       if (n.type === 'pen' && userPenTaker(p)) { startMoment({ m: e.m, side: us, user: true, kind: 'pen' }, true); return; }
-      if (n.type === 'fk' && userFkTaker(p)) { startMoment({ m: e.m, side: us, user: true, kind: 'fk', opts: { x: n.x, y: n.y } }, true); return; }
+      if (n.type === 'fk' && (n.mine || userFkTaker(p))) { startMoment({ m: e.m, side: us, user: true, kind: 'fk', opts: { x: n.x, y: n.y } }, true); return; }
       if (n.type === 'gkpen' && p.pos === 'GOL') { startMoment({ m: e.m, side: 1 - us, user: true, kind: 'gkpen' }, true); return; }
       const side = n.type === 'gkpen' ? 1 - us : us; const chance = n.type === 'fk' ? 0.07 : 0.76;
       if (Math.random() < chance) { const xi = MC.teams[side].xi.filter(q => !q.u); const s = pickScorer(xi); teamGoal(MC, side, s, null, e.m, n.type === 'fk' ? 'falta' : 'pên.'); feedMsg(`${e.m}' GOL de ${n.type === 'fk' ? 'falta' : 'pênalti'} do ${teamName(MC, side)}! ${shortName(s)}`, side === us); }
       else feedMsg(`${e.m}' ${n.type === 'fk' ? 'Falta cobrada sem perigo' : 'Pênalti desperdiçado'}`);
       resumeTicker();
     };
-    if (n.type === 'pen' || n.type === 'gkpen') { const ov = Math.random() < 0.1; varReview({ kind: 'pen', side: n.type === 'gkpen' ? 1 - us : us, over: ov, m: e.m }, o => { if (o) { feedMsg(e.m + "' O pênalti foi anulado."); resumeTicker(); } else after(); }); return; }
+    if (n.type === 'pen' || n.type === 'gkpen') { const ov = Math.random() < 0.1; varReview({ kind: 'pen', side: n.type === 'gkpen' ? 1 - us : us, over: ov, m: e.m, fx: n.x, fy: n.y }, o => { if (o) { feedMsg(e.m + "' O pênalti foi anulado."); resumeTicker(); } else after(); }); return; }
     after(); return;
   }
   resumeTicker();
@@ -10264,7 +10264,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 192). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 193). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -10671,7 +10671,7 @@ function varFoulClip(o) {
   const red = o.kind === 'red', A = pickP(attT, ['ATA', 'PON', 'MEI']), Dd = pickP(defT, ['ZAG', 'VOL', 'LAT']), GK = pickP(defT, ['GOL']);
   const others = [pickP(attT, ['MEI']), pickP(attT, ['PON']), pickP(defT, ['LAT']), pickP(defT, ['VOL'])];
   const X = x => attT === 0 ? x : FL - x, hz = REC_HZ, T = 3.6, N = Math.round(T * hz) + 1, cT = 2.4;
-  const base = red ? 58 : FL - 22, yC = GC + (o.m % 2 ? 6 : -6);
+  const hasP = o.fx != null && o.fy != null, base = hasP ? (attT === 0 ? o.fx : FL - o.fx) - 12 : red ? 58 : FL - 22, yC = hasP ? o.fy + 3 : GC + (o.m % 2 ? 6 : -6);
   const meta = [[attT, A.pos || 'ATA', A.num || 9, 0, lookOf(A), A.id], [defT, Dd.pos || 'ZAG', Dd.num || 4, 0, lookOf(Dd), Dd.id], [defT, 'GOL', GK.num || 1, 0, lookOf(GK), GK.id],
     [attT, 'MEI', others[0].num || 8, 0, lookOf(others[0]), others[0].id], [attT, 'PON', others[1].num || 11, 0, lookOf(others[1]), others[1].id], [defT, 'LAT', others[2].num || 2, 0, lookOf(others[2]), others[2].id], [defT, 'VOL', others[3].num || 5, 0, lookOf(others[3]), others[3].id]];
   const f = [];

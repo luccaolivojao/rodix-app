@@ -5547,11 +5547,107 @@ const IV_Q = {
     ['E a comemoração do gol, já tem uma nova?', [['Vou dedicar o próximo para a minha família.', 0, 1, 0, 2], ['Tem novidade guardada. Esperem.', 1, 1, 0, 2], ['Vou comemorar na frente da torcida rival.', 2, 2, -1, 4], ['Vou ensaiar uma dancinha no vestiário.', 3, 2, 0, 4]]]
   ]
 };
+/* 67 perguntas novas do repórter. Respostas: [texto, tom (0 humilde, 1 confiante, 2 provocador, 3 engraçado), torcida, técnico, seguidores] */
+const IV_Q2 = {
+  hat: [
+    ['Três gols contra o {ADV}! Vai levar a bola para casa?', [['Vou dar para o meu pai, ele merece mais que eu.', 0, 2, 2, 2], ['Vou, e vou buscar outra no próximo jogo.', 1, 2, 1, 2], ['Vou colocar na estante, do lado das outras.', 2, 3, -1, 4], ['Vou dormir abraçado com ela, igual criança.', 3, 2, 0, 3]]],
+    ['Hat-trick! Quem você quer agradecer primeiro?', [['Aos companheiros. Sem passe, não tem gol.', 0, 1, 3, 1], ['À minha família e a quem acreditou desde o começo.', 1, 2, 1, 2], ['A mim mesmo. Ninguém treinou tanto quanto eu.', 2, 1, -2, 3]]],
+    ['Você já é o artilheiro do time. Dá para sonhar com a artilharia do campeonato?', [['Penso no time. Se os gols vierem, ótimo.', 0, 1, 2, 1], ['Dá para sonhar, sim. Vou buscar.', 1, 2, 1, 2], ['Não é sonho, é questão de tempo.', 2, 2, -1, 3]]],
+    ['Três gols e a torcida gritando o seu nome. O que você sentiu?', [['Arrepio. Isso não tem preço.', 0, 3, 1, 2], ['Senti que estou no caminho certo.', 1, 2, 1, 1], ['Senti que ainda faltou o quarto. 😂', 3, 2, 0, 3]]]
+  ],
+  gw: [
+    ['O seu gol decidiu contra o {ADV}. Como foi o lance?', [['A bola sobrou e eu só completei. Mérito de quem armou.', 0, 1, 3, 1], ['Eu vi o espaço e não pensei duas vezes.', 1, 2, 1, 2], ['Treinei esse chute mil vezes. Não foi sorte.', 2, 2, 0, 3]]],
+    ['Gol e vitória. Para quem foi a comemoração?', [['Para a minha mãe, que está assistindo em casa.', 0, 3, 1, 2], ['Para a torcida, que não parou de cantar.', 1, 3, 1, 2], ['Para quem duvidou de mim. Eles sabem quem são.', 2, 2, -1, 4]]],
+    ['Você chegou a ser criticado na semana. O gol é uma resposta?', [['Crítica faz parte. Eu respondo trabalhando.', 0, 2, 2, 1], ['A resposta veio no campo, que é onde importa.', 1, 2, 1, 2], ['Agora quero ver quem vai falar.', 2, 1, -2, 4]]],
+    ['Esse foi o gol mais bonito da sua carreira?', [['Não sei, o importante foi a vitória.', 0, 1, 2, 1], ['Está entre os mais bonitos, com certeza.', 1, 1, 1, 2], ['O mais bonito ainda vai sair.', 2, 2, 0, 3], ['Foi tão bonito que nem eu acreditei. 😂', 3, 2, 0, 3]]],
+    ['O {ADV} veio fechado e você achou o gol. Qual foi o segredo?', [['Paciência. O time trabalhou a bola até abrir.', 0, 1, 3, 1], ['Seguimos o que o professor pediu.', 1, 1, 3, 0], ['Qualidade individual. Às vezes um lance resolve.', 2, 1, -1, 2]]]
+  ],
+  gl: [
+    ['Seu gol não bastou contra o {ADV}. Frustrado?', [['Muito. Gol sem vitória não tem graça.', 0, 2, 2, 1], ['Frustrado, mas a gente vai reagir.', 1, 1, 1, 1], ['Fiz a minha parte. Os outros também precisam fazer.', 2, 0, -3, 3]]],
+    ['Você marcou, mas o time sofreu demais atrás. O que faltou?', [['Faltou o time inteiro defender melhor, eu incluído.', 0, 2, 3, 1], ['Faltou concentração nos detalhes.', 1, 1, 1, 0], ['A defesa precisa acordar.', 2, 0, -3, 3]]],
+    ['O gol vai ficar marcado mesmo com a derrota?', [['Não. Só lembro dos jogos que a gente ganha.', 0, 2, 2, 1], ['Vou guardar, mas quero mais vitórias que gols.', 1, 1, 1, 1], ['Os meus gols estão aí. O resto não é comigo.', 2, 0, -2, 2]]],
+    ['Você pediu calma aos companheiros no fim. O que disse a eles?', [['Que a gente ainda tem muito campeonato.', 0, 2, 3, 1], ['Que cabeça erguida e trabalho resolvem.', 1, 1, 2, 0], ['Que precisa correr mais. Simples assim.', 2, 0, -2, 2]]]
+  ],
+  big: [
+    ['Uma goleada sofrida para o {ADV}. A torcida tem razão em cobrar?', [['Tem toda razão. A gente deve muito a eles.', 0, 3, 2, 1], ['Tem, e a resposta precisa vir rápido.', 1, 2, 1, 1], ['Cobrar é fácil da arquibancada.', 2, -3, 0, 3]]],
+    ['O que o técnico falou no vestiário depois desse placar?', [['O que fica no vestiário fica lá dentro.', 0, 1, 3, 0], ['Ele foi duro, e com razão.', 1, 1, 1, 1], ['Ele também precisa rever umas coisas.', 2, 0, -4, 3]]],
+    ['Você acha que esse resultado muda alguma coisa no time?', [['Muda a nossa postura. Isso não pode se repetir.', 0, 2, 2, 1], ['Vai servir de lição.', 1, 1, 1, 0], ['Talvez seja hora de mudar umas peças.', 2, -1, -3, 3]]],
+    ['Qual a mensagem para quem está em casa envergonhado?', [['Desculpa. Vocês merecem muito mais.', 0, 3, 2, 1], ['Fiquem com a gente, que a virada vem.', 1, 2, 1, 1], ['Quem é torcedor de verdade não desiste agora.', 2, 0, 0, 2]]]
+  ],
+  red: [
+    ['O cartão vermelho pesou no resultado. Vai pedir desculpas ao grupo?', [['Já pedi. Deixei o time com um a menos.', 0, 2, 3, 1], ['Vou conversar com eles, sim.', 1, 1, 1, 0], ['Não. Fui com vontade, acontece.', 2, 0, -2, 2]]],
+    ['Você vai desfalcar o time no próximo jogo. Como vai ajudar de fora?', [['Torcendo e treinando forte para voltar melhor.', 0, 2, 2, 1], ['Apoiando o grupo no vestiário.', 1, 1, 2, 0], ['Vou assistir de casa com pipoca. 😂', 3, 1, -1, 3]]],
+    ['O árbitro errou no lance da expulsão?', [['Não vou culpar o árbitro. A responsabilidade é minha.', 0, 2, 2, 1], ['Achei o cartão exagerado, mas respeito.', 1, 1, 0, 1], ['Errou e todo mundo viu.', 2, 1, -1, 3]]]
+  ],
+  dw: [
+    ['Vitória no clássico contra o {ADV}! A cidade é de quem hoje?', [['É da nossa torcida. Eles merecem essa alegria.', 0, 3, 2, 2], ['É nossa, e vai continuar sendo.', 1, 3, 1, 2], ['Sempre foi nossa. Hoje só confirmamos.', 2, 4, -1, 4]]],
+    ['O que esse clássico significa na sua carreira?', [['Um dos dias mais felizes da minha vida.', 0, 3, 1, 2], ['Um marco. Vou lembrar para sempre.', 1, 2, 1, 1], ['Mais um capítulo. Vem mais por aí.', 2, 2, 0, 2]]],
+    ['A torcida rival provocou antes do jogo. Algum recado?', [['Respeito. Clássico é festa.', 0, 1, 2, 1], ['O placar já mandou o recado.', 1, 3, 0, 3], ['Provocaram, levaram. Simples.', 2, 4, -1, 4]]],
+    ['Vai ter festa no vestiário hoje?', [['Comemorar com moderação, que tem jogo logo.', 0, 1, 3, 1], ['Vai ter pagode, com certeza.', 1, 2, 0, 2], ['Vai ter festa até o técnico mandar todo mundo para casa. 😂', 3, 2, -1, 4]]]
+  ],
+  dl: [
+    ['Derrota no clássico. Qual o tamanho da dor?', [['Enorme. A torcida não merecia isso.', 0, 3, 2, 1], ['Dói, mas o campeonato continua.', 1, 1, 1, 0], ['Eles nem jogaram melhor.', 2, 1, -1, 3]]],
+    ['O {ADV} foi superior hoje?', [['Foi. Temos que reconhecer e melhorar.', 0, 1, 2, 1], ['Em alguns momentos, sim.', 1, 0, 1, 0], ['Superior não. Mais sortudo.', 2, 1, -1, 3]]],
+    ['Como vai ser a semana depois de perder o clássico?', [['De muito trabalho e pouca conversa.', 0, 2, 3, 1], ['Difícil, mas a gente sabe virar a página.', 1, 1, 1, 0], ['Vou evitar sair de casa, com certeza. 😅', 3, 1, 0, 3]]],
+    ['A torcida rival vai tirar sarro a semana toda. O que responder?', [['Nada. Respondo no próximo clássico.', 0, 2, 2, 1], ['Que aproveitem, porque dura pouco.', 1, 2, 0, 2], ['Eles comemoram pouco, então deixa.', 2, 2, -1, 3]]]
+  ],
+  pw: [
+    ['Você falou antes do jogo e cumpriu. Arrogância ou confiança?', [['Confiança no grupo. Ninguém ganha sozinho.', 0, 2, 2, 1], ['Confiança. Eu acredito no que falo.', 1, 3, 0, 3], ['Chama do que quiser. Eu chamo de resultado.', 2, 3, -2, 4]]],
+    ['O técnico gostou das suas declarações?', [['Conversamos. Vou falar menos e jogar mais.', 0, 1, 3, 0], ['Ele sabe que eu jogo com emoção.', 1, 1, 0, 1], ['Ele gostou da vitória, isso que importa.', 2, 2, -2, 3]]]
+  ],
+  pl: [
+    ['Depois da derrota, você mantém o que falou do {ADV}?', [['Não. Falei demais, peço desculpas.', 0, 2, 3, 1], ['Mantenho, mas o campo não ajudou hoje.', 1, -1, 0, 2], ['Mantenho tudo. No returno a gente conversa.', 2, 1, -2, 4]]],
+    ['A provocação mexeu com o adversário?', [['Talvez tenha motivado eles. Lição aprendida.', 0, 1, 2, 1], ['Futebol é emoção. Faz parte.', 1, 0, 0, 1], ['Mexeu, mas eles tiveram sorte.', 2, 0, -2, 3]]]
+  ],
+  win: [
+    ['Vitória importante contra o {ADV}. O que muda na tabela?', [['Ganhamos confiança. Agora é manter.', 0, 1, 2, 1], ['A gente encosta nos primeiros. É o caminho.', 1, 2, 1, 1], ['Os de cima que se preocupem.', 2, 3, -1, 3]]],
+    ['O time jogou bem do início ao fim?', [['Teve altos e baixos, mas o grupo se ajudou.', 0, 1, 2, 1], ['Jogamos muito bem. Merecemos.', 1, 2, 1, 1], ['Jogamos bem quando a bola passou por mim. 😏', 2, 1, -2, 3]]],
+    ['Qual foi o momento decisivo da partida?', [['A reação depois do intervalo. O grupo acordou.', 0, 1, 2, 1], ['A conversa do professor no vestiário.', 1, 1, 3, 0], ['Quando eu acertei aquele passe. Vocês viram.', 2, 1, -1, 3]]],
+    ['Você saiu de campo aplaudido. Como foi?', [['Emocionante. Obrigado, torcida.', 0, 3, 1, 2], ['Gratificante. Trabalho reconhecido.', 1, 2, 1, 1], ['Já estava na hora, né? 😂', 3, 2, 0, 3]]],
+    ['A sequência de vitórias coloca o time como favorito?', [['Favorito não. Um jogo de cada vez.', 0, 1, 3, 1], ['A gente está crescendo, isso é fato.', 1, 2, 1, 1], ['Somos favoritos, sim. Quem duvidar, que venha.', 2, 3, -2, 4]]],
+    ['O que você vai fazer para comemorar?', [['Descansar. Tem jogo logo.', 0, 0, 3, 0], ['Jantar com a família.', 1, 2, 1, 1], ['Videogame até tarde. O preparador não pode saber. 😂', 3, 2, -1, 3]]]
+  ],
+  draw: [
+    ['Empate com o {ADV}. Resultado justo?', [['Justo. Os dois times buscaram.', 0, 1, 2, 0], ['Merecíamos mais pelo segundo tempo.', 1, 1, 1, 1], ['Justo nada. O juiz decidiu o jogo.', 2, 1, -1, 3]]],
+    ['O time recuou depois do gol. Faltou ousadia?', [['Talvez. Vamos rever e melhorar.', 0, 1, 2, 0], ['Foi uma escolha de momento do jogo.', 1, 0, 2, 0], ['Faltou. Tem que buscar o segundo sempre.', 2, 1, -3, 2]]],
+    ['Um ponto fora de casa é bom resultado?', [['É, mas a gente quer sempre os três.', 0, 1, 2, 0], ['Ponto fora é ouro.', 1, 0, 1, 0], ['Ponto é pouco para o tamanho deste clube.', 2, 2, -1, 2]]],
+    ['O que faltou para vencer o {ADV}?', [['Faltou eu acertar aquela chance. Assumo.', 0, 2, 2, 1], ['Faltou capricho no último passe.', 1, 1, 1, 0], ['Faltou o técnico mexer antes.', 2, 0, -4, 3]]],
+    ['O empate tem gosto de vitória ou de derrota?', [['De derrota. A gente queria mais.', 0, 2, 2, 1], ['De meio a meio. Seguimos.', 1, 0, 1, 0], ['De sorvete derretido. Ninguém gosta. 😂', 3, 1, 0, 3]]]
+  ],
+  loss: [
+    ['Derrota para o {ADV}. A pressão aumenta?', [['Aumenta, e a gente precisa aguentar junto.', 0, 2, 2, 1], ['Pressão sempre existe num clube grande.', 1, 1, 1, 0], ['A pressão deveria ser em outros, não em mim.', 2, -1, -3, 3]]],
+    ['O time está em crise?', [['Não. Fase ruim se vence trabalhando.', 0, 1, 3, 1], ['Crise é palavra forte. Vamos reagir.', 1, 1, 2, 0], ['Se continuar assim, vai ficar.', 2, 0, -3, 3]]],
+    ['O que você diria ao torcedor que vaiou?', [['Que ele tem razão. Vamos mudar isso.', 0, 3, 2, 1], ['Que a vaia faz parte, mas o apoio ajuda mais.', 1, 1, 1, 1], ['Que vaiar não ganha jogo.', 2, -3, 0, 3]]],
+    ['Você foi substituído. Concordou com a decisão?', [['O professor sabe o que faz.', 0, 1, 4, 0], ['Queria continuar, mas respeito.', 1, 1, 0, 1], ['Não concordei e ele sabe disso.', 2, 1, -5, 3]]],
+    ['Faltou atitude hoje?', [['Faltou, e eu me incluo nisso.', 0, 2, 2, 1], ['Faltou eficiência, atitude teve.', 1, 1, 1, 0], ['Faltou de alguns. Não vou citar nomes.', 2, 0, -3, 3]]],
+    ['Como dar a volta por cima no próximo jogo?', [['Treinando dobrado e ouvindo o professor.', 0, 1, 3, 0], ['Com o apoio da torcida em casa.', 1, 2, 1, 1], ['Com a bola no meu pé. Pode anotar.', 2, 2, -1, 3]]]
+  ],
+  gen: [
+    ['Você é um dos mais procurados para entrevista. Gosta dos holofotes?', [['Gosto mais do campo do que do microfone.', 0, 1, 2, 1], ['Faz parte. Tento passar coisa boa.', 1, 1, 1, 1], ['Gosto, e vou dar muito assunto ainda.', 2, 2, -1, 3], ['Só não gosto quando perguntam do meu cabelo. 😂', 3, 2, 0, 3]]],
+    ['Qual jogador do elenco mais te ajudou na chegada?', [['O capitão. Me acolheu desde o primeiro dia.', 0, 1, 3, 1], ['Todos. O vestiário é muito unido.', 1, 1, 2, 0], ['Ninguém precisou. Eu me adapto fácil.', 2, 0, -2, 2]]],
+    ['Você se considera um líder no grupo?', [['Tento liderar pelo exemplo, não pela voz.', 0, 1, 3, 1], ['Estou aprendendo a ser.', 1, 1, 1, 0], ['Sou. E quero a braçadeira.', 2, 1, -2, 3]]],
+    ['Como você lida com as redes sociais depois de um jogo ruim?', [['Desligo o celular e foco na família.', 0, 1, 1, 1], ['Leio as críticas construtivas e ignoro o resto.', 1, 1, 1, 1], ['Respondo um por um. 😂', 3, 1, -1, 4]]],
+    ['Qual é a sua meta para esta temporada?', [['Ajudar o time a conquistar títulos.', 0, 2, 2, 1], ['Ser decisivo nos jogos grandes.', 1, 2, 1, 1], ['Ser o melhor jogador do campeonato.', 2, 2, -1, 3]]],
+    ['Existe algum jogador que você admira no futebol atual?', [['Admiro todos que chegam ao topo com trabalho.', 0, 1, 1, 1], ['Admiro quem decide jogo grande.', 1, 1, 1, 1], ['Admiro o que eu vejo no espelho. 😂', 3, 1, -1, 4]]],
+    ['O calendário está pesado. Você sente o cansaço?', [['Sinto, mas faz parte da profissão.', 0, 1, 2, 0], ['O departamento médico está cuidando bem da gente.', 1, 0, 2, 0], ['Sinto. Precisa ter mais rodízio.', 2, 0, -2, 2]]],
+    ['O que você faz para relaxar antes dos jogos?', [['Ouço música e fico com a família.', 0, 1, 1, 1], ['Assisto vídeos dos adversários.', 1, 0, 2, 0], ['Durmo. Muito. 😴', 3, 1, 0, 2]]],
+    ['Existe alguma promessa para o fim da temporada?', [['Se formos campeões, vou a pé até a sede do clube.', 0, 3, 1, 3], ['Promessa só depois do título.', 1, 1, 1, 1], ['Pintar o cabelo com as cores do clube.', 3, 3, 0, 4]]],
+    ['O que o técnico mais cobra de você?', [['Intensidade na marcação. E ele tem razão.', 0, 1, 3, 0], ['Mais finalização. Estou trabalhando nisso.', 1, 1, 2, 0], ['Que eu jogue mais para o time. Eu acho que jogo.', 2, 0, -2, 2]]],
+    ['Você tem medo de lesão?', [['Todo jogador tem. Por isso me cuido muito.', 0, 1, 1, 0], ['Medo não, cuidado.', 1, 0, 1, 0], ['Medo eu tenho é de pênalti no fim. 😅', 3, 1, 0, 2]]],
+    ['Qual estádio é o mais difícil de jogar?', [['Todos fora de casa são difíceis.', 0, 1, 1, 0], ['Os que têm torcida em cima do campo.', 1, 1, 1, 1], ['Nenhum. Difícil é jogar contra a gente aqui.', 2, 3, -1, 3]]],
+    ['O que a torcida pode esperar do próximo jogo?', [['Entrega total, como sempre.', 0, 2, 2, 1], ['Um time mais organizado e mais forte.', 1, 2, 2, 1], ['Gol meu. Pode marcar no calendário.', 2, 3, -1, 4]]],
+    ['A base do clube tem revelado bons jogadores. Algum destaque?', [['Tem muita gente boa chegando. O futuro é bom.', 0, 2, 2, 1], ['Os meninos treinam com a gente e já impressionam.', 1, 1, 2, 1], ['Tem um menino que já dribla melhor que eu. Vou esconder ele. 😂', 3, 2, 0, 3]]],
+    ['Como é a sua relação com a imprensa?', [['De respeito. Cada um faz o seu trabalho.', 0, 1, 1, 1], ['Boa, quando as perguntas são boas. 😉', 1, 1, 0, 2], ['Melhor quando vocês falam dos meus gols.', 2, 1, -1, 3]]],
+    ['O que você aprendeu com as derrotas desta temporada?', [['Que o grupo precisa estar unido nos momentos ruins.', 0, 2, 3, 1], ['Que detalhes decidem jogo.', 1, 1, 1, 0], ['Que eu preciso da bola mais vezes.', 2, 0, -2, 2]]],
+    ['Você pensa em encerrar a carreira no clube?', [['Seria um sonho. Amo esta camisa.', 0, 3, 2, 2], ['Penso no hoje. O futuro a Deus pertence.', 1, 0, 1, 0], ['Depende de muita coisa, inclusive do clube.', 2, -2, -1, 2]]],
+    ['Qual é a sua resposta para quem diz que você está acima do peso?', [['Estou treinando forte. O campo vai mostrar.', 0, 1, 2, 1], ['A balança diz outra coisa. 😂', 3, 2, 0, 3], ['Que venham correr comigo, então.', 2, 1, -1, 3]]]
+  ]
+};
 function ivPickQs(c) {
   const k = c.red ? 'red' : c.g >= 3 ? 'hat' : (c.prov >= 3 && c.gf > c.ga) ? 'pw' : (c.prov >= 3 && c.gf < c.ga) ? 'pl' : c.derby && c.gf > c.ga ? 'dw' : c.derby && c.gf < c.ga ? 'dl' : c.ga - c.gf >= 3 ? 'big' : c.g >= 1 && c.gf > c.ga ? 'gw' : c.g >= 1 && c.gf < c.ga ? 'gl' : c.gf > c.ga ? 'win' : c.gf === c.ga ? 'draw' : 'loss';
   const fill = q => q.replace(/\{ADV\}/g, c.opp).replace('{GF}', c.gf).replace('{GA}', c.ga);
-  const g = IV_Q.gen[Math.floor(Math.random() * IV_Q.gen.length)];
-  return [[fill(tr(IV_Q[k][0])), IV_Q[k][1]], [fill(tr(g[0])), g[1]]];
+  const GN = IV_Q.gen.concat(IV_Q2.gen), g = GN[Math.floor(Math.random() * GN.length)], SQ = [IV_Q[k]].concat(IV_Q2[k] || []), q1 = SQ[Math.floor(Math.random() * SQ.length)];
+  return [[fill(tr(q1[0])), q1[1]], [fill(tr(g[0])), g[1]]];
 }
 function ivDraw(ctx, t, S) {
   const k = S.kit, mode = S.mode; ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -8574,6 +8670,7 @@ function d10Draw(ctx, I, seed) {
       const seats = [300, 470, 640, 810, 980]; seats.forEach((x, i) => { const f = i === 2 ? Object.assign({}, me, { la: .3, ra: .3 }) : Object.assign(cnFan(i + 40, c), { shirt: c.c1, shorts: c.c2 && c.c2 !== c.c1 ? c.c2 : '#222', trim: c.c2 || '#fff', num: [12, 18, 7, 16, 21][i] === me.num ? 23 : [12, 18, 7, 16, 21][i], la: .35, ra: .35 }); if (i === 3) { f.la = .1; f.ra = 2.4; } cnFig(ctx, x, 690, 150, Object.assign(cnSit(f, t + i), { noShadow: true, lean: i === 2 ? .12 : .03 * (i - 2) })); });
       ctx.fillStyle = 'rgba(8,10,16,.82)'; ctx.fillRect(0, 0, CNW, 120); cnTxt(ctx, T('NO BANCO'), 640, 64, 68, '#fff'); ctx.fillStyle = c.c1; ctx.fillRect(560, 108, 160, 8); break; }
     case 'spons': { ctx.fillStyle = cnGrad(ctx, 0, 0, CNW, CNH, [[0, '#101010'], [1, '#2b2b2b']]); ctx.fillRect(0, 0, CNW, CNH); cnGlow(ctx, 640, 380, 380, 'rgba(255,255,255,.35)'); ctx.save(); ctx.translate(640, 400); ctx.rotate(-.12); ctx.fillStyle = c.c1 === '#111111' ? '#e03131' : c.c1; ctx.beginPath(); ctx.moveTo(-260, 40); ctx.quadraticCurveTo(-250, -70, -110, -80); ctx.lineTo(60, -60); ctx.quadraticCurveTo(220, -40, 270, 30); ctx.lineTo(270, 70); ctx.lineTo(-260, 70); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-260, 60, 530, 24); for (let i = 0; i < 6; i++) { ctx.fillStyle = '#111'; ctx.fillRect(-200 + i * 80, 84, 22, 22); } ctx.restore(); const D_ = d2(), br = (D_.spons && D_.spons[0] && D_.spons[0].brand) || 'PARCEIRO'; cnTxt(ctx, String(br).toUpperCase(), 640, 120, 70, '#fff'); cnTxt(ctx, '#publi', 640, 640, 46, '#ffd23f'); break; }
+    case 'meme': if (I.m != null && MEMES[I.m]) { const Mm = MEMES[I.m]; ctx.fillStyle = ['#16181d', '#1d2433', '#2a1d24', '#1d2a22'][I.m % 4]; ctx.fillRect(0, 0, CNW, CNH); cnGlow(ctx, 640, 420, 420, 'rgba(255,255,255,.22)'); cnFig(ctx, 640, 700, 210, Object.assign({}, me, MEME_POSE[Mm[4]] || {}, { noShadow: true })); ctx.lineWidth = 12; ctx.strokeStyle = '#000'; ctx.font = `900 ${Mm[0].length > 22 || Mm[1].length > 22 ? 62 : 80}px Impact,${CNF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (const [s2, y, col] of [[T(Mm[0]), 90, '#fff'], [T(Mm[1]), 640, '#ffd23f']]) { ctx.strokeText(s2, 640, y, 1220); ctx.fillStyle = col; ctx.fillText(s2, 640, y, 1220); } cnTxt(ctx, Mm[3], 1090, 360, 150, '#fff'); break; }
     case 'meme': ctx.fillStyle = '#16181d'; ctx.fillRect(0, 0, CNW, CNH); cnGlow(ctx, 640, 420, 420, 'rgba(255,255,255,.25)'); cnFig(ctx, 640, 700, 210, Object.assign({}, me, { la: 2.5, ra: 2.5, lean: .1, noShadow: true })); ctx.lineWidth = 12; ctx.strokeStyle = '#000'; ctx.font = `900 84px Impact,${CNF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (const [s, y, col] of [[T('PROMETEU HAT-TRICK'), 90, '#fff'], [T('ENTREGOU UM LATERAL'), 640, '#ffd23f']]) { ctx.strokeText(s, 640, y); ctx.fillStyle = col; ctx.fillText(s, 640, y); } cnTxt(ctx, '😂', 1090, 360, 150, '#fff'); break;
     case 'rumor': ctx.fillStyle = '#f1ead8'; ctx.fillRect(0, 0, CNW, CNH); ctx.fillStyle = '#111'; ctx.fillRect(0, 0, CNW, 130); cnTxt(ctx, T('MERCADO DA BOLA'), 640, 68, 84, '#ffd23f'); cnFig(ctx, 330, 700, 220, Object.assign({}, sMe, { shirt: '#111', shorts: '#111', sock: '#111', trim: '#111', skin: '#111', hairC: '#111', num: null, noShadow: true })); cnTxt(ctx, '?', 330, 380, 200, '#f1ead8'); for (let i = 0; i < 3; i++) { ctx.fillStyle = ['#c1121f', '#1d4ed8', '#0f7a3d'][(i + seed) % 3]; ctx.beginPath(); ctx.moveTo(700 + i * 180, 230); ctx.lineTo(840 + i * 180, 230); ctx.lineTo(840 + i * 180, 340); ctx.quadraticCurveTo(770 + i * 180, 420, 700 + i * 180, 340); ctx.fill(); cnTxt(ctx, '?', 770 + i * 180, 300, 80, '#fff'); } cnTxt(ctx, sNm, 960, 500, 80, '#111', 'center', 800, 560); cnTxt(ctx, T('Quem leva?'), 960, 590, 50, '#555'); break;
     case 'influ': { ctx.fillStyle = cnGrad(ctx, 0, 0, CNW, CNH, [[0, '#2a1030'], [1, '#0d0814']]); ctx.fillRect(0, 0, CNW, CNH); ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 26; ctx.beginPath(); ctx.arc(640, 420, 230, 0, 7); ctx.stroke(); cnGlow(ctx, 640, 420, 300, 'rgba(255,236,200,.35)'); ctx.fillStyle = '#2b2b33'; ctx.fillRect(632, 650, 16, 70);
@@ -8663,13 +8760,13 @@ function d10Cm(k, bad) { const L = (D10_CM[k] || SOC_REACT).slice(), n = 2 + ri(
 function d10Last() { const L = G.user.lastM; return L && absWk() - L.w <= 1 ? L : null; }
 function d10Opts() { const L = d10Last(); const el = D10_POOL.filter(o => (!o.ev || rxEvOn(o.ev)) && (!o.cond || o.cond(L))); const pri = el.filter(o => o.cond), rest = el.filter(o => !o.cond && !o.risk), risk = el.filter(o => o.risk);
   const pickN = (arr, n) => { const a = arr.slice(), r = []; while (a.length && r.length < n) r.push(a.splice(ri(0, a.length - 1), 1)[0]); return r; };
-  const out = pickN(pri, 2).concat(pickN(rest, 5 - Math.min(2, pri.length) - 1)).concat(pickN(risk, 1)); return out.map(o => ({ o, x: pick(o.x) })); }
+  const out = pickN(pri, 2).concat(pickN(rest, 5 - Math.min(2, pri.length) - 1)).concat(pickN(risk, 1)); return out.map(o => { if (o.k === 'meme') { const m = ri(0, MEMES.length - 1); return { o, x: MEMES[m][2], m }; } return { o, x: pick(o.x) }; }); }
 function d10Modal() { const S = soc(); if (S.myW === absWk()) return toast('Você já publicou nesta semana.'); window.__d10 = d10Opts(); modal(`<h2>Nova publicação</h2><p class="mut">Uma publicação por semana. As opções mudam conforme o momento da sua carreira. Posts arriscados (⚠️) podem render muito ou virar contra você.</p><div class="stack">${window.__d10.map((m, i) => `<button class="btn ${m.o.risk ? '' : 'pri'}" data-act="d10-post" data-i="${i}"><small style="display:block;opacity:.7;font-size:11px;text-transform:uppercase;letter-spacing:.08em">${m.o.risk ? '⚠️ ' : ''}${tr(m.o.t)}</small>${esc(m.x)}</button>`).join('')}<button class="btn ghost" data-act="close-modal">Cancelar</button></div>`); }
 function d10Act(a, el) {
   if (a.startsWith('d10-qa')) return qaAct(a, el);
   if (a === 'd10-new') return d10Modal();
   if (a === 'd10-post') { const S = soc(), p = up(), c = userClub(), D = d2(), m = (window.__d10 || [])[+el.dataset.i]; if (!m || S.myW === absWk()) return; S.myW = absWk(); const o = m.o; let f = o.f * (.6 + rnd() * .8), bad = false; if (o.risk && rnd() < o.risk) { f = -.03; bad = true; }
-    const d = Math.round(S.fol * f); const L = d10Last() || {}; socPost({ n: shortName(p), c: (c && c.c1) || '#3fc27a', i: (p.ln || p.name || 'C')[0], me: true }, m.x, { mul: 3, img: { k: o.img, gf: L.gf, ga: L.ga, a: L.me, b: L.opp, n: L.g, r: L.r }, cm: d10Cm(o.k, bad) }); S.fol = Math.max(50, S.fol + d);
+    const d = Math.round(S.fol * f); const L = d10Last() || {}; socPost({ n: shortName(p), c: (c && c.c1) || '#3fc27a', i: (p.ln || p.name || 'C')[0], me: true }, m.x, { mul: 3, img: { k: o.img, m: m.m, gf: L.gf, ga: L.ga, a: L.me, b: L.opp, n: L.g, r: L.r }, cm: d10Cm(o.k, bad) }); S.fol = Math.max(50, S.fol + d);
     let ex = ''; if (o.fame) D.fame = clamp((D.fame || 0) + o.fame, 0, 100); if (o.trust) { G.user.trust = clamp((G.user.trust || 50) + o.trust, 0, 100); ex = ' · ' + tr('o técnico não gostou'); } if (o.pay && D.spons && D.spons.length) { const v = Math.round(D.spons[0].pw * .3); try { d2Pay(v, 'Publi'); } catch (e) { D.bank += v; } ex = ' · +' + money(v); }
     if (bad) socPost({ n: pick(SOC_HATERS), c: '#ff5a5a', i: 'H' }, pick(['Falou demais e sumiu no jogo. Print guardado. 😂', 'Esse aí só joga bem no Instagram. 🤡', 'Menos post e mais gol, por favor.']), { hate: true });
     socMilestone(S); saveGame(true); closeModal(); renderHub(); toast((d >= 0 ? 'Publicação no ar: +' + d + ' seguidores' : 'O post virou contra você (' + d + ' seguidores)') + ex); }
@@ -10744,7 +10841,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 211). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 212). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11739,6 +11836,50 @@ function qaAct(a, el) {
   if (a === 'd10-qa-end') { closeModal(); if (B.done.length) { toast(T('Caixinha fechada') + ' · ' + (B.fol >= 0 ? '+' : '') + B.fol + ' ' + T('seguidores')); } renderHub(); }
 }
 function qaWrap(ctx, s, x, y, mw, px, col, lh, max) { ctx.font = `700 ${px}px ${CNF}`; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = String(s).split(' '), L = []; let cur = ''; for (const t of w) { const k = cur ? cur + ' ' + t : t; if (ctx.measureText(k).width > mw && cur) { L.push(cur); cur = t; } else cur = k; } if (cur) L.push(cur); const out = L.slice(0, max || 4); if (L.length > out.length) out[out.length - 1] += '…'; out.forEach((l, i) => ctx.fillText(l, x, y + (i - (out.length - 1) / 2) * lh)); }
+/* 40 memes novos: [texto de cima, texto de baixo, legenda do post, emoji, pose] */
+const MEMES = [
+  ['PROMETEU HAT-TRICK', 'ENTREGOU UM LATERAL', 'Quando o técnico fala "só mais um tiro" pela quinta vez 😂', '😂', 0],
+  ['O TÉCNICO: "TREINO LEVE HOJE"', 'O TREINO LEVE:', 'Treino leve, eles disseram. 😮‍💨', '🥵', 1],
+  ['EU NO AQUECIMENTO', 'EU NO JOGO', 'No aquecimento eu sou o melhor do mundo. 😂', '🤡', 2],
+  ['A BOLA SAINDO DO MEU PÉ', 'A BOLA CHEGANDO NO GOLEIRO', 'Era para ser um chute colocado… 😅', '🎯', 3],
+  ['NINGUÉM:', 'O ZAGUEIRO NO ESCANTEIO:', 'Todo escanteio é a mesma coisa. 😂', '💪', 0],
+  ['QUANDO O JUIZ DÁ 5 MINUTOS', 'E A GENTE ESTÁ GANHANDO DE 1 A 0', 'Coração não aguenta. 😰', '⏱️', 1],
+  ['EU: VOU DORMIR CEDO', 'EU ÀS 3H DA MANHÃ:', 'Vendo os meus lances pela décima vez. 😂', '📱', 4],
+  ['O ROUPEIRO', 'QUANDO EU PEÇO OUTRA CHUTEIRA', 'Ele me olhou desse jeito. 😂', '👀', 2],
+  ['MINHA MÃE NA ARQUIBANCADA', 'QUANDO O JUIZ ME DÁ AMARELO', 'Ninguém mexe com o filho dela. 😂', '😤', 3],
+  ['PLANO DE JOGO NO QUADRO', 'O QUE ACONTECE NO CAMPO', 'Tática é uma coisa, campo é outra. 🤯', '🌀', 1],
+  ['QUANDO FAZ GOL NO TREINO', 'E O TÉCNICO NÃO VIU', 'Golaço desperdiçado. 😩', '🙄', 2],
+  ['O GOLEIRO NA COBRANÇA DE PÊNALTI', 'PULANDO PARA O LADO ERRADO COM CONVICÇÃO', 'A confiança dele é inspiradora. 😂', '🧤', 0],
+  ['EU NO VESTIÁRIO ANTES DO JOGO', 'MODO CONCENTRAÇÃO MÁXIMA', 'Não fala comigo, estou focado. 🎧', '🎧', 4],
+  ['O CAMISA 10 DO RIVAL', 'QUANDO EU CHEGO NA MARCAÇÃO', 'Respeito, mas não deixo jogar. 😏', '🔒', 3],
+  ['A DIETA NA SEGUNDA', 'A DIETA NO DOMINGO DEPOIS DA VITÓRIA', 'O nutricionista não pode ver esse post. 🍕', '🍕', 0],
+  ['QUANDO O VAR CHAMA O JUIZ', 'TODO MUNDO NO ESTÁDIO:', 'Aqueles 3 minutos mais longos do mundo. 😬', '📺', 1],
+  ['EU TENTANDO DRIBLAR 3', 'A BOLA INDO PARA A ARQUIBANCADA', 'Era para ser um elástico. 😂', '🎪', 2],
+  ['A TORCIDA NO 1º TEMPO', 'A TORCIDA NOS ACRÉSCIMOS', 'Do silêncio à loucura em 1 minuto. 🔥', '📣', 0],
+  ['O PREPARADOR FÍSICO', '"SÓ MAIS UMA VOLTA"', 'Sempre é mais uma. Sempre. 😮‍💨', '🏃', 1],
+  ['O GRUPO DO TIME ÀS 7H', '346 MENSAGENS NÃO LIDAS', 'Bom dia para quem? 😂', '💬', 4],
+  ['QUANDO PERDE NO VIDEOGAME', 'PARA O GOLEIRO RESERVA', 'Não sei como isso aconteceu. 🎮', '🎮', 2],
+  ['EU PEDINDO A BOLA', 'O MEIA OLHANDO PARA O OUTRO LADO', 'Eu estava livre, juro. 🙋', '🙋', 3],
+  ['CHUTE DE FORA DA ÁREA', 'NO TREINO: GOLAÇO · NO JOGO: ESCANTEIO', 'A trave do treino é diferente, só pode. 😂', '🥅', 1],
+  ['O JUIZ APITANDO FALTA', 'EM QUEM NEM ENCOSTOU', 'Encostei não, professor! 🙌', '🙌', 2],
+  ['A ENTREVISTA PÓS-JOGO', '"FOI UM JOGO DIFÍCIL, MAS…"', 'Frase oficial de todo jogador. 😂', '🎤', 4],
+  ['QUANDO O TÉCNICO FALA', '"VOCÊ VAI COMEÇAR NO BANCO"', 'Minha cara por dentro. 🙂', '🙂', 1],
+  ['O CHUVEIRO DO VESTIÁRIO', 'NO INVERNO DEPOIS DO JOGO', 'Água gelada não, por favor. 🥶', '🥶', 0],
+  ['NINGUÉM:', 'O LATERAL CRUZANDO NA ARQUIBANCADA:', 'Pelo menos a torcida pegou. 😂', '🎯', 3],
+  ['EU NA PRÉ-TEMPORADA', 'DEPOIS DE 15 DIAS DE FÉRIAS', 'O corpo pediu socorro. 🆘', '🆘', 1],
+  ['QUANDO A BOLA BATE NA TRAVE', 'TRÊS VEZES NO MESMO JOGO', 'A trave me odeia. 😭', '😭', 1],
+  ['O REPÓRTER: "COMO FOI O JOGO?"', 'EU, SEM FÔLEGO:', 'Foi… difícil… 😮‍💨', '🫁', 2],
+  ['O ÔNIBUS DO TIME', 'PRESO NO TRÂNSITO 2H ANTES DO JOGO', 'Aquecimento dentro do ônibus mesmo. 🚌', '🚌', 4],
+  ['QUANDO MARCA O GOL', 'E ESQUECE A COMEMORAÇÃO ENSAIADA', 'Saiu só um grito mesmo. 😂', '⚽', 0],
+  ['A CHUTEIRA NOVA', 'NO PRIMEIRO TREINO', 'Bolha garantida. 🩹', '🩹', 1],
+  ['O CAPITÃO NA RODA', 'ANTES DO JOGO DECISIVO', 'Discurso de filme. 🎬', '🔥', 3],
+  ['EU NA BARREIRA', 'QUANDO O BATEDOR É FORTE', 'Coragem tem limite. 😬', '🧱', 2],
+  ['O ÁRBITRO NA ENTRADA DO CAMPO', 'A TORCIDA INTEIRA:', 'Ele nem começou e já está errado. 😂', '🟨', 1],
+  ['QUANDO A TORCIDA CANTA O SEU NOME', 'VOCÊ NO CAMPO:', 'Arrepio que não passa. 🥹', '🥹', 0],
+  ['A RESENHA NO ÔNIBUS', 'DEPOIS DE UMA VITÓRIA FORA', 'Volta com pagode é outra coisa. 🥁', '🥁', 0],
+  ['EU NA SEGUNDA DE MANHÃ', 'DEPOIS DE JOGO NO DOMINGO À NOITE', 'Alguém viu a minha energia? 🔋', '🔋', 4]
+];
+const MEME_POSE = [{ la: 2.5, ra: 2.5 }, { la: 2.9, ra: 2.9, lean: .05 }, { la: 1.4, ra: 1.4 }, { la: .3, ra: 1.9 }, { la: .3, ra: .3, lean: .12 }];
 /* ---------- AÇÕES ---------- */
 async function act(a, el) {
   if (a.startsWith('d2-')) { d2Act(a, el); return; }

@@ -40,7 +40,7 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.11'; MINB=78  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
+VS='1.3.12'; MINB=79  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
 WN='Novidades:\n• Eventos de janeiro: a cada poucos dias uma novidade libera sozinha no jogo (Rodix Social novo, sorteio da Copa do Mundo, cabelos novos, criação de clubes Galeria, Controles e Ajustes reformulados , nova tela de dribles e mais de 800 animações novas na partida).\n• Estaduais e copas regionais jogáveis, com fase de grupos.\n• Taças novas para cada campeonato.\n• Nova tela do jogador, novo pós-partida e VAR nos gols dos adversários.\n• Faltas cobráveis até o meio-campo.\n• Correções e melhorias.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))

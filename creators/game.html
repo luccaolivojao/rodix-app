@@ -1765,7 +1765,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=217;
+const RX_BUILD=218;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -2807,6 +2807,7 @@ const COMPDEF = {
   LIB: { n: 'Libertadores', kind: 'club', st: ['P', 'G', 'R16', 'QF', 'SF', 'F'], two: ['P', 'R16', 'QF', 'SF'], ng: 8 },
   SUD: { n: 'Copa Sul-Americana', kind: 'club', st: ['G', 'R16', 'QF', 'SF', 'F'], two: ['R16', 'QF', 'SF'], ng: 8 },
   ICC: { n: 'Copa Intercontinental', kind: 'club', st: ['PO', 'SF', 'F'], two: [], ng: 0 },
+  REC: { n: 'Recopa Sul-Americana', kind: 'club', st: ['F'], two: ['F'], ng: 0 },
   ACL: { n: 'Champions da Ásia', kind: 'club', st: ['G', 'QF', 'SF', 'F'], two: ['QF', 'SF'], ng: 4 },
   CCC: { n: 'Copa Concacaf', kind: 'club', st: ['G', 'QF', 'SF', 'F'], two: ['QF', 'SF'], ng: 4 },
   CWC: { n: 'Mundial de Clubes', kind: 'club', st: ['G', 'R16', 'QF', 'SF', 'F'], two: [], ng: 8 },
@@ -2815,7 +2816,7 @@ const COMPDEF = {
   COPA: { n: 'Copa América', kind: 'nat', st: ['G', 'QF', 'SF', 'F'], two: [], ng: 4 },
   WCQ: { n: 'Eliminatórias da Copa', kind: 'nat', q: true, st: ['G'], two: [], ng: 0 },
 };
-const CLUB_COMPS = ['UCL', 'LIB', 'SUD', 'ACL', 'CCC', 'ICC', 'CWC'];
+const CLUB_COMPS = ['UCL', 'LIB', 'SUD', 'ACL', 'CCC', 'ICC', 'CWC', 'REC'];
 /* copas nacionais (mata-mata; clubes de todas as divisões do país, as maiores com chave de 64 e folgas para os mais fortes) */
 /* ---------- Estaduais e copas regionais (5 países) ---------- */
 const REGCOMPS = [ // [nome, país, clubes]
@@ -2879,6 +2880,7 @@ function eurYear() { return G.season >= 2027 && (G.season - 2027) % 4 === 0; }
 function isNatComp(id) { return !!COMPDEF[id] && COMPDEF[id].kind === 'nat'; }
 const WC_FIRST = 2029, WC_WEEKS = 8, CWC_FIRST = 2028;
 const ICCSCHED = { PO: [35], SF: [36], F: [37] };
+const RECSCHED = { F: [14, 16] };
 const CWCSCHED = { G: [0, 1, 2], R16: [3], QF: [4], SF: [5], F: [6] };
 function compName(id) { return COMPDEF[id] ? COMPDEF[id].n : (LDEF[id] ? LDEF[id].n : id); }
 function isNat(k) { return k === 'intl' || k === 'wc'; }
@@ -2952,7 +2954,7 @@ function anyTeam(id) { return G.clubs[id] ? clubTeam(id) : guestTeam(id); }
 function wcYear() { return G.season >= WC_FIRST && (G.season - WC_FIRST) % 4 === 0; }
 function cwcYear() { return G.season >= CWC_FIRST && (G.season - CWC_FIRST) % 4 === 0; }
 function totalWeeks() { return maxRounds() + ((G.comps && (G.comps.WC || G.comps.EUR || G.comps.COPA)) || cwcYear() ? WC_WEEKS : 0); }
-function weeksFor(comp, st) { return NATSCHED[comp.id] ? NATSCHED[comp.id][st].map(x => comp.base + x) : comp.id === 'CWC' ? CWCSCHED[st].map(x => comp.base + x) : comp.id === 'ICC' ? ICCSCHED[st] : COMPDEF[comp.id].reg ? COMPDEF[comp.id].sched[st] : COMPDEF[comp.id].dom ? DCSCHED[st] : CSCHED[st]; }
+function weeksFor(comp, st) { return NATSCHED[comp.id] ? NATSCHED[comp.id][st].map(x => comp.base + x) : comp.id === 'CWC' ? CWCSCHED[st].map(x => comp.base + x) : comp.id === 'ICC' ? ICCSCHED[st] : comp.id === 'REC' ? RECSCHED[st] : COMPDEF[comp.id].reg ? COMPDEF[comp.id].sched[st] : COMPDEF[comp.id].dom ? DCSCHED[st] : CSCHED[st]; }
 function ensureGuests() {
   G.guests = G.guests || {};
   for (const e of GUEST_EU) { const id = guestId(e[1]); if (!G.guests[id]) G.guests[id] = { id, name: e[0], sh: e[1], rep: e[2], c1: e[3], c2: e[4], nat: e[5], reg: 'EU' }; }
@@ -3014,6 +3016,10 @@ function qualSUD(tables, lib) {
    semifinal entre os vencedores; final contra o campeão da Champions. Jogo único em campo neutro. */
 function lastChamp(id, fallback) { const h = G.champions[id]; const c = h && h[0] && h[0].c; if (c && ent(c).name !== '?') return c; return fallback(); }
 function bestOf(list) { return list.slice().sort((a, b) => ent(b).rep - ent(a).rep)[0]; }
+function makeREC() {
+  try { const lib = lastChamp('LIB', () => bestOf(G.comps.LIB.teams)), sud = lastChamp('SUD', () => bestOf(G.comps.SUD.teams.filter(x => x !== lib))); if (!lib || !sud || lib === sud) return null;
+    const comp = { id: 'REC', season: seasonLabel('BRA1'), teams: [lib, sud], groups: [], matches: [], ties: [], stage: 'F', champ: null, nextM: 1, done: false, base: 0 }; mkTie(comp, 'F', sud, lib); return comp; } catch (e) { return null; }
+}
 function makeICC() {
   const cur = id => G.comps[id] && G.comps[id].done && G.comps[id].champ;
   const ucl = cur('UCL') || lastChamp('UCL', () => bestOf(G.comps.UCL.teams));
@@ -3114,6 +3120,7 @@ function initComps(tables) {
   G.comps.UCL = makeGroupComp('UCL', qualUCL(tables));
   G.comps.LIB = makeLIB(tables);
   G.comps.SUD = makeGroupComp('SUD', qualSUD(tables, G.comps.LIB.teams));
+  { const rc = makeREC(); if (rc) G.comps.REC = rc; }
   if (G.leagues.SAU1) G.comps.ACL = makeGroupComp('ACL', qualACL(tables));
   if (G.leagues.USA1) G.comps.CCC = makeGroupComp('CCC', qualCCC(tables));
   for (const id of DOMIDS) { const k = makeKO(id); if (k) G.comps[id] = k; } for (const id of REGIDS) { const k = makeReg(id); if (k) G.comps[id] = k; }
@@ -4180,7 +4187,7 @@ function drawRunLegs(ctx, S, o, sw) { const ph = o.phase || 0, legs = [runLeg(S,
 function drawRunArms(ctx, S, o, sw) { const ph = o.phase || 0, dir = o.fx >= 0 ? 1 : -1, k = Math.min(1, (o.sp || 0) * 1.4), A = (0.05 + 0.2 * (o.sp || 0)) * S;
   for (const side of [-1, 1]) { const a = Math.sin(ph + (side < 0 ? Math.PI : 0)) * A * dir, sx = side * 0.32 * S, sy = -1.18 * S, ex = side * 0.43 * S + a * 0.6, ey = -0.96 * S, hx = side * 0.4 * S + a * 1.25 + dir * 0.06 * S * k, hy = -0.86 * S - Math.max(0, a * dir) / S * 0.5 * S * k;
     ctx.strokeStyle = o.shirt; ctx.lineWidth = 0.15 * S; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.strokeStyle = o.skin; ctx.lineWidth = 0.12 * S; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
-    ctx.fillStyle = o.gk ? '#ffd23f' : o.skin; ctx.beginPath(); ctx.arc(hx, hy, (o.gk ? 0.1 : 0.07) * S, 0, 7); ctx.fill(); } }
+    ctx.fillStyle = o.gk ? '#ffd23f' : o.pg ? '#1d1f26' : o.skin; ctx.beginPath(); ctx.arc(hx, hy, (o.gk ? 0.1 : 0.07) * S, 0, 7); ctx.fill(); } }
 function hairOld(ctx, o, hy, hr) {
   ctx.fillStyle = o.hairC;
   const hs = o.hair;
@@ -4221,7 +4228,8 @@ function hairOld(ctx, o, hy, hr) {
 
 /* ---------- cabelos 2.0 (evento de 14/jan): todos redesenhados com volume, luz e textura, e 8 cortes novos ---------- */
 const HAIRS2 = ['Tranças nagô', 'Coque samurai', 'Lambido de lado', 'Raspado com desenho', 'Cachos curtos', 'Dread curto', 'Crista curta', 'Black com risca'];
-function hairList() { return (typeof rxEvOn === 'function' && rxEvOn('hair2')) ? HAIRS.concat(HAIRS2) : HAIRS; }
+const HAIRS3 = ['Undercut', 'Mullet', 'Afro curto', 'Coque alto', 'Twists', 'Franja reta', 'Topete alto', 'Rabo baixo'];
+function hairList() { return (typeof rxEvOn === 'function' && rxEvOn('hair2')) ? HAIRS.concat(HAIRS2, HAIRS3) : HAIRS; }
 function hairNew(ctx, o, hy, hr) {
   const hs = o.hair; ctx.fillStyle = o.hairC;
   const cap = k => { ctx.beginPath(); ctx.arc(0, hy, hr * (k || 1.02), Math.PI * 1.02, Math.PI * 1.98); ctx.lineTo(hr, hy - hr * 0.1); ctx.quadraticCurveTo(0, hy - hr * 0.45, -hr, hy - hr * 0.1); ctx.fill(); };
@@ -4235,6 +4243,14 @@ function hairNew(ctx, o, hy, hr) {
   else if (hs === 34) { cap(1.02); for (let k = 0; k <= 8; k++) { const a = Math.PI * 0.95 + (k / 8) * Math.PI * 1.1; el(Math.cos(a) * hr * 1.0, hy + Math.sin(a) * hr * 1.0 + hr * 0.12, hr * 0.12, hr * 0.26, a + Math.PI / 2); } }
   else if (hs === 35) { ctx.globalAlpha = 0.6; cap(0.99); ctx.globalAlpha = 1; ctx.beginPath(); ctx.moveTo(-hr * 0.22, hy - hr * 0.6); ctx.lineTo(0, hy - hr * 1.32); ctx.lineTo(hr * 0.22, hy - hr * 0.6); ctx.fill(); }
   else if (hs === 36) { ctx.beginPath(); ctx.arc(0, hy - hr * 0.35, hr * 1.14, Math.PI * 0.95, Math.PI * 2.05); ctx.fill(); ctx.strokeStyle = dk; ctx.lineWidth = Math.max(1, hr * 0.07); ctx.beginPath(); ctx.moveTo(-hr * 0.35, hy - hr * 1.38); ctx.lineTo(-hr * 0.28, hy - hr * 0.75); ctx.stroke(); }
+  else if (hs === 37) { ctx.globalAlpha = 0.45; cap(0.99); ctx.globalAlpha = 1; el(hr * 0.12, hy - hr * 0.92, hr * 0.78, hr * 0.32, -0.15); }
+  else if (hs === 38) { cap(1.04); el(-hr * 0.82, hy + hr * 0.35, hr * 0.22, hr * 0.55); el(hr * 0.82, hy + hr * 0.35, hr * 0.22, hr * 0.55); }
+  else if (hs === 39) { ctx.beginPath(); ctx.arc(0, hy - hr * 0.2, hr * 1.12, Math.PI * 0.98, Math.PI * 2.02); ctx.fill(); }
+  else if (hs === 40) { cap(1.02); el(0, hy - hr * 1.28, hr * 0.34, hr * 0.3); }
+  else if (hs === 41) { cap(1.02); ctx.strokeStyle = o.hairC; ctx.lineWidth = Math.max(1, hr * 0.16); for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * hr * 0.26, hy - hr * 0.7); ctx.lineTo(k * hr * 0.3, hy - hr * 1.3); ctx.stroke(); } }
+  else if (hs === 42) { cap(1.04); ctx.fillRect(-hr * 0.9, hy - hr * 0.55, hr * 1.8, hr * 0.28); }
+  else if (hs === 43) { cap(1.02); ctx.beginPath(); ctx.moveTo(-hr * 0.7, hy - hr * 0.6); ctx.quadraticCurveTo(-hr * 0.2, hy - hr * 1.7, hr * 0.75, hy - hr * 1.05); ctx.quadraticCurveTo(hr * 0.3, hy - hr * 0.7, -hr * 0.7, hy - hr * 0.6); ctx.fill(); }
+  else if (hs === 44) { cap(1.03); el(-hr * 1.0, hy + hr * 0.2, hr * 0.18, hr * 0.5, 0.3); }
   else hairOld(ctx, o, hy, hr);
 }
 const HAIR2C = new Map();
@@ -4294,8 +4310,8 @@ function drawFig(ctx, x, y, S, o) {
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(hands[0][0], hands[0][1], 0.11 * S, 0, 7); ctx.arc(hands[1][0], hands[1][1], 0.11 * S, 0, 7); ctx.fill();
   } else if (RUN) { drawRunArms(ctx, S, o, sw); } else {
   ctx.beginPath(); ctx.moveTo(-0.32 * S, -1.18 * S); ctx.lineTo(-0.47 * S, -0.84 * S - sw * 0.4); ctx.moveTo(0.32 * S, -1.18 * S); ctx.lineTo(0.47 * S, -0.84 * S + sw * 0.4); ctx.stroke();
-  ctx.fillStyle = o.gk ? '#ffd23f' : o.skin; ctx.beginPath(); ctx.arc(-0.47 * S, -0.82 * S - sw * 0.4, (o.gk ? 0.1 : 0.07) * S, 0, 7); ctx.arc(0.47 * S, -0.82 * S + sw * 0.4, (o.gk ? 0.1 : 0.07) * S, 0, 7); ctx.fill();
-    if (!o.gk && (o.acc === 2 || o.acc === 3)) { ctx.strokeStyle = '#f4f4f4'; ctx.lineWidth = 0.05 * S; ctx.beginPath(); ctx.arc(-0.45 * S, -0.88 * S - sw * 0.4, 0.06 * S, 0, 7); ctx.moveTo(0.51 * S, -0.88 * S + sw * 0.4); ctx.arc(0.45 * S, -0.88 * S + sw * 0.4, 0.06 * S, 0, 7); ctx.stroke(); }
+  ctx.fillStyle = o.gk ? '#ffd23f' : o.pg ? '#1d1f26' : o.skin; ctx.beginPath(); ctx.arc(-0.47 * S, -0.82 * S - sw * 0.4, (o.gk ? 0.1 : 0.07) * S, 0, 7); ctx.arc(0.47 * S, -0.82 * S + sw * 0.4, (o.gk ? 0.1 : 0.07) * S, 0, 7); ctx.fill();
+    if (!o.gk && (o.acc === 2 || o.acc === 3 || o.acc === 7)) { ctx.strokeStyle = '#f4f4f4'; ctx.lineWidth = 0.05 * S; ctx.beginPath(); ctx.arc(-0.45 * S, -0.88 * S - sw * 0.4, 0.06 * S, 0, 7); ctx.moveTo(0.51 * S, -0.88 * S + sw * 0.4); ctx.arc(0.45 * S, -0.88 * S + sw * 0.4, 0.06 * S, 0, 7); ctx.stroke(); }
   }
   ctx.fillStyle = o.shirt; ctx.beginPath(); ctx.roundRect(-0.34 * S, -1.3 * S, 0.68 * S, 0.58 * S, 0.13 * S); ctx.fill();
   ctx.fillStyle = o.trim; ctx.fillRect(-0.34 * S, -0.84 * S, 0.68 * S, 0.06 * S);
@@ -4316,7 +4332,8 @@ function drawFig(ctx, x, y, S, o) {
 function drawFace(ctx, o, hy, hr) {
   const ex = (o.fx || 0) * hr * 0.25, big = hr > 9; ctx.fillStyle = '#1a1a1a'; ctx.strokeStyle = '#1a1a1a';
   if (o.beard && big) { ctx.fillStyle = o.hairC; ctx.globalAlpha = o.beard === 2 ? 0.55 : 0.95; ctx.beginPath();
-    if (o.beard === 1) ctx.ellipse(ex * 0.6, hy + hr * 0.8, hr * 0.14, hr * 0.12, 0, 0, 7);
+    if (o.beard === 1) { ctx.ellipse(ex * 0.6, hy + hr * 0.78, hr * 0.18, hr * 0.17, 0, 0, 7); ctx.moveTo(ex * 0.6 + hr * 0.06, hy + hr * 0.62); ctx.rect(ex * 0.6 - hr * 0.06, hy + hr * 0.6, hr * 0.12, hr * 0.12); }
+    else if (o.beard === 5) { ctx.ellipse(ex * 0.6, hy + hr * 0.42, hr * 0.3, hr * 0.07, 0, 0, 7); ctx.moveTo(ex * 0.6 + hr * 0.3, hy + hr * 0.45); ctx.ellipse(ex * 0.6 - hr * 0.26, hy + hr * 0.6, hr * 0.06, hr * 0.17, 0, 0, 7); ctx.moveTo(ex * 0.6 + hr * 0.32, hy + hr * 0.6); ctx.ellipse(ex * 0.6 + hr * 0.26, hy + hr * 0.6, hr * 0.06, hr * 0.17, 0, 0, 7); ctx.moveTo(ex * 0.6 + hr * 0.2, hy + hr * 0.8); ctx.ellipse(ex * 0.6, hy + hr * 0.8, hr * 0.2, hr * 0.15, 0, 0, 7); }
     else if (o.beard === 3) ctx.ellipse(ex * 0.6, hy + hr * 0.42, hr * 0.3, hr * 0.07, 0, 0, 7);
     else { ctx.arc(ex * 0.3, hy + hr * 0.1, hr * 0.92, Math.PI * 0.08, Math.PI * 0.92); ctx.quadraticCurveTo(ex * 0.3, hy + hr * 0.5, hr * 0.85, hy + hr * 0.45); }
     ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#1a1a1a'; }
@@ -4332,9 +4349,9 @@ function drawFace(ctx, o, hy, hr) {
     if (o.mouth !== 3) ctx.stroke(); }
 }
 const BOOTC = [null, '#141414', '#f2f2f2', '#d9a521', '#ff4fa3', '#2b7fff', '#c8102e', '#c9ced8'];
-const LOOK_OPTS = [['brow', 'Sobrancelhas', ['Nenhuma', 'Finas', 'Grossas', 'Arqueadas']], ['eyes', 'Olhos', ['Normais', 'Grandes', 'Atentos', 'Com brilho']], ['mouth', 'Boca', ['Nenhuma', 'Sorriso', 'Séria', 'Aberta']], ['beard', 'Barba', ['Sem barba', 'Cavanhaque', 'Barba rala', 'Bigode', 'Barba cheia']], ['acc', 'Acessórios', ['Nenhum', 'Faixa no cabelo', 'Munhequeiras', 'Faixa e munhequeiras', 'Gorro de Natal', 'Óculos de Réveillon']], ['sockS', 'Meias', ['Altas', 'Abaixadas', 'Com fita', 'Natalinas']], ['boot', 'Chuteira', ['Padrão', 'Preta', 'Branca', 'Dourada', 'Rosa', 'Azul', 'Natalina', 'Prateada']]];
+const LOOK_OPTS = [['brow', 'Sobrancelhas', ['Nenhuma', 'Finas', 'Grossas', 'Arqueadas']], ['eyes', 'Olhos', ['Normais', 'Grandes', 'Atentos', 'Com brilho']], ['mouth', 'Boca', ['Nenhuma', 'Sorriso', 'Séria', 'Aberta']], ['beard', 'Barba', ['Sem barba', 'Cavanhaque', 'Barba rala', 'Bigode', 'Barba cheia', 'Cavanhaque com bigode']], ['acc', 'Acessórios', ['Nenhum', 'Faixa no cabelo', 'Munhequeiras', 'Faixa e munhequeiras', 'Gorro de Natal', 'Óculos de Réveillon', 'Luvas', 'Munhequeiras e luvas']], ['sockS', 'Meias', ['Altas', 'Abaixadas', 'Com fita', 'Natalinas']], ['boot', 'Chuteira', ['Padrão', 'Preta', 'Branca', 'Dourada', 'Rosa', 'Azul', 'Natalina', 'Prateada']]];
 function lookOptsHtml(lk, attr) { return LOOK_OPTS.map(([k, n, ops]) => `<span class="lbl">${n}</span><div class="seg" style="flex-wrap:wrap">${ops.map((t, i) => `<button type="button" ${attr(k, i)} aria-pressed="${(lk[k] | 0) === i}">${t}</button>`).join('')}</div>`).join(''); }
-function figOpts(look, kit, extra) { return Object.assign({ shirt: kit.c1, shorts: shade(kit.c2 === '#ffffff' ? kit.c1 : kit.c2, -0.15), sock: kit.c1, trim: contrast(kit.c1) === '#111' ? shade(kit.c1, -0.55) : '#ffffff', skin: SKINS[look.skin] || SKINS[2], hair: look.hair, hairC: HAIRC[look.hairC] || HAIRC[0], brow: look.brow | 0, eyes: look.eyes | 0, mouth: look.mouth | 0, beard: look.beard | 0, acc: xmasOk('acc', look.acc | 0) ? look.acc | 0 : 0, sockS: xmasOk('sockS', look.sockS | 0) ? look.sockS | 0 : 0, boot: look.boot && xmasOk('boot', look.boot) ? BOOTC[look.boot] : null, bootX: look.boot === 6 && xmasOk('boot', 6), bootS: look.boot === 7 && xmasOk('boot', 7) }, (look.sockS === 3 && xmasOk('sockS', 3)) ? { sock: '#c8102e' } : {}, extra || {}); }
+function figOpts(look, kit, extra) { return Object.assign({ pg: (look.acc | 0) === 6 || (look.acc | 0) === 7, shirt: kit.c1, shorts: shade(kit.c2 === '#ffffff' ? kit.c1 : kit.c2, -0.15), sock: kit.c1, trim: contrast(kit.c1) === '#111' ? shade(kit.c1, -0.55) : '#ffffff', skin: SKINS[look.skin] || SKINS[2], hair: look.hair, hairC: HAIRC[look.hairC] || HAIRC[0], brow: look.brow | 0, eyes: look.eyes | 0, mouth: look.mouth | 0, beard: look.beard | 0, acc: xmasOk('acc', look.acc | 0) ? look.acc | 0 : 0, sockS: xmasOk('sockS', look.sockS | 0) ? look.sockS | 0 : 0, boot: look.boot && xmasOk('boot', look.boot) ? BOOTC[look.boot] : null, bootX: look.boot === 6 && xmasOk('boot', 6), bootS: look.boot === 7 && xmasOk('boot', 7) }, (look.sockS === 3 && xmasOk('sockS', 3)) ? { sock: '#c8102e' } : {}, extra || {}); }
 function drawAvatar(cv, look, kit, num, full) {
   const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
   if (full) drawFig(ctx, cv.width / 2, cv.height * 0.93, cv.height * 0.41, figOpts(look, kit, { num, phase: 0 }));
@@ -10922,7 +10939,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 217. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 218. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11771,7 +11788,7 @@ function poseArms(ctx, S, o, P) {
     const s = [sd * .3 * S, -1.2 * S], el = [s[0] + Math.sin(a) * .3 * S * sd, s[1] + Math.cos(a) * .3 * S], b = a + e, hd = [el[0] + Math.sin(b) * .27 * S * sd, el[1] + Math.cos(b) * .27 * S];
     ctx.lineCap = 'round'; ctx.strokeStyle = o.shirt; ctx.lineWidth = .16 * S; ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(el[0], el[1]); ctx.stroke();
     ctx.strokeStyle = o.gk ? o.shirt : o.skin; ctx.lineWidth = .12 * S; ctx.beginPath(); ctx.moveTo(el[0], el[1]); ctx.lineTo(hd[0], hd[1]); ctx.stroke();
-    ctx.fillStyle = o.gk ? '#ffd23f' : o.skin; ctx.beginPath(); ctx.arc(hd[0], hd[1], (o.gk ? .11 : .08) * S, 0, 7); ctx.fill();
+    ctx.fillStyle = o.gk ? '#ffd23f' : o.pg ? '#1d1f26' : o.skin; ctx.beginPath(); ctx.arc(hd[0], hd[1], (o.gk ? .11 : .08) * S, 0, 7); ctx.fill();
   }
 }
 /* reações depois do gol, do chute para fora, da falta e do impedimento */
@@ -12285,7 +12302,7 @@ bindPad(); bindCreate(); bindClubPick(); bindSettings(); bindPitch(); paintIcons
 
 /* ---------- telas de apresentação de campeonatos ---------- */
 const COMPSTYLE = {
-  UCL: ['#0a1f6e', '#9fc3ff', 'Liga dos Campeões'], LIB: ['#7a5b00', '#ffd23f', 'A glória da América do Sul'], SUD: ['#0b5a3a', '#7fe3b0', 'O troféu continental'], ICC: ['#3a1a6b', '#e0b8ff', 'Europa × América do Sul'],
+  UCL: ['#0a1f6e', '#9fc3ff', 'Liga dos Campeões'], LIB: ['#7a5b00', '#ffd23f', 'A glória da América do Sul'], SUD: ['#0b5a3a', '#7fe3b0', 'O troféu continental'], REC: ['#5a3a00', '#ffcf5a', 'Libertadores × Sul-Americana'], ICC: ['#3a1a6b', '#e0b8ff', 'Europa × América do Sul'],
   ACL: ['#7a1b3a', '#ffb3c8', 'A elite da Ásia'], CCC: ['#0d4a66', '#9ee7ff', 'Os melhores da Concacaf'], CWC: ['#1a1a1a', '#ffd23f', 'Os campeões do mundo'],
   WC: ['#5a0f2e', '#ffd23f', 'A maior competição do planeta'], EUR: ['#0a2a7a', '#ffd23f', 'O campeão da Europa'], COPA: ['#0b5a2e', '#ffe36e', 'A taça das Américas'], WCQ: ['#243a2a', '#9fe3a8', 'O caminho até a Copa']
 };

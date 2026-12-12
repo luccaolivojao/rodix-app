@@ -1738,7 +1738,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=207;
+const RX_BUILD=208;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -3318,6 +3318,7 @@ function passSpeed(d) { // velocidade inicial para a bola rasteira percorrer ~d 
 function touch(p, kind) { E.touches.push({ p, t: E.t, kind }); if (E.touches.length > 12) E.touches.shift(); }
 function giveBall(p) {
   const b = E.ball;
+  try { if (ANIM_ON() && !p.anim) { const sp = Math.hypot(b.vx, b.vy); if (p.pos === 'GOL' && sp > 6) animPlay(p, 'gol_defesa_segura'); else if (b.z > 1.3 && sp > 4) animPlay(p, 'dominio_peito'); else if (b.z > .55 && sp > 4) animPlay(p, 'dominio_coxa'); else if (sp > 13) animPlay(p, Math.random() < .5 ? 'dominio_sola' : 'primeiro_toque'); else if (sp > 7) animPlay(p, Math.random() < .25 ? 'dominio_giro' : 'primeiro_toque'); } } catch (e) { }
   if (b.kicker && b.kind === 'pass' && b.kicker.user && b.kicker !== p && p.team === b.kicker.team) E.st.pc++;
   if (b.kicker && b.kind === 'pass' && b.kicker !== p && p.team === b.kicker.team) { p.gotFrom = b.kicker; p.gotT = E.t; }
   b.owner = p; b.vx = b.vy = b.vz = 0; b.z = 0; b.intended = null; b.kind = null; b.dip = false; b.fkDec = false;
@@ -3330,6 +3331,7 @@ function kick(p, dx, dy, speed, vz, kind, noise) {
   b.owner = null; b.vx = Math.cos(a) * speed; b.vy = Math.sin(a) * speed; b.vz = vz; b.z = Math.max(b.z, 0.02);
   b.last = p; b.lastTeam = p.team; b.kicker = p; b.kind = kind; b.dip = kind === 'fk'; b.intended = null; b.fkDec = false; b.fkBeat = null; b.refDone = false;
   p.cd = 0.32; p.kickA = 0.25; touch(p, kind);
+  try { if (ANIM_ON()) { const vz0 = vz || 0, gk = p.pos === 'GOL'; let f = kind === 'shot' ? (vz0 > 3.5 ? 'cavadinha' : Math.random() < .22 ? 'trivela' : speed > 24 ? 'chute_forte' : 'chute_colocado') : kind === 'cross' ? 'cruzamento' : kind === 'clear' ? (gk ? 'gol_tiro_meta' : 'afastar') : kind === 'head' ? 'cabeceio_ataque' : kind === 'fk' ? 'falta' : kind === 'pen' ? 'penalti' : (gk ? (b.z > .8 ? 'gol_reposicao_mao' : 'gol_tiro_meta') : vz0 > 2.5 ? 'passe_alto' : speed > 16 ? 'passe_longo' : 'passe_curto'); if (kind === 'head' && NX(p.team, p.x) < 50) f = 'cabeceio_defesa'; animPlay(p, f); } } catch (e) { }
   if (kind === 'pass' || kind === 'cross') { try { offCheckKick(p); } catch (e) { } } else E.offK = null;
   if (FX2()) { if (kind === 'shot' || kind === 'fk' || kind === 'pen' || kind === 'head') { fxRing(b.x, b.y, 0.2, '#ffd23f'); fxSparks(b.x, b.y, 0.3, 12, ['#ffd23f', '#ffffff', '#ff9a3d'], 8); fxShake(0.09); } else if (speed > 14) fxSparks(b.x, b.y, 0.2, 3, ['#ffffff'], 3); } if (typeof sfx === 'function') { sfx('kick'); if (p.user) vib(kind === 'shot' || kind === 'head' || kind === 'fk' || kind === 'pen' ? 'shot' : 'pass'); if (kind === 'shot' || kind === 'head') crowdPulse(0.11, 0.25, 1.0, 1000); }
   b.gkMiss = null; b.gkRoll = null; b.acro = null;
@@ -3431,7 +3433,7 @@ function computeChasers() {
 }
 function inBox(t, x, y) { const n = NX(t, x); return n < 16.5 && Math.abs(y - GC) < 20.16; }
 function think(p, dt) {
-  if (p.acro) { p.acro.t -= dt; if (p.acro.t <= 0) { if (p.acro.k === 'bike') p.down = Math.max(p.down || 0, 0.55); p.acro = null; } } p.cd -= dt; p.tkCd -= dt; p.manualT -= dt; p.burst -= dt; p.recv -= dt; p.kickA -= dt; p.jump -= dt;
+  if (p.acro) { p.acro.t -= dt; if (p.acro.t <= 0) { if (p.acro.k === 'bike') p.down = Math.max(p.down || 0, 0.55); p.acro = null; } } try { animStep(p, dt); } catch (e) { } p.cd -= dt; p.tkCd -= dt; p.manualT -= dt; p.burst -= dt; p.recv -= dt; p.kickA -= dt; p.jump -= dt;
   if (p.slide) { p.tgt = [p.x, p.y]; return; }
   if (p.pos === 'GOL') { gkThink(p, dt); return; }
   if (p.wall) { p.tgt = [p.x, p.y]; return; }
@@ -3540,6 +3542,7 @@ function tryTackles() {
 }
 function foul(p, car, cp, rp) {
   if (E.bought && p.team === 0 && Math.random() < .7) { E.banner = 'Segue o jogo!'; E.bannerT = 1; return; }
+  try { animReact('foul', p, car); } catch (e) { }
   const card = !(E.bought && p.team === 0) && Math.random() < (cp == null ? 0.2 : cp) * (E.derby ? 1.6 : 1) * (MU && MU.MC && MU.MC.prov >= 3 ? 1.3 : 1) * dfx().cards * (E.bought ? 2 : 1); const redC = !E.bought && rp && p.user && Math.random() < rp * dfx().cards;
   if (redC) E.red = true; else if (card && p.user) { E.st.yc++; if (E.st.yc + (E.prevYc || 0) >= 2) { E.red = true; } }
   E.banner = 'Falta' + (redC ? ' · cartão vermelho' : card ? ' · cartão amarelo' : ''); E.bannerT = 1.2;
@@ -3657,7 +3660,7 @@ function boundsCheck() {
   }
   if (b.x < 0 || b.x > FL) {
     if (b.y > GY1 && b.y < GY2 && b.z < GH) goal(b.x < 0 ? 1 : 0);
-    else { if (b.shot && b.kicker && b.kicker.user) { /* chute para fora */ } E.banner = 'Bola fora'; E.bannerT = 1; end('out'); }
+    else { try { if (b.kind === 'shot' || b.shot) animReact('miss', b.kicker); } catch (e) { } if (b.shot && b.kicker && b.kicker.user) { /* chute para fora */ } E.banner = 'Bola fora'; E.bannerT = 1; end('out'); }
   } else if (b.y < -0.4 || b.y > FW + 0.4) { E.banner = 'Lateral'; E.bannerT = 1; end('out'); }
 }
 function goal(team) {
@@ -3674,6 +3677,7 @@ function goal(team) {
     if (!E.drill) { const tk = E.teams && E.teams[team], cs = ['#ffd23f', '#ffffff', tk && tk.kit ? tk.kit.c1 : '#3fc27a', '#ff6b9d']; E.parts = []; const sg = gx === 0 ? 1 : -1;
       for (let i = 0; i < 46; i++) E.parts.push({ x: gx + sg * rf(0.5, 2), y: GC + rf(-5, 5), z: rf(0.3, 1.6), vx: sg * rf(2, 11), vy: rf(-7, 7), vz: rf(5, 12), c: cs[i % cs.length], r: rf(0, 6), w: rf(0.12, 0.26), t: E.t });
       E.flash = { t: E.t }; } }
+  try { if (!E.drill) animReact('goal', scorer, team); } catch (e) { }
   E.cele = E.drill ? 0.5 : 3.0; E.celeP = E.drill ? null : scorer; E.celeT = 0; E.celeTeam = team; try { d9CelePick(scorer); } catch (e) { E.celeK = 0; }
   if (!E.drill && !(typeof MU !== 'undefined' && MU && MU.MC && !MU.drill)) { E.banner = team === 0 ? 'GOOOL!' : 'Gol do adversário'; E.bannerT = 2.3; } /* na partida o letreiro grande (goalFx) já mostra o gol: evita dois textos */
   b.vx *= 0.15; b.vy *= 0.15; b.vz = 0; b.z = Math.min(b.z, 1);
@@ -4192,9 +4196,10 @@ function drawFig(ctx, x, y, S, o) {
     ctx.restore();
   }
   ctx.translate(x, y - lift);
-  const RUN = o.moving && o.sp != null && !o.slide && !o.down && !o.dive && !o.downS && !o.acro && !(o.kick > 0) && !(o.gk && o.ready); if (RUN) { const k = Math.min(1, o.sp * 1.4); ctx.translate(0, -Math.abs(Math.cos(o.phase || 0)) * 0.07 * S * k); ctx.rotate((o.fx >= 0 ? 1 : -1) * 0.13 * o.sp); }
+  const PO = o.pose && !o.dive && !o.slide && !o.down && !o.downS && !o.acro ? o.pose : null; if (PO) ctx.translate((PO.bx || 0) * S * (o.fx >= 0 ? 1 : -1), -(PO.by || 0) * S);
+  const RUN = !PO && o.moving && o.sp != null && !o.slide && !o.down && !o.dive && !o.downS && !o.acro && !(o.kick > 0) && !(o.gk && o.ready); if (RUN) { const k = Math.min(1, o.sp * 1.4); ctx.translate(0, -Math.abs(Math.cos(o.phase || 0)) * 0.07 * S * k); ctx.rotate((o.fx >= 0 ? 1 : -1) * 0.13 * o.sp); }
   else if (CREATOR && o.sp > 0.05 && !o.slide && !o.down && !o.dive) { ctx.translate(0, -Math.abs(Math.sin((o.phase || 0))) * 0.09 * S * o.sp); ctx.rotate((o.fx >= 0 ? 1 : -1) * 0.1 * o.sp); }
-  if (CREATOR && o.kick > 0) { ctx.rotate((o.fx >= 0 ? -1 : 1) * 0.16 * Math.min(1, o.kick / 0.25)); }
+  if (CREATOR && o.kick > 0 && !PO) { ctx.rotate((o.fx >= 0 ? -1 : 1) * 0.16 * Math.min(1, o.kick / 0.25)); }
   if (o.slide) { const k = Math.sin(Math.min(1, o.slide * 4) * Math.PI / 2), sg = o.fx >= 0 ? 1 : -1; ctx.translate(0, -0.02 * S); ctx.translate(0, -0.55 * S); ctx.rotate(-sg * 1.22 * k); ctx.translate(0, (0.45 + 0.4 * k) * S); }
   if (o.gk && o.ready) ctx.translate(0, 0.07 * S);
   if (o.acro) { const pr = clamp(o.acro.pr, 0, 1), up = Math.sin(Math.PI * pr), sd = o.fx >= 0 ? -1 : 1; ctx.translate(0, -0.85 * S * up); ctx.translate(0, -0.9 * S); ctx.rotate(sd * (o.acro.k === 'bike' ? 2.7 : 1.05) * up); ctx.translate(0, 0.9 * S); }
@@ -4204,7 +4209,7 @@ function drawFig(ctx, x, y, S, o) {
   else if (o.down) { ctx.rotate((o.fx >= 0 ? 1 : -1) * 1.35); }
   const sw = Math.sin(o.phase || 0) * (o.sp != null ? 0.06 + 0.26 * o.sp : 0.2) * S * (o.moving ? 1 : 0);
   ctx.lineCap = 'round';
-  if (RUN) { drawRunLegs(ctx, S, o, sw); } else {
+  if (PO) { poseLegs(ctx, S, o, PO); } else if (RUN) { drawRunLegs(ctx, S, o, sw); } else {
   if (o.sockS === 1) { ctx.strokeStyle = o.skin; ctx.lineWidth = 0.15 * S; ctx.beginPath(); ctx.moveTo(-0.12 * S, -0.6 * S); ctx.lineTo(-0.12 * S + sw * 0.4, -0.3 * S); ctx.moveTo(0.12 * S, -0.6 * S); ctx.lineTo(0.12 * S - sw * 0.4, -0.3 * S); ctx.stroke(); }
   ctx.strokeStyle = o.sock; ctx.lineWidth = 0.17 * S;
   ctx.beginPath(); ctx.moveTo(-0.12 * S + (o.sockS === 1 ? sw * 0.45 : 0), o.sockS === 1 ? -0.3 * S : -0.6 * S); ctx.lineTo(-0.12 * S + sw, -0.06 * S); ctx.moveTo(0.12 * S - (o.sockS === 1 ? sw * 0.45 : 0), o.sockS === 1 ? -0.3 * S : -0.6 * S); ctx.lineTo(0.12 * S - sw + (o.kick > 0 ? 0.3 * S * (o.fx >= 0 ? 1 : -1) : 0) + (o.slide ? 0.1 * S : 0), -0.06 * S - (o.kick > 0 ? 0.15 * S : 0) - (o.slide ? 0.1 * S : 0)); ctx.stroke();
@@ -4213,9 +4218,10 @@ function drawFig(ctx, x, y, S, o) {
   if (CREATOR || o.boot) { const k2 = o.kick > 0 ? 0.3 * S * (o.fx >= 0 ? 1 : -1) : 0; ctx.fillStyle = o.boot || '#141414'; ctx.beginPath(); ctx.ellipse(-0.12 * S + sw, -0.05 * S, 0.12 * S, 0.06 * S, 0, 0, 7); ctx.ellipse(0.12 * S - sw + k2 + (o.slide ? 0.1 * S : 0), -0.05 * S - (o.kick > 0 ? 0.15 * S : 0) - (o.slide ? 0.1 * S : 0), 0.12 * S, 0.06 * S, 0, 0, 7); ctx.fill(); if (o.bootS) { ctx.fillStyle = '#ffffff'; ctx.fillRect(-0.16 * S + sw, -0.085 * S, 0.06 * S, 0.02 * S); ctx.fillRect(0.08 * S - sw + k2 + (o.slide ? 0.1 * S : 0), -0.085 * S - (o.kick > 0 ? 0.15 * S : 0) - (o.slide ? 0.1 * S : 0), 0.06 * S, 0.02 * S); }
     if (o.bootX) { ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-0.15 * S + sw, -0.09 * S, 0.05 * S, 0.08 * S); ctx.fillRect(0.09 * S - sw + k2 + (o.slide ? 0.1 * S : 0), -0.09 * S - (o.kick > 0 ? 0.15 * S : 0) - (o.slide ? 0.1 * S : 0), 0.05 * S, 0.08 * S); ctx.fillStyle = '#1f8a3c'; ctx.fillRect(-0.06 * S + sw, -0.09 * S, 0.03 * S, 0.08 * S); ctx.fillRect(0.18 * S - sw + k2 + (o.slide ? 0.1 * S : 0), -0.09 * S - (o.kick > 0 ? 0.15 * S : 0) - (o.slide ? 0.1 * S : 0), 0.03 * S, 0.08 * S); } }
   }
+  if (PO && PO.rot) { ctx.translate(0, -0.6 * S); ctx.rotate(PO.rot * (o.fx >= 0 ? 1 : -1)); ctx.translate(0, 0.6 * S); }
   ctx.fillStyle = o.shorts; ctx.fillRect(-0.3 * S, -0.8 * S, 0.6 * S, 0.26 * S);
   ctx.strokeStyle = o.shirt; ctx.lineWidth = 0.15 * S;
-  if (o.gk && (o.dive || o.ready)) {
+  if (PO) { } else if (o.gk && (o.dive || o.ready)) {
     // goleiro: braços abertos na posição de espera e esticados para cima no mergulho
     const ax = (o.dive ? 0.2 : 0.5) * S, ay = (o.dive ? -2.3 : -1.0) * S; const hands = [[-ax, ay], [ax, ay]];
     ctx.beginPath(); ctx.moveTo(-0.32 * S, -1.18 * S); ctx.lineTo(hands[0][0], hands[0][1]); ctx.moveTo(0.32 * S, -1.18 * S); ctx.lineTo(hands[1][0], hands[1][1]); ctx.stroke();
@@ -4229,6 +4235,7 @@ function drawFig(ctx, x, y, S, o) {
   ctx.fillStyle = o.trim; ctx.fillRect(-0.34 * S, -0.84 * S, 0.68 * S, 0.06 * S);
   if (CREATOR) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.roundRect(0.1 * S, -1.3 * S, 0.24 * S, 0.58 * S, 0.1 * S); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.roundRect(-0.3 * S, -1.28 * S, 0.14 * S, 0.5 * S, 0.07 * S); ctx.fill(); }
   if (S >= 13 && o.num != null) { ctx.fillStyle = o.trim; ctx.font = `800 ${Math.round(0.34 * S)}px "Big Shoulders Display",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.num, 0, -1.03 * S); }
+  if (PO) poseArms(ctx, S, o, PO);
   // cabeça grande
   const hy = -1.66 * S, hr = 0.4 * S;
   ctx.fillStyle = o.skin; ctx.beginPath(); ctx.arc(0, hy, hr, 0, 7); ctx.fill();
@@ -4431,6 +4438,7 @@ const RXEV = [
   { k: 'hair2', d: '2027-01-14', t: 'Novos cabelos', it: ['Cabelos novos para escolher no seu jogador', 'Todos os cabelos foram redesenhados'] },
   { k: 'clubmk', d: '2027-01-16', t: 'Criação de clubes', it: ['No modo técnico, crie o seu clube com nome, cores e escudo', 'Importe o seu próprio escudo ou use um escudo genérico', 'Com o Editor de Clube você tem opções avançadas'] },
   { k: 'galctl', d: '2027-01-19', t: 'Nova Galeria, Controles e Ajustes', it: ['Galeria com sala de troféus, prêmios, placas e números de todas as carreiras', 'Controles com prévia ao vivo dos botões, teclado e toque', 'Ajustes organizados por seção: Geral, Partidas, Carreira e Dados'] },
+  { k: 'anim22', d: '2027-01-22', t: 'Animações novas na partida', it: ['Mais de 800 animações: chutes, passes, cruzamentos, cabeçadas, domínios, divididas e goleiros', 'Reações dos jogadores: vibram, lamentam, reclamam com o árbitro, pedem a bola e incentivam o time', 'Cada jogador tem o seu jeito de bater na bola'] },
   { k: 'drb2', d: '2027-01-19', t: 'Nova tela de dribles', it: ['Veja cada drible feito pelo seu jogador, como na partida', 'Escolha os 4 dribles em uso com um toque', 'Libere os novos com Coins'] },
 ];
 function rxEvT(d, endOfDay) { return Date.parse(d + (endOfDay ? 'T23:59:59-03:00' : 'T00:00:00-03:00')); }
@@ -10650,7 +10658,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 207. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 208. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -10773,7 +10781,7 @@ function renderMatch() {
     const sx = X(p.x), sy = Y(p.y);
     if (p.user) { ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(sx, sy, S * 0.62, S * 0.26, 0, 0, 7); ctx.stroke(); }
     else if (b.owner === p) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(sx, sy, S * 0.55, S * 0.22, 0, 0, 7); ctx.stroke(); }
-    if (E.cele > 0 && p === E.celeP && E.celeK > 0 && d9CeleDraw(ctx, sx, sy, S, p, kit)) { } else drawFig(ctx, sx, sy, S, figOpts(p.look, kit, { sp: clamp(Math.hypot(p.vx, p.vy) / 8, 0, 1), num: p.num, phase: p.phase, moving: Math.hypot(p.vx, p.vy) > 0.15, fx: p.fx, dive: p.dive ? Math.sign(p.dive.vy) * (p.team === 0 ? 1 : -1) : 0, diveP: p.dive && p.dive.t0 ? 1 - p.dive.t / p.dive.t0 : 0, downS: p.pos === 'GOL' && p.down > 0 ? p.downS || 0 : 0, down: p.down > 0 && !p.dive && !p.slide, slide: p.slide ? Math.max(0.03, 1 - p.slide.t / 0.5) : 0, jump: p.jump, kick: p.kickA, back: p.trkBack || p.fy < -0.6, gk: p.pos === 'GOL', ready: p.pos === 'GOL' && p.react != null && !p.dive && !p.hold, acro: p.acro ? { k: p.acro.k, pr: 1 - p.acro.t / p.acro.t0 } : null }));
+    if (E.cele > 0 && p === E.celeP && E.celeK > 0 && d9CeleDraw(ctx, sx, sy, S, p, kit)) { } else drawFig(ctx, sx, sy, S, figOpts(p.look, kit, { pose: animOpt(p), sp: clamp(Math.hypot(p.vx, p.vy) / 8, 0, 1), num: p.num, phase: p.phase, moving: Math.hypot(p.vx, p.vy) > 0.15, fx: p.fx, dive: p.dive ? Math.sign(p.dive.vy) * (p.team === 0 ? 1 : -1) : 0, diveP: p.dive && p.dive.t0 ? 1 - p.dive.t / p.dive.t0 : 0, downS: p.pos === 'GOL' && p.down > 0 ? p.downS || 0 : 0, down: p.down > 0 && !p.dive && !p.slide, slide: p.slide ? Math.max(0.03, 1 - p.slide.t / 0.5) : 0, jump: p.jump, kick: p.kickA, back: p.trkBack || p.fy < -0.6, gk: p.pos === 'GOL', ready: p.pos === 'GOL' && p.react != null && !p.dive && !p.hold, acro: p.acro ? { k: p.acro.k, pr: 1 - p.acro.t / p.acro.t0 } : null }));
     if (p.user) { const ty2 = sy - S * 2.35; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(sx, ty2 + S * 0.3); ctx.lineTo(sx - S * 0.25, ty2); ctx.lineTo(sx + S * 0.25, ty2); ctx.fill(); }
   }
   if (E.trk) { try { trkDraw(ctx, X, Y, S); } catch (e) { } }
@@ -11403,6 +11411,115 @@ function drbDemo(k) {
     DRB2RAF = requestAnimationFrame(frame);
   };
   DRB2RAF = requestAnimationFrame(frame);
+}
+/* ======================= Evento 22/01: animações novas na partida (movimentos, reações e gestos) =======================
+   Cada animação é uma sequência de poses (ângulos de coxa/joelho, ombro/cotovelo, inclinação e altura do corpo).
+   Ângulos: 0 = para baixo, positivo = para frente (lado em que o jogador olha). */
+const ANIM_ON = () => typeof rxEvOn === 'function' && rxEvOn('anim22');
+const ANIMS = [], ANIMF = {};
+{
+  let seed = 7; const R = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }, rr = (a, b) => a + (b - a) * R(), pk = a => a[Math.floor(R() * a.length)];
+  const N = { lt: 0, lk: 0, rt: 0, rk: 0, la: .15, le: .2, ra: .15, re: .2, rot: 0, bx: 0, by: 0 };
+  const add = (fam, nome, n, mk) => { ANIMF[fam] = []; for (let i = 0; i < n; i++) { seed = 1009 * (Object.keys(ANIMF).length + 3) + i * 7919 + 1; const a = mk(i, n); a.fam = fam; a.nome = nome + ' ' + (i + 1); a.kf = a.kf.map(([t, p]) => [t, Object.assign({}, N, p)]); a.id = ANIMS.length; ANIMS.push(a); ANIMF[fam].push(a.id); } };
+  const arms = st => st === 0 ? { la: 1.2, le: .3, ra: .4, re: .6 } : st === 1 ? { la: 1.5, le: .2, ra: .7, re: .4 } : st === 2 ? { la: .9, le: .9, ra: 1.2, re: .5 } : { la: 1.7, le: -.3, ra: .3, re: .8 };
+  /* chute/passe: preparação, contato, acompanhamento */
+  const strike = (pow, lean, high, hop) => (i, n) => { const a = rr(.75, 1.15) * pow, st = i % 4, sp = rr(.85, 1.2), L = rr(-.06, .1) + lean, H = high * rr(.8, 1.2), A = arms(st);
+    return { dur: rr(.42, .6) / sp, kf: [[0, { lt: .1, rt: .05, rk: .2 }], [.32, Object.assign({ lt: .15, lk: .15, rt: -.75 * a, rk: 1.25 * a, rot: L - .06 }, A)], [.5, { lt: .05, rt: .55 * a + H * .4, rk: .15, rot: L + .05, la: A.la * .8, ra: A.ra * .5, by: hop * .5 }],
+      [.72, { lt: 0, lk: .1, rt: (1.05 + H) * a, rk: .1 - H * .1, rot: L - H * .15, la: A.la * .6 + H * .4, ra: A.ra * .3, by: hop }], [1, { lt: .05, rt: .2, rk: .3 }]] }; };
+  add('chute_forte', 'Chute forte', 30, strike(1.15, .08, 0, .06));
+  add('chute_colocado', 'Chute colocado', 26, strike(.95, .02, 0, 0));
+  add('cavadinha', 'Cavadinha', 16, strike(.7, -.12, .55, 0));
+  add('trivela', 'Chute de trivela', 18, (i, n) => { const a = rr(.85, 1.1), sp = rr(.85, 1.2); return { dur: rr(.45, .6) / sp, kf: [[0, {}], [.33, { rt: -.7 * a, rk: 1.3, la: 1.2, ra: -.4, rot: -.04 }], [.55, { rt: .45 * a, rk: .5, la: 1.4, le: .6, ra: -.2, rot: .1 }], [.78, { rt: .8 * a, rk: .7, lt: -.08, la: 1, ra: .3, rot: .14 }], [1, { rt: .15, rk: .3 }]] }; });
+  add('passe_curto', 'Passe curto', 30, strike(.55, 0, 0, 0));
+  add('passe_longo', 'Lançamento', 22, strike(.95, -.08, .35, 0));
+  add('cruzamento', 'Cruzamento', 22, (i, n) => { const a = rr(.85, 1.15), sp = rr(.85, 1.2), L = rr(-.14, -.04); return { dur: rr(.5, .65) / sp, kf: [[0, {}], [.3, { rt: -.8 * a, rk: 1.3, la: 1.5, le: .3, ra: -.6, rot: L }], [.55, { rt: .6 * a, rk: .3, la: 1.7, ra: -.2, rot: L - .05, by: .03 }], [.8, { rt: 1.2 * a, rk: .2, la: 1.2, ra: .4, rot: L - .12, by: .05 }], [1, { rt: .2, rk: .3 }]] }; });
+  add('passe_alto', 'Passe por cobertura', 14, strike(.8, -.1, .45, 0));
+  add('afastar', 'Afastar de bico', 16, strike(1.2, -.15, .5, .08));
+  add('falta', 'Cobrança de falta', 16, strike(1.05, -.02, .2, 0));
+  add('penalti', 'Cobrança de pênalti', 16, strike(1.08, .05, 0, 0));
+  /* cabeçada: impulso, tronco para frente, braços para equilíbrio */
+  const head = (atk) => (i, n) => { const j = rr(.25, .55), sp = rr(.85, 1.2), sn = atk ? rr(.35, .6) : rr(-.1, .2), A = i % 3; return { dur: rr(.55, .75) / sp, kf: [[0, { lt: .3, lk: .6, rt: .3, rk: .6, by: -.06, la: .5, ra: .5 }], [.35, { lt: .1, lk: .9, rt: -.2, rk: 1.1, by: j, rot: -.25, la: A ? 1.9 : 1.2, le: .4, ra: A === 2 ? 1.9 : 1.4, re: .5 }], [.55, { lt: .2, lk: 1, rt: 0, rk: 1, by: j * .95, rot: sn, la: 1.2, ra: 1.1 }], [.8, { lk: .4, rk: .4, by: j * .3, rot: sn * .3, la: .8, ra: .6 }], [1, { lk: .2, rk: .2 }]] }; };
+  add('cabeceio_ataque', 'Cabeçada no ataque', 20, head(1));
+  add('cabeceio_defesa', 'Cabeçada de defesa', 16, head(0));
+  /* domínios */
+  add('dominio_peito', 'Domínio no peito', 16, (i, n) => { const b = rr(.2, .38), w = rr(1.1, 1.6); return { dur: rr(.5, .7), kf: [[0, { la: w * .6, ra: w * .6 }], [.35, { rot: -b, la: w, le: .5, ra: w, re: .5, lk: .3, rk: .3, by: -.03 }], [.65, { rot: -b * .4, la: w * .7, ra: w * .7 }], [1, {}]] }; });
+  add('dominio_coxa', 'Domínio de coxa', 14, (i, n) => { const h = rr(.9, 1.3); return { dur: rr(.45, .6), kf: [[0, {}], [.4, { rt: h, rk: h * 1.3, la: .9, ra: -.3, rot: -.05 }], [.7, { rt: h * .4, rk: .6, la: .6 }], [1, {}]] }; });
+  add('dominio_sola', 'Domínio de sola', 16, (i, n) => { const h = rr(.35, .6); return { dur: rr(.4, .55), kf: [[0, {}], [.35, { rt: h, rk: .1, la: .6, ra: -.3, rot: -.08 }], [.6, { rt: h * .7, rk: .4, rot: -.03 }], [1, {}]] }; });
+  add('primeiro_toque', 'Primeiro toque', 20, (i, n) => { const s = rr(-.3, .4); return { dur: rr(.3, .45), kf: [[0, {}], [.45, { rt: .45 + s, rk: .5, lt: -.1, la: .7, ra: -.2, rot: .06 }], [1, {}]] }; });
+  add('dominio_giro', 'Domínio com giro', 14, (i, n) => ({ dur: rr(.5, .7), kf: [[0, {}], [.3, { rt: .6, rk: .8, la: 1.2, ra: .2, rot: -.1 }], [.6, { rt: -.4, rk: .9, lt: .3, la: .4, ra: 1.1, rot: .12, bx: .05 }], [1, {}]] }));
+  /* corpo a corpo e corrida */
+  add('protecao', 'Proteção de bola', 14, (i, n) => { const w = rr(.9, 1.3); return { dur: rr(.6, .9), kf: [[0, {}], [.3, { la: w * 1.1, le: .3, ra: .3, lt: .4, lk: .6, rt: -.2, rk: .5, rot: -.18, by: -.06 }], [.7, { la: w, le: .5, lt: .3, lk: .5, rt: -.1, rk: .4, rot: -.15, by: -.05 }], [1, {}]] }; });
+  add('arrancada', 'Arrancada', 14, (i, n) => ({ dur: rr(.35, .5), kf: [[0, { rot: .1 }], [.4, { rot: .32, lt: -.6, lk: .9, rt: .9, rk: .4, la: 1.1, le: 1, ra: -.8, re: .5 }], [.75, { rot: .25, lt: .9, lk: .4, rt: -.6, rk: .9, la: -.8, ra: 1.1, re: 1 }], [1, { rot: .12 }]] }));
+  add('tropeco', 'Tropeção', 14, (i, n) => ({ dur: rr(.55, .8), kf: [[0, {}], [.3, { rot: .35, rt: .6, rk: .2, lt: -.5, lk: 1, la: 1.6, ra: 1.3 }], [.6, { rot: .22, la: 1.2, ra: .9, by: -.05 }], [1, {}]] }));
+  add('dividida', 'Dividida', 16, (i, n) => { const r = rr(.7, 1.1); return { dur: rr(.45, .6), kf: [[0, {}], [.4, { lt: .2, lk: .7, rt: r, rk: .1, la: 1.3, ra: -.6, rot: -.2, by: -.05 }], [.7, { rt: r * .6, rk: .3, la: .9, ra: -.3, rot: -.1 }], [1, {}]] }; });
+  add('disputa_alta', 'Disputa pelo alto', 14, (i, n) => { const j = rr(.3, .5); return { dur: rr(.6, .8), kf: [[0, { lk: .5, rk: .5, by: -.05 }], [.45, { by: j, lk: .9, rk: .7, la: 2.1, le: .5, ra: 1.6, re: .6, rot: -.08 }], [.8, { by: j * .2, lk: .3, rk: .3 }], [1, {}]] }; });
+  /* goleiro */
+  add('gol_defesa_segura', 'Goleiro segura', 18, (i, n) => { const h = rr(1.6, 2.4); return { dur: rr(.6, .85), kf: [[0, { la: 1, ra: 1 }], [.3, { la: h, le: .2, ra: h, re: .2, lk: .4, rk: .4, by: -.04 }], [.6, { la: .6, le: -1.9, ra: .6, re: -1.9, rot: .12 }], [1, { la: .55, le: -1.9, ra: .55, re: -1.9 }]] }; });
+  add('gol_soco', 'Goleiro soca', 14, (i, n) => { const j = rr(.25, .45); return { dur: rr(.55, .75), kf: [[0, { lk: .5, rk: .5, by: -.05 }], [.35, { by: j, la: 1.4, le: 1.4, ra: 1.4, re: 1.4, lk: .9, rk: .6 }], [.55, { by: j, la: 2.6, le: .1, ra: 2.5, re: .1 }], [1, {}]] }; });
+  add('gol_reposicao_mao', 'Goleiro repõe com a mão', 14, (i, n) => ({ dur: rr(.6, .8), kf: [[0, {}], [.35, { ra: 2.9, re: .3, la: 1, rt: -.3, rk: .5, lt: .4, rot: -.1 }], [.65, { ra: 1.4, re: .1, la: .3, rt: .1, lt: .2, rot: .15 }], [1, {}]] }));
+  add('gol_tiro_meta', 'Goleiro bate tiro de meta', 16, strike(1.2, -.15, .45, .05));
+  add('gol_espera', 'Goleiro à espera', 14, (i, n) => { const w = rr(.6, 1.1); return { dur: rr(.8, 1.2), kf: [[0, { la: w, le: .6, ra: w, re: .6, lk: .4, rk: .4, by: -.05 }], [.5, { la: w + .2, le: .5, ra: w + .2, re: .5, lk: .5, rk: .5, by: -.07, bx: .03 }], [1, { la: w, le: .6, ra: w, re: .6, lk: .4, rk: .4, by: -.05 }]] }; });
+  /* reações e gestos */
+  const rep = (dur, base, alt, reps) => { const kf = [[0, base]]; for (let r = 0; r < reps; r++) { kf.push([(r * 2 + 1) / (reps * 2 + 1), alt]); kf.push([(r * 2 + 2) / (reps * 2 + 1), base]); } kf.push([1, {}]); return { dur, kf }; };
+  add('vibrar_punho', 'Punho cerrado', 20, (i, n) => { const s = i % 2, up = rr(2.2, 2.9); const b = s ? { ra: up, re: .3 } : { la: up, le: .3 }, a2 = s ? { ra: 1.2, re: 1.9, rot: .1 } : { la: 1.2, le: 1.9, rot: .1 }; return rep(rr(1.2, 1.8), b, a2, 1 + i % 3); });
+  add('aplaudir', 'Aplauso', 20, (i, n) => { const h = rr(.3, .6); return i % 3 === 2 ? rep(rr(1.2, 2), { la: 2.75, le: .45, ra: 2.75, re: .45 }, { la: 2.5, le: .8, ra: 2.5, re: .8 }, 3 + i % 2) : rep(rr(1.2, 2), { la: h, le: -1.95, ra: h, re: -1.95 }, { la: h + .15, le: -1.5, ra: h + .15, re: -1.5 }, 3 + i % 3); });
+  add('bracos_ao_alto', 'Braços para cima', 16, (i, n) => { const h = rr(2.4, 3); return { dur: rr(1.2, 1.8), kf: [[0, {}], [.25, { la: h, le: .2, ra: h, re: .2, by: .08 + R() * .1, rot: -.08 }], [.75, { la: h - .2, ra: h - .2, by: .02 }], [1, {}]] }; });
+  add('apontar', 'Apontar', 18, (i, n) => { const ang = rr(1.2, 2.2), s = i % 2; return { dur: rr(.9, 1.4), kf: [[0, {}], [.25, s ? { ra: ang, re: .05, la: .2 } : { la: ang, le: .05, ra: .2 }], [.8, s ? { ra: ang - .1, re: .05 } : { la: ang - .1, le: .05 }], [1, {}]] }; });
+  add('mao_na_cabeca', 'Mãos na cabeça', 20, (i, n) => { const b = rr(.05, .3); return { dur: rr(1.4, 2.2), kf: [[0, {}], [.2, { la: 2.5, le: 1.35, ra: 2.5, re: 1.35, rot: -b }], [.7, { la: 2.45, le: 1.45, ra: 2.45, re: 1.45, rot: -b * .6, by: -.02 }], [1, {}]] }; });
+  add('mao_na_cintura', 'Mãos na cintura', 16, (i, n) => { const b = rr(0, .15); return { dur: rr(1.3, 2), kf: [[0, {}], [.2, { la: .95, le: -1.95, ra: .95, re: -1.95, rot: b }], [.8, { la: .9, le: -1.9, ra: .9, re: -1.9, rot: b + .05 }], [1, {}]] }; });
+  add('agachar_lamento', 'Agachado, lamentando', 16, (i, n) => ({ dur: rr(1.5, 2.3), kf: [[0, {}], [.3, { lt: 1.4, lk: 2.4, rt: 1.3, rk: 2.4, by: -.3, rot: .45, la: .35, le: .2, ra: .35, re: .2 }], [.8, { lt: 1.4, lk: 2.4, rt: 1.3, rk: 2.4, by: -.3, rot: .4, la: 2.4, le: 1.4, ra: 2.4, re: 1.4 }], [1, {}]] }));
+  add('ajoelhar', 'De joelhos', 14, (i, n) => ({ dur: rr(1.6, 2.4), kf: [[0, {}], [.3, { lt: 1.5, lk: 1.5, rt: -.2, rk: 1.9, by: -.25, la: .3, ra: .3, rot: .2 }], [.8, { lt: 1.5, lk: 1.5, rt: -.2, rk: 1.9, by: -.25, la: 2.4, le: .3, ra: 2.4, re: .3, rot: -.15 }], [1, {}]] }));
+  add('reclamar', 'Reclamar com o árbitro', 22, (i, n) => { const w = rr(.8, 1.4); return rep(rr(1.2, 1.9), { la: w, le: .6, ra: w, re: .6, rot: .05 }, { la: w + .5, le: .2, ra: w + .5, re: .2, rot: .12, bx: .03 }, 2 + i % 2); });
+  add('pedir_bola', 'Pedir a bola', 16, (i, n) => { const s = i % 2, h = rr(2.3, 3); return rep(rr(.9, 1.4), s ? { ra: h, re: .2 } : { la: h, le: .2 }, s ? { ra: h - .5, re: .5 } : { la: h - .5, le: .5 }, 2); });
+  add('incentivar', 'Incentivar o time', 16, (i, n) => { const h = rr(.7, 1.4); return rep(rr(1.2, 1.8), { la: h, le: 1.6, ra: h, re: 1.6 }, { la: h + .4, le: 1.2, ra: h + .4, re: 1.2, rot: .1 }, 2 + i % 2); });
+  add('chutar_o_ar', 'Frustração', 14, (i, n) => ({ dur: rr(.9, 1.3), kf: [[0, {}], [.3, { rt: -.6, rk: 1.2, la: .8, ra: .8 }], [.5, { rt: 1, rk: .1, la: 1.2, ra: -.4, rot: -.1 }], [.8, { la: 2.5, le: 1.4, ra: 2.5, re: 1.4 }], [1, {}]] }));
+  add('dar_de_ombros', 'Dar de ombros', 14, (i, n) => ({ dur: rr(1, 1.4), kf: [[0, {}], [.35, { la: .9, le: 1.4, ra: .9, re: 1.4, by: .03 }], [.7, { la: .9, le: 1.3, ra: .9, re: 1.3, by: .04 }], [1, {}]] }));
+  add('toca_aqui', 'Toca aqui', 14, (i, n) => { const s = i % 2; return { dur: rr(.8, 1.1), kf: [[0, {}], [.3, s ? { ra: 2.2, re: .4 } : { la: 2.2, le: .4 }], [.45, s ? { ra: 2.5, re: .1, by: .06 } : { la: 2.5, le: .1, by: .06 }], [.75, s ? { ra: 2.2, re: .4 } : { la: 2.2, le: .4 }], [1, {}]] }; });
+  add('acenar_torcida', 'Acenar para a torcida', 14, (i, n) => { const s = i % 2, h = rr(2.3, 2.9); return rep(rr(1.3, 1.9), s ? { ra: h, re: .3 } : { la: h, le: .3 }, s ? { ra: h - .6, re: .6 } : { la: h - .6, le: .6 }, 3); });
+  add('gol_soco_chao', 'Goleiro soca o chão', 12, (i, n) => ({ dur: rr(1.4, 2), kf: [[0, {}], [.3, { lt: 1.5, lk: 1.5, rt: -.2, rk: 1.9, by: -.25, rot: .5, ra: 2.4, re: .3 }], [.5, { lt: 1.5, lk: 1.5, rt: -.2, rk: 1.9, by: -.25, rot: .6, ra: .6, re: .1 }], [.8, { lt: 1.5, lk: 1.5, rt: -.2, rk: 1.9, by: -.25, rot: .4 }], [1, {}]] }));
+  add('alongar', 'Alongar', 12, (i, n) => ({ dur: rr(1.4, 2), kf: [[0, {}], [.3, { rt: .9, rk: .1, lt: -.2, lk: .6, rot: .5, la: 1.1, ra: 1.2, by: -.08 }], [.75, { rt: .9, rk: .1, lt: -.2, lk: .6, rot: .6, la: 1.3, ra: 1.4, by: -.08 }], [1, {}]] }));
+  add('respirar', 'Respirar curvado', 14, (i, n) => rep(rr(1.4, 2), { rot: .5, la: .5, le: .6, ra: .5, re: .6, lk: .3, rk: .3, by: -.05 }, { rot: .42, la: .5, le: .6, ra: .5, re: .6, lk: .3, rk: .3, by: -.03 }, 2));
+  add('mao_no_rosto', 'Mãos no rosto', 14, (i, n) => ({ dur: rr(1.3, 1.9), kf: [[0, {}], [.25, { la: 1.0, le: 2.4, ra: 1.0, re: 2.4, rot: .2 }], [.8, { la: 1.05, le: 2.45, ra: 1.05, re: 2.45, rot: .3 }], [1, {}]] }));
+  add('organizar', 'Organizar a defesa', 16, (i, n) => { const s = i % 2; return rep(rr(1.1, 1.6), s ? { ra: 1.6, re: .1, la: .2 } : { la: 1.6, le: .1, ra: .2 }, s ? { ra: 1.3, re: .1, la: .9, le: .1 } : { la: 1.3, le: .1, ra: .9, re: .1 }, 2); });
+}
+function animEase(t) { return t * t * (3 - 2 * t); }
+function animPose(st) { const a = ANIMS[st.id]; if (!a) return null; const t = clamp(st.t / a.dur, 0, 1), kf = a.kf; let i = 0; while (i < kf.length - 2 && t > kf[i + 1][0]) i++; const [t0, p0] = kf[i], [t1, p1] = kf[i + 1], q = animEase(clamp((t - t0) / Math.max(1e-3, t1 - t0), 0, 1)); const o = {}; for (const k in p0) o[k] = p0[k] + (p1[k] - p0[k]) * q; return o; }
+function animPlay(p, fam, delay) { if (!p || !ANIM_ON()) return; const L = ANIMF[fam]; if (!L || !L.length) return; const sig = L[(((p.id || p.num || 1) * 2654435761) >>> 0) % L.length]; p.anim = { id: Math.random() < .5 ? sig : L[Math.floor(Math.random() * L.length)], t: -(delay || 0) }; }
+function animStep(p, dt) { if (!p.anim) return; p.anim.t += dt; const a = ANIMS[p.anim.id]; if (!a || p.anim.t >= a.dur || p.dive || p.slide || p.down > 0 || p.acro) p.anim = null; }
+function animOpt(p) { return p.anim && p.anim.t >= 0 && ANIM_ON() ? animPose(p.anim) : null; }
+function poseLegs(ctx, S, o, P) {
+  const f = o.fx >= 0 ? 1 : -1, V = (a, L) => [Math.sin(a) * L * f, Math.cos(a) * L];
+  for (const [hx, t, k] of [[-.12, P.lt, P.lk], [.12, P.rt, P.rk]]) {
+    const h = [hx * S * f, -.6 * S], d1 = V(t, .29 * S), kn = [h[0] + d1[0], h[1] + d1[1]], d2 = V(t - k, .29 * S), ft = [kn[0] + d2[0], kn[1] + d2[1]];
+    ctx.strokeStyle = o.sock; ctx.lineWidth = .17 * S; ctx.beginPath(); ctx.moveTo(h[0], h[1]); ctx.lineTo(kn[0], kn[1]); ctx.lineTo(ft[0], ft[1]); ctx.stroke();
+    ctx.fillStyle = o.boot || '#141414'; ctx.save(); ctx.translate(ft[0], ft[1]); ctx.rotate((t - k) * f * .6); ctx.beginPath(); ctx.ellipse(f * .03 * S, 0, .12 * S, .06 * S, 0, 0, 7); ctx.fill(); ctx.restore();
+  }
+}
+function poseArms(ctx, S, o, P) {
+  /* ângulo do braço: 0 = para baixo, positivo = para fora do corpo, PI = para cima; o braço "r" é o do lado para onde o jogador olha */
+  const f = o.fx >= 0 ? 1 : -1;
+  for (const [sd, a, e] of [[-f, P.la, P.le], [f, P.ra, P.re]]) {
+    const s = [sd * .3 * S, -1.2 * S], el = [s[0] + Math.sin(a) * .3 * S * sd, s[1] + Math.cos(a) * .3 * S], b = a + e, hd = [el[0] + Math.sin(b) * .27 * S * sd, el[1] + Math.cos(b) * .27 * S];
+    ctx.lineCap = 'round'; ctx.strokeStyle = o.shirt; ctx.lineWidth = .16 * S; ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(el[0], el[1]); ctx.stroke();
+    ctx.strokeStyle = o.gk ? o.shirt : o.skin; ctx.lineWidth = .12 * S; ctx.beginPath(); ctx.moveTo(el[0], el[1]); ctx.lineTo(hd[0], hd[1]); ctx.stroke();
+    ctx.fillStyle = o.gk ? '#ffd23f' : o.skin; ctx.beginPath(); ctx.arc(hd[0], hd[1], (o.gk ? .11 : .08) * S, 0, 7); ctx.fill();
+  }
+}
+/* reações depois do gol, do chute para fora, da falta e do impedimento */
+function animReact(kind, a, b) {
+  if (!ANIM_ON() || !E || !E.players) return; const near = (p, q, d) => q && Math.hypot(p.x - q.x, p.y - q.y) < d, R = () => Math.random();
+  for (const p of E.players) {
+    if (p.dive || p.down > 0) continue; const d = R() * .5;
+    if (kind === 'goal') { const sc = a, team = b; if (p === sc) continue;
+      if (p.team === team) { if (p.pos === 'GOL') animPlay(p, R() < .5 ? 'vibrar_punho' : 'bracos_ao_alto', d); else animPlay(p, pick(['vibrar_punho', 'aplaudir', 'bracos_ao_alto', 'toca_aqui', 'acenar_torcida', 'apontar']), d); }
+      else animPlay(p, p.pos === 'GOL' ? pick(['gol_soco_chao', 'ajoelhar', 'mao_na_cintura', 'organizar']) : pick(['mao_na_cabeca', 'mao_na_cintura', 'agachar_lamento', 'ajoelhar', 'dar_de_ombros', 'respirar', 'mao_no_rosto', 'chutar_o_ar']), d); }
+    else if (kind === 'miss') { const k = a; if (p === k) animPlay(p, pick(['mao_na_cabeca', 'mao_no_rosto', 'chutar_o_ar', 'agachar_lamento']), .15);
+      else if (k && p.team === k.team && near(p, k, 22)) animPlay(p, pick(['aplaudir', 'incentivar', 'mao_na_cabeca', 'pedir_bola']), d);
+      else if (k && p.team !== k.team && p.pos === 'GOL') animPlay(p, pick(['organizar', 'apontar', 'aplaudir']), d);
+      else if (k && p.team !== k.team && near(p, k, 18) && R() < .5) animPlay(p, pick(['organizar', 'incentivar', 'respirar']), d); }
+    else if (kind === 'foul') { if (p === a) animPlay(p, 'reclamar', .1); else if (a && p.team === a.team && near(p, a, 10) && R() < .6) animPlay(p, pick(['reclamar', 'dar_de_ombros', 'mao_na_cintura']), d); else if (b && p.team === b.team && near(p, b, 10) && R() < .5) animPlay(p, pick(['apontar', 'reclamar', 'pedir_bola']), d); }
+    else if (kind === 'off') { if (p === a) animPlay(p, pick(['reclamar', 'dar_de_ombros', 'mao_na_cabeca']), .1); else if (a && p.team !== a.team && p.pos === 'ZAG' && R() < .7) animPlay(p, 'apontar', d); }
+  }
 }
 /* ---------- AÇÕES ---------- */
 async function act(a, el) {

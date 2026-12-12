@@ -50,17 +50,15 @@ kbd{display:inline-block;min-width:24px;padding:3px 7px;border-radius:6px;backgr
 .st2-pan section{display:flex;flex-direction:column;gap:10px}.st2-pan header{display:flex;align-items:center;gap:10px}.st2-pan header>span{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--acc);color:#0b1210;font-size:20px}.st2-pan h3{margin:0;font:800 22px var(--display)}.st2-pan .card{margin:0}.st2-pan section[data-p=g]>.card>.lbl:first-child,.st2-pan section[data-p=p]>.card>.lbl:first-child{display:none}
 @media (orientation:landscape) and (max-height:430px){.g2-tot b{font-size:18px}.g2-tot div{padding:4px}.g2-top h2{font-size:22px}.g2-body{grid-template-columns:190px 1fr}.st2{grid-template-columns:170px minmax(0,1fr)}.st2-nav button small{display:none}.st2-nav button{grid-template-rows:auto}.st2-nav button span{grid-row:auto}}
 @media (max-width:640px){.g2-tot{grid-template-columns:repeat(3,minmax(0,1fr))}.g2-body,.c2-pad,.st2{grid-template-columns:1fr}.st2-nav{position:static;flex-direction:row;overflow-x:auto}.st2-nav button small{display:none}.c2-keys{grid-template-columns:1fr}.c2-drag{grid-template-columns:1fr 1fr}}
-.d2{display:flex;flex-direction:column;gap:10px}#modal-box.d2box{overflow:hidden}.d2-list{max-height:calc(100vh - 210px);overflow:auto;padding-right:4px}.d2-det{max-height:calc(100vh - 210px);overflow:auto}
-.d2-slots>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}.d2-slot{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 10px 6px 26px;border-radius:12px;border:2px dashed var(--line2);background:rgba(255,255,255,.02);color:var(--mut);font:inherit;text-align:left}.d2-slot i{position:absolute;left:8px;top:6px;font:800 12px var(--display);font-style:normal;opacity:.7}.d2-slot span{font-size:20px}.d2-slot.on{border:2px solid var(--acc);background:linear-gradient(135deg,rgba(46,204,113,.2),rgba(0,0,0,.2));color:#fff;cursor:pointer}.d2-slot svg{width:30px;height:28px;flex:none;color:var(--acc)}.d2-slot b{font-size:13px;line-height:1.15}
-.d2-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start}
-.d2-list{display:flex;flex-direction:column;gap:5px}.d2-list .lbl{margin-top:4px}.d2-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:inherit;border-radius:10px;padding:5px 10px;cursor:pointer;font:inherit;text-align:left}.d2-row.sel{border-color:#ffd23f;background:rgba(255,210,63,.1)}.d2-ri svg{width:30px;height:28px;display:block}.d2-row.t0 .d2-ri{color:#9bd1b0}.d2-row.t1 .d2-ri{color:#4cc9f0}.d2-row.t2 .d2-ri{color:#ffd23f}.d2-rn{flex:1;min-width:0}.d2-rn b{display:block;font-size:14px}.d2-rn small{font-size:11px;color:#ffd23f;letter-spacing:1px}.d2-row em{font-style:normal;font-size:12px;font-weight:800;color:var(--mut);display:flex;align-items:center;gap:3px}.d2-row em.ok{color:var(--acc)}.d2-row em.pr{color:#ffd23f}
-.d2-det{position:sticky;top:0;display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:14px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.2))}.d2-det h3{margin:0;font:800 24px var(--display)}.d2-det p{margin:0;font-size:13px}
-.d2-stage{position:relative;height:120px;border-radius:12px;background:repeating-linear-gradient(90deg,#1d6b3a 0 20%,#1a6034 20% 40%);display:flex;align-items:center;justify-content:center;overflow:hidden}.d2-anim{height:104px;width:auto;color:rgba(255,255,255,.9)}.d2-det.t1 .d2-anim{color:#bdeeff}.d2-det.t2 .d2-anim{color:#ffe58a}.d2-tier{position:absolute;top:6px;left:8px;font-size:11px;font-weight:800;color:#111;background:#ffd23f;border-radius:999px;padding:1px 8px}
-.d2-bar{display:grid;grid-template-columns:110px 1fr 30px;align-items:center;gap:8px;font-size:12px}.d2-bar>div{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}.d2-bar i{display:block;height:100%;border-radius:999px}.d2-bar b{text-align:right;font-size:12px}
-.d2-act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media (max-width:640px){.d2-body{grid-template-columns:1fr}.d2-slots>div{grid-template-columns:1fr 1fr}}
-@media (orientation:landscape) and (max-height:430px){.d2-stage{height:70px}.d2-anim{height:62px}.d2-det h3{font-size:19px}.d2-det{padding:8px;gap:5px}.d2-det>small{display:none}.d2-slot{min-height:38px;padding:3px 8px 3px 24px}.d2-slots .lbl{display:none}.d2-list,.d2-det{max-height:calc(100vh - 150px)}.d2-bar{font-size:11px}}
-@media (max-width:640px){#modal-box.d2box{overflow:auto}.d2-list,.d2-det{max-height:none}}
+#modal-box.d2box{overflow:auto}.d3{display:flex;flex-direction:column;gap:10px}.d3 .g2-top small{display:block;font-size:12px;margin-top:2px}
+.d3-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.d3-demo{display:flex;flex-direction:column;gap:8px}.d3-demo canvas{width:100%;height:auto;border-radius:14px;display:block;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.d3-cap{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.d3-cap b{font:800 24px var(--display)}.d3-cap span{font-size:13px;color:#ffd23f;font-weight:700}
+.d3-act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.d3-act small{flex:1;min-width:140px;font-size:12px}
+.d3-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.d3-c{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:2px solid var(--line2);background:rgba(255,255,255,.03);color:inherit;border-radius:12px;padding:6px 9px;cursor:pointer;font:inherit;text-align:left}.d3-ic svg{width:28px;height:24px;display:block}.d3-c.t0 .d3-ic{color:#bfe7cf}.d3-c.t1 .d3-ic{color:#62b6ff}.d3-c.t2 .d3-ic{color:#ffd23f}.d3-c b{font-size:13px;line-height:1.15}.d3-c em{font-style:normal;font-size:11px;font-weight:800;color:var(--mut);display:flex;align-items:center;gap:3px}.d3-c em.ok{color:#2ecc71}.d3-c em.pr{color:#ffd23f}.d3-c.on{border-color:#2ecc71;background:rgba(46,204,113,.1)}.d3-c.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.4);transform:translateY(-1px)}
+@media (orientation:landscape) and (max-height:430px){.d3 .g2-top h2{font-size:20px}.d3-cap b{font-size:19px}.d3-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.d3-demo canvas{max-height:calc(100vh - 175px);width:auto;max-width:100%;align-self:center}.d3-c{padding:4px 8px}.d3-ic svg{width:22px;height:18px}.d3-grid{gap:4px}}
+@media (max-width:640px){.d3-body{grid-template-columns:1fr}}
+
 </style>
 <style>
 /* Layout: estádio à noite — painéis escuros sobre gramado, um único acento cor de refletor; a partida ocupa a tela inteira */
@@ -4425,7 +4423,7 @@ const RXEV = [
   { k: 'hair2', d: '2027-01-14', t: 'Novos cabelos', it: ['Cabelos novos para escolher no seu jogador', 'Todos os cabelos foram redesenhados'] },
   { k: 'clubmk', d: '2027-01-16', t: 'Criação de clubes', it: ['No modo técnico, crie o seu clube com nome, cores e escudo', 'Importe o seu próprio escudo ou use um escudo genérico', 'Com o Editor de Clube você tem opções avançadas'] },
   { k: 'galctl', d: '2027-01-19', t: 'Nova Galeria, Controles e Ajustes', it: ['Galeria com sala de troféus, prêmios, placas e números de todas as carreiras', 'Controles com prévia ao vivo dos botões, teclado e toque', 'Ajustes organizados por seção: Geral, Partidas, Carreira e Dados'] },
-  { k: 'drb2', d: '2027-01-20', t: 'Nova tela de dribles', it: ['Os 4 dribles ativos sempre à vista', 'Prévia animada de cada drible', 'Eficácia, desequilíbrio, explosão e risco de queda em barras'] },
+  { k: 'drb2', d: '2027-01-20', t: 'Nova tela de dribles', it: ['Veja cada drible feito pelo seu jogador, como na partida', 'Escolha os 4 dribles em uso com um toque', 'Libere os novos com Coins'] },
 ];
 function rxEvT(d, endOfDay) { return Date.parse(d + (endOfDay ? 'T23:59:59-03:00' : 'T00:00:00-03:00')); }
 function rxEvOn(k) { const e = RXEV.find(x => x.k === k); if (!e) return false; if (typeof CREATOR !== 'undefined' && CREATOR) return true; const now = Date.now(); return now >= rxEvT(e.d) && (!e.end || now <= rxEvT(e.end, true)); }
@@ -10642,7 +10640,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 205). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 206). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11354,25 +11352,47 @@ function stV2() {
   r.appendChild(wrap);
   wrap.querySelector('.st2-nav').onclick = e => { const b = e.target.closest('[data-st2]'); if (!b) return; ST2 = b.dataset.st2; wrap.querySelectorAll('[data-st2]').forEach(x => x.classList.toggle('on', x === b)); wrap.querySelectorAll('section[data-p]').forEach(x => x.hidden = x.dataset.p !== ST2); try { sfx('tap'); } catch (e) { } };
 }
-/* ======================= Evento 20/01: tela de dribles nova ======================= */
-let DRB2 = 'ped';
+/* ======================= Evento 20/01: tela de dribles (demo com o jogador do jogo) ======================= */
+let DRB2 = 'ped', DRB2RAF = 0;
 function drbV2() {
   const D = drbSt(), coins = coinsOf(), T = s => tr(s); if (!DRB[DRB2]) DRB2 = 'ped'; const k = DRB2, m = DRB[k], own = !!D.own[k], on = D.on.includes(k);
-  const slots = [0, 1, 2, 3].map(i => { const q = D.on[i]; return q ? `<button class="d2-slot on" data-act="drb2-sel" data-id="${q}"><i>${i + 1}</i>${drbIcon(q)}<b>${T(DRB[q].n)}</b></button>` : `<div class="d2-slot"><i>${i + 1}</i><span>+</span><small>${T('Vazio')}</small></div>`; }).join('');
-  const list = [0, 1, 2].map(t => `<span class="lbl">${T(DRB_TIER[t])}</span>${Object.keys(DRB).filter(x => DRB[x].t === t).map(x => { const q = DRB[x], o = !!D.own[x], a = D.on.includes(x);
-    return `<button class="d2-row t${t}${x === k ? ' sel' : ''}" data-act="drb2-sel" data-id="${x}"><span class="d2-ri">${drbIcon(x)}</span><span class="d2-rn"><b>${T(q.n)}</b><small>${'★'.repeat(t + 1)}</small></span>${a ? `<em class="ok">${T('Ativo')}</em>` : o ? `<em>${T('Seu')}</em>` : `<em class="pr">${coinIco(12)} ${q.price}</em>`}</button>`; }).join('')}`).join('');
-  const bar = (l, v, c) => `<div class="d2-bar"><span>${T(l)}</span><div><i style="width:${Math.round(Math.max(.04, Math.min(1, v)) * 100)}%;background:${c}"></i></div><b>${Math.round(Math.min(1, v) * 100)}</b></div>`;
-  const path = drbIcon(k).match(/d="([^"]+)"/)[1].split('M').filter(Boolean)[0];
-  const prev = `<svg viewBox="0 0 44 40" class="d2-anim" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${drbIcon(k).match(/d="([^"]+)"/)[1]}" opacity=".85"/><path id="d2p" d="M${path}" stroke="none"/><circle r="3" fill="#fff" stroke="#111" stroke-width=".8"><animateMotion dur="1.6s" repeatCount="indefinite" rotate="auto"><mpath href="#d2p"/></animateMotion></circle></svg>`;
-  const btn = own ? `<button class="btn ${on ? '' : 'pri'}" data-act="drb-on" data-id="${k}">${on ? T('Tirar dos ativos') : T('Ativar')} </button>` : `<button class="btn pri" data-act="drb-buy" data-id="${k}"${coins >= m.price ? '' : ' disabled'}>${T('Liberar por')} ${coinIco(14)} ${m.price}</button>${coins >= m.price ? '' : `<small class="mut">${coinIco(12)} ${coins} / ${m.price}</small>`}`;
-  modal(`<div id="drb-sec" class="d2">
-    <div class="g2-top"><div><span class="lbl">${T('Botão DRIBLE na partida · teclado Q')}</span><h2>${T('Dribles')}</h2></div><div class="row" style="gap:8px;align-items:center"><span class="chip">${coinIco(16)} ${coins}</span><button class="btn sm ghost g2-x" data-act="close-modal" aria-label="${T('Fechar')}">✕</button></div></div>
-    <div class="d2-slots"><span class="lbl">${T('Ativos')} · ${D.on.length}/4</span><div>${slots}</div></div>
-    <div class="d2-body"><div class="d2-list">${list}</div>
-      <div class="d2-det t${m.t}"><div class="d2-stage">${prev}<span class="d2-tier">${'★'.repeat(m.t + 1)} ${T(DRB_TIER[m.t].split(' ·')[0])}</span></div><h3>${T(m.n)}</h3><p class="mut">${T(m.d)}</p>
-        ${bar('Eficácia', m.p, '#2ecc71')}${bar('Desequilíbrio', m.beat / 1.3, '#ffd23f')}${bar('Explosão', (m.burst || 0) / .7, '#4cc9f0')}${bar('Risco de queda', m.fall / .35, '#e63946')}
-        <div class="d2-act">${btn}</div><small class="mut">${T('A cada toque no botão sai um dos ativos. O sucesso depende do seu atributo Drible e da marcação.')}</small></div></div></div>`);
-  const mb = $('#modal-box'); mb.classList.add('wide', 'g2box', 'd2box'); mb.scrollTop = 0; const sl = mb.querySelector('.d2-row.sel'); if (sl) sl.scrollIntoView({ block: 'nearest' });
+  const cards = Object.keys(DRB).map(x => { const q = DRB[x], o = !!D.own[x], a = D.on.includes(x);
+    return `<button class="d3-c t${q.t}${x === k ? ' sel' : ''}${a ? ' on' : ''}" data-act="drb2-sel" data-id="${x}"><span class="d3-ic">${drbIcon(x)}</span><b>${T(q.n)}</b>${a ? `<em class="ok">✓ ${T('Em uso')}</em>` : o ? `<em>${T('Liberado')}</em>` : `<em class="pr">${coinIco(12)} ${q.price}</em>`}</button>`; }).join('');
+  const btn = own ? (on ? `<button class="btn" data-act="drb-on" data-id="${k}">${T('Tirar da partida')}</button>` : `<button class="btn pri" data-act="drb-on" data-id="${k}"${D.on.length >= 4 ? ' disabled' : ''}>${T('Usar na partida')}</button>`) : `<button class="btn pri" data-act="drb-buy" data-id="${k}"${coins >= m.price ? '' : ' disabled'}>${T('Liberar')} · ${coinIco(14)} ${m.price}</button>`;
+  const note = own && !on && D.on.length >= 4 ? T('Você já usa 4 dribles. Tire um para colocar este.') : !own && coins < m.price ? `${T('Você tem')} ${coins} Coins` : T(m.d);
+  modal(`<div id="drb-sec" class="d3">
+    <div class="g2-top"><div><h2>${T('Dribles')}</h2><small class="mut">${T('Na partida, toque em DRIBLE (teclado: Q). Cada toque faz um dos dribles em uso.')}</small></div><div class="row" style="gap:8px;align-items:center"><span class="chip">${coinIco(16)} ${coins}</span><button class="btn sm ghost g2-x" data-act="close-modal" aria-label="${T('Fechar')}">✕</button></div></div>
+    <div class="d3-body"><div class="d3-demo"><canvas id="d3-cv" width="640" height="300"></canvas><div class="d3-cap"><b>${T(m.n)}</b><span>${'★'.repeat(m.t + 1)} · ${T('Eficácia')} ${Math.round(m.p * 100)}%</span></div><div class="d3-act">${btn}<small class="mut">${note}</small></div></div>
+      <div class="d3-side"><span class="lbl">${T('Em uso na partida')} · ${D.on.length}/4</span><div class="d3-grid">${cards}</div></div></div></div>`);
+  const mb = $('#modal-box'); mb.classList.add('wide', 'g2box', 'd2box'); mb.scrollTop = 0; drbDemo(k);
+}
+function drbDemo(k) {
+  cancelAnimationFrame(DRB2RAF); const cv = document.getElementById('d3-cv'); if (!cv) return; const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const look = (G && G.user && up() && up().look) || { skin: 2, hair: 3, hairC: 0 }, kit = (G && G.user && userKit()) || { c1: '#1f8f5f', c2: '#ffffff' }, okit = { c1: '#d64545', c2: '#ffffff' };
+  const M = 92, base = H * .7, A = .9, dur = TRK_ANIM[k] || .6, Cn = 1.1, P = .7, tot = A + dur + Cn + P;
+  const T = { k, side: 1, dist: 1.6 }, sx = 2.2, d0x = sx + 1.6 + .5;
+  let t0 = performance.now();
+  const X = (x, cam) => W / 2 + (x - cam) * M, Y = (y, z) => base + y * M * .45 - (z || 0) * M * .55;
+  const frame = now => {
+    if (!cv.isConnected || $('#modal').hidden) return; let t = ((now - t0) / 1000) % tot;
+    let ux, uy = 0, bx, by = 0, bz = 0, fx = 1, kick = 0, back = false, mv = true, dx = d0x, dy = 0, down = 0, fl = 1, beat = 0;
+    if (t < A) { const q = t / A; ux = sx - 2.4 + 2.4 * q; bx = ux + .5; }
+    else if (t < A + dur) { const pr = (t - A) / dur, p = trkPose(T, pr); ux = sx + p.pf; uy = p.ps; bx = sx + p.bf; by = p.bs; bz = p.bz; fx = p.fx == null ? 1 : p.fx; kick = p.kick; back = p.back; if (pr > .45) beat = Math.min(1, (pr - .45) / .4); }
+    else { const pe = trkPose(T, 1), q = Math.min(1, (t - A - dur) / Cn); ux = sx + pe.pf + 3.2 * q; uy = pe.ps * (1 - q * .4); bx = ux + .5; by = uy; mv = q < 1; beat = 1; if (t > A + dur + Cn) mv = false; }
+    if (beat) { dx = d0x - beat * .5; dy = -.35 * beat; fl = -1; if (DRB[k].fall > .2) down = beat > .6 ? 1 : 0; }
+    const cam = Math.max(sx, Math.min(ux, sx + 3.5)) + .6;
+    ctx.clearRect(0, 0, W, H);
+    for (let i = -2; i < 14; i++) { const x0 = X(i * 2 - 4, cam); ctx.fillStyle = (i & 1) ? '#2e8a40' : '#349848'; ctx.fillRect(x0, 0, M * 2 + 1, H); }
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(9, cam), 0); ctx.lineTo(X(9, cam), H); ctx.stroke();
+    const fig = (x, y, o) => ({ y, draw: () => drawFig(ctx, X(x, cam), Y(y), M * .62, o) });
+    const L = [fig(ux, uy, figOpts(look, kit, { num: (G && G.user && up() && up().num) || 10, phase: now / 90, moving: mv, sp: .8, fx, kick, back })),
+      fig(dx, dy, figOpts({ skin: 4, hair: 1, hairC: 0 }, okit, { num: 4, phase: now / 160, moving: beat > 0 && beat < 1, sp: .4, fx: fl, down: down ? 1 : 0, downS: down ? -1 : 0 })),
+      { y: by, draw: () => { const r = M * .13; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X(bx, cam), Y(by), r * 1.2, r * .45, 0, 0, 7); ctx.fill(); try { cnBall(ctx, X(bx, cam), Y(by, bz) - r, r, now / 80); } catch (e) { } } }];
+    L.sort((a, b) => a.y - b.y).forEach(i => { try { i.draw(); } catch (e) { } });
+    if (beat >= 1 && t < A + dur + Cn) { ctx.globalAlpha = Math.min(1, (t - A - dur) * 3); ctx.font = '900 34px ' + getComputedStyle(document.body).getPropertyValue('--display'); ctx.fillStyle = DRB[k].t === 2 ? '#ffd23f' : DRB[k].t === 1 ? '#62b6ff' : '#fff'; ctx.textAlign = 'center'; ctx.fillText('OLÉ!', W / 2, 46); ctx.globalAlpha = 1; }
+    DRB2RAF = requestAnimationFrame(frame);
+  };
+  DRB2RAF = requestAnimationFrame(frame);
 }
 /* ---------- AÇÕES ---------- */
 async function act(a, el) {

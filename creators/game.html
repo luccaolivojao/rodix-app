@@ -70,6 +70,7 @@ kbd{display:inline-block;min-width:24px;padding:3px 7px;border-radius:6px;backgr
 .qa-stk{border-radius:16px;overflow:hidden;background:#fff;color:#1b1b22;text-align:center}.qa-stk small{display:block;background:linear-gradient(90deg,#7b2ff7,#f107a3);color:#fff;font-weight:700;padding:6px}.qa-stk b{display:block;padding:12px 14px;font-size:17px;line-height:1.3}
 .qa-ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.qa-a{display:flex;flex-direction:column;gap:4px;text-align:left;border:2px solid var(--line2);background:rgba(255,255,255,.04);color:inherit;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit}.qa-a i{font-style:normal;font-weight:800;font-size:13px}.qa-a span{font-size:13px;line-height:1.3}.qa-a.th{border-color:#2a9d8f}.qa-a.tf{border-color:#ff9f1c}.qa-a.to{border-color:#f107a3}
 @media (max-width:640px){.qa-list,.qa-ans{grid-template-columns:1fr}}
+#pausefx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(4,8,14,.55);backdrop-filter:blur(2px);cursor:pointer}#pausefx[hidden]{display:none}#pausefx div{text-align:center;padding:18px 34px;border-radius:16px;background:rgba(10,14,22,.85);border:2px solid rgba(255,255,255,.15)}#pausefx b{display:block;font:900 clamp(34px,8vw,64px) var(--display);letter-spacing:.04em;color:#fff}#pausefx small{display:block;margin-top:4px;font-size:14px;color:#ffd23f;font-weight:700}
 </style>
 <style>
 /* Layout: estádio à noite — painéis escuros sobre gramado, um único acento cor de refletor; a partida ocupa a tela inteira */
@@ -1749,7 +1750,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=213;
+const RX_BUILD=214;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -2774,7 +2775,7 @@ Object.assign(NATIONS, {
 /* ---------- Definições ---------- */
 const COMPDEF = {
   UCL: { n: 'Champions League', kind: 'club', st: ['G', 'R16', 'QF', 'SF', 'F'], two: ['R16', 'QF', 'SF'], ng: 8 },
-  LIB: { n: 'Libertadores', kind: 'club', st: ['G', 'R16', 'QF', 'SF', 'F'], two: ['R16', 'QF', 'SF'], ng: 8 },
+  LIB: { n: 'Libertadores', kind: 'club', st: ['P', 'G', 'R16', 'QF', 'SF', 'F'], two: ['P', 'R16', 'QF', 'SF'], ng: 8 },
   SUD: { n: 'Copa Sul-Americana', kind: 'club', st: ['G', 'R16', 'QF', 'SF', 'F'], two: ['R16', 'QF', 'SF'], ng: 8 },
   ICC: { n: 'Copa Intercontinental', kind: 'club', st: ['PO', 'SF', 'F'], two: [], ng: 0 },
   ACL: { n: 'Champions da Ásia', kind: 'club', st: ['G', 'QF', 'SF', 'F'], two: ['QF', 'SF'], ng: 4 },
@@ -2838,8 +2839,8 @@ REGCOMPS.forEach(([n, co, names], i) => {
   COMPDEF[id] = { n, kind: 'club', dom: true, reg: true, home: true, co, lgs: [REGLG[co]], st, two: [], ng, names, sched };
   CLUB_COMPS.push(id); REGIDS.push(id);
 });
-const STAGE_N = { R64: '32-avos de final', PO: 'Primeira fase', G: 'Fase de grupos', R32: 'Dezesseis-avos', R16: 'Oitavas de final', QF: 'Quartas de final', SF: 'Semifinal', F: 'Final' };
-const CSCHED = { G: [2, 5, 9, 12, 15, 19], R16: [22, 24], QF: [26, 29], SF: [31, 33], F: [35] };
+const STAGE_N = { P: 'Pré-Libertadores', R64: '32-avos de final', PO: 'Primeira fase', G: 'Fase de grupos', R32: 'Dezesseis-avos', R16: 'Oitavas de final', QF: 'Quartas de final', SF: 'Semifinal', F: 'Final' };
+const CSCHED = { P: [0, 1], G: [2, 5, 9, 12, 15, 19], R16: [22, 24], QF: [26, 29], SF: [31, 33], F: [35] };
 const WCSCHED = { G: [0, 1, 2], R32: [3], R16: [4], QF: [5], SF: [6], F: [7] };
 const NATSCHED = { WC: WCSCHED, EUR: { G: [0, 1, 2], R16: [3], QF: [4], SF: [5], F: [6] }, COPA: { G: [0, 1, 2], QF: [3], SF: [4], F: [5] } };
 const NATTOURN = ['WC', 'EUR', 'COPA'];
@@ -2943,6 +2944,30 @@ function qualLIB(tables) {
   if (G.leagues.ARG1) { const ot = tables && tables.ARG1 ? tables.ARG1.map(r => r.c) : G.leagues.ARG1.clubs.slice().sort((a, b) => club(b).rep - club(a).rep); ids.push(...ot.slice(0, SA_SLOTS.ARG)); }
   for (const co in SA_SLOTS) { if (co === 'ARG' && G.leagues.ARG1) continue; const pool = Object.values(G.guests).filter(g => g.reg === 'SA' && g.co === co).sort((a, b) => (b.rep + randn() * 2) - (a.rep + randn() * 2)); ids.push(...pool.slice(0, SA_SLOTS[co]).map(g => g.id)); }
   return ids;
+}
+function qualLIB2(tables) {
+  const all = qualLIB(tables), pre = [], direct = [];
+  const brOrd = tables && tables.BRA1 ? tables.BRA1.map(r => r.c) : G.leagues.BRA1.clubs.slice().sort((a, b) => club(b).rep - club(a).rep);
+  brOrd.slice(0, 4).forEach(c => direct.push(c)); brOrd.slice(4, 6).forEach(c => pre.push(c));
+  const rest = all.filter(c => !brOrd.slice(0, 6).includes(c));
+  /* o último classificado de cada país entra pela pré; completa 8 com os mais fracos */
+  const byCo = {}; rest.forEach(c => { const e = ent(c), co = e.co || (G.clubs[c] ? LDEF[G.clubs[c].lg].co : '?'); (byCo[co] = byCo[co] || []).push(c); });
+  for (const co in byCo) { const L = byCo[co]; if (pre.length < 8 && L.length >= 2) pre.push(L.pop()); }
+  const rem = Object.values(byCo).flat().sort((a, b) => ent(b).rep - ent(a).rep); while (pre.length < 8 && rem.length > 28 - direct.length) pre.push(rem.pop());
+  direct.push(...rem.slice(0, 28 - direct.length));
+  if (direct.length < 28) { const used = new Set(all.concat(direct, pre)); const ex = []; if (G.leagues.ARG1) { const ot = tables && tables.ARG1 ? tables.ARG1.map(r => r.c) : G.leagues.ARG1.clubs.slice().sort((a, b) => club(b).rep - club(a).rep); ex.push(...ot.filter(c => !used.has(c)).slice(0, 2)); }
+    ex.push(...Object.values(G.guests || {}).filter(g => g.reg === 'SA' && !used.has(g.id)).sort((a, b) => b.rep - a.rep).map(g => g.id)); for (const c of ex) { if (direct.length >= 28) break; if (!used.has(c)) { direct.push(c); used.add(c); } } }
+  return { direct, pre: pre.slice(0, 8) };
+}
+function makeLIB(tables) {
+  const q = qualLIB2(tables); if (q.direct.length !== 28 || q.pre.length !== 8) return makeGroupComp('LIB', qualLIB(tables));
+  const comp = { id: 'LIB', season: seasonLabel('BRA1'), teams: q.direct.concat(q.pre), direct: q.direct, groups: [], matches: [], ties: [], stage: 'P', champ: null, nextM: 1, done: false, base: 0 };
+  const pr = q.pre.slice().sort((a, b) => ent(b).rep - ent(a).rep); for (let i = 0; i < 4; i++) mkTie(comp, 'P', pr[7 - i], pr[i]); return comp;
+}
+function libFormGroups(comp) {
+  const win = comp.ties.filter(t => t.st === 'P').map(t => t.win), t = makeGroupComp('LIB', comp.direct.concat(win));
+  comp.groups = t.groups; t.matches.forEach(m => { m.id = comp.nextM++; comp.matches.push(m); }); comp.stage = 'G';
+  try { const me = G.user && !G.mgr ? up().club : G.mgr ? G.mgr.club : null; const tie = comp.ties.find(x => x.st === 'P' && (x.a === me || x.b === me)); if (tie && me) addNews(tie.win === me ? 'Classificado! O ' + club(me).name + ' passou pela Pré-Libertadores e está na fase de grupos.' : 'O ' + club(me).name + ' caiu na Pré-Libertadores.', tie.win === me ? 'good' : 'bad'); } catch (e) { }
 }
 function topOf(lid, n, tables) { if (!G.leagues[lid]) return []; const o = tables && tables[lid] ? tables[lid].map(r => r.c) : G.leagues[lid].clubs.slice().sort((a, b) => club(b).rep - club(a).rep); return o.slice(0, n); }
 function guestPick(reg, slots) { const ids = []; for (const co in slots) { const pool = Object.values(G.guests).filter(g => g.reg === reg && g.co === co).sort((a, b) => (b.rep + randn() * 2) - (a.rep + randn() * 2)); ids.push(...pool.slice(0, slots[co]).map(g => g.id)); } return ids; }
@@ -3057,7 +3082,7 @@ function initComps(tables) {
   const keepQ = G.comps && G.comps.WCQ && !G.comps.WCQ.done ? G.comps.WCQ : null;
   G.comps = {};
   G.comps.UCL = makeGroupComp('UCL', qualUCL(tables));
-  G.comps.LIB = makeGroupComp('LIB', qualLIB(tables));
+  G.comps.LIB = makeLIB(tables);
   G.comps.SUD = makeGroupComp('SUD', qualSUD(tables, G.comps.LIB.teams));
   if (G.leagues.SAU1) G.comps.ACL = makeGroupComp('ACL', qualACL(tables));
   if (G.leagues.USA1) G.comps.CCC = makeGroupComp('CCC', qualCCC(tables));
@@ -3120,6 +3145,7 @@ function tieResolve(comp, t) {
   t.pk = aWin ? [w, l] : [l, w]; t.win = aWin ? t.a : t.b; return t.win;
 }
 function buildNext(comp) {
+  if (comp.stage === 'P' && comp.id === 'LIB') { libFormGroups(comp); return; }
   const sts = COMPDEF[comp.id].st; const ns = sts[sts.indexOf(comp.stage) + 1]; const ng = comp.groups.length;
   if (comp.stage === 'G' && ng === 1) { const t = groupTable(comp, 0); mkTie(comp, 'F', t[0].c, t[1].c); }
   else if (comp.stage === 'G') {
@@ -4053,7 +4079,7 @@ function applyClubTheme(neutral) {
   r.setProperty('--line', mix(26, '#262d30')); r.setProperty('--line2', mix(34, '#333b3e'));
   const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = c1;
 }
-function show(id) { if (id === 's-menu' || id === 's-hub') setTimeout(() => { try { if (curScreen === id && document.getElementById('modal').hidden) rxEvNotes(); } catch (e) { } }, 1200); if (typeof musicSync === 'function') setTimeout(() => { if (id === 's-match') musicStop(); else musicSync(); }, 0); const prev = curScreen; document.querySelectorAll('.screen').forEach(s => { const was = s.hidden; s.hidden = s.id !== id; if (!s.hidden && (was || s.id !== prev)) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); } }); curScreen = id; if (['s-menu', 's-diff', 's-club', 's-create'].includes(id)) applyClubTheme(true); else if (G && G.user && id !== 's-settings') applyClubTheme(); if (id !== 's-match') crowdStop(); if (id === 's-match') resizePitch(); if (prev && prev !== id) sfx('whoosh'); refreshMenuCoins(); }
+function show(id) { if (id !== 's-match') { const pf = document.getElementById('pausefx'); if (pf) pf.hidden = true; } if (id === 's-menu' || id === 's-hub') setTimeout(() => { try { if (curScreen === id && document.getElementById('modal').hidden) rxEvNotes(); } catch (e) { } }, 1200); if (typeof musicSync === 'function') setTimeout(() => { if (id === 's-match') musicStop(); else musicSync(); }, 0); const prev = curScreen; document.querySelectorAll('.screen').forEach(s => { const was = s.hidden; s.hidden = s.id !== id; if (!s.hidden && (was || s.id !== prev)) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); } }); curScreen = id; if (['s-menu', 's-diff', 's-club', 's-create'].includes(id)) applyClubTheme(true); else if (G && G.user && id !== 's-settings') applyClubTheme(); if (id !== 's-match') crowdStop(); if (id === 's-match') resizePitch(); if (prev && prev !== id) sfx('whoosh'); refreshMenuCoins(); }
 function modal(html) { const was = $('#modal').hidden; $('#modal-box').classList.remove('wide', 'xmbox'); $('#modal-box').innerHTML = html; $('#modal').hidden = false; if (was) sfx('open'); }
 function closeModal() { $('#modal').hidden = true; }
 function contrast(hex) { const h = hex.replace('#', ''); const r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#111' : '#fff'; }
@@ -10185,12 +10211,12 @@ function vClub() {
   return head(esc(c.name), `<span class="chip">${pos}º na ${esc(LDEF[c.lg].n)}</span>`) + `<div class="grid2"><div class="card row" style="gap:14px">${badge(c, 64)}<dl class="kv" style="flex:1"><dt>Liga</dt><dd>${esc(LDEF[c.lg].n)}</dd><dt>Reputação</dt><dd>${c.rep}/100</dd><dt>Força do time titular</dt><dd>${Math.round(clubStr(c.id))}</dd><dt>Seu papel</dt><dd>${userStatus().t}</dd></dl></div><div class="card"><span class="lbl">Títulos</span><p style="margin:6px 0 0">${esc(tt)}</p></div></div>
   <div class="card" style="margin-top:14px"><span class="lbl">Elenco (${c.sq.length})</span><div class="tblw"><table><thead><tr><th>Pos</th><th>Nome</th><th class="r">Idade</th><th class="r">OVR</th><th class="r">J</th><th class="r">G</th><th class="r">A</th><th class="r">Nota</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
-const QCOL = { UCL: '#6aa8ff', LIB: '#2ee6a6', SUD: '#ffab5e', ACL: '#ff7a7a', CCC: '#c39bff' };
-const QTAG = { UCL: ['UCL', 'Champions League'], LIB: ['LIB', 'Libertadores'], SUD: ['SUL', 'Copa Sul-Americana'], ACL: ['ACL', 'Champions da Ásia'], CCC: ['CCC', 'Copa Concacaf'] };
+const QCOL = { UCL: '#6aa8ff', LIB: '#2ee6a6', PRE: '#9be7c9', SUD: '#ffab5e', ACL: '#ff7a7a', CCC: '#c39bff' };
+const QTAG = { UCL: ['UCL', 'Champions League'], LIB: ['LIB', 'Libertadores'], PRE: ['PRÉ', 'Pré-Libertadores'], SUD: ['SUL', 'Copa Sul-Americana'], ACL: ['ACL', 'Champions da Ásia'], CCC: ['CCC', 'Copa Concacaf'] };
 /* vagas continentais por posição na tabela: [de, até, copa] */
 function qualZones(lid) {
   const z = []; if (UCL_SLOTS[lid]) z.push([1, UCL_SLOTS[lid], 'UCL']);
-  if (lid === 'BRA1') { z.push([1, 6, 'LIB'], [7, 12, 'SUD']); }
+  if (lid === 'BRA1') { z.push([1, 4, 'LIB'], [5, 6, 'PRE'], [7, 12, 'SUD']); }
   if (lid === 'ARG1') { z.push([1, SA_SLOTS.ARG, 'LIB'], [SA_SLOTS.ARG + 1, SA_SLOTS.ARG + 6, 'SUD']); }
   if (lid === 'SAU1') z.push([1, 4, 'ACL']);
   if (lid === 'USA1') z.push([1, 5, 'CCC']);
@@ -10230,6 +10256,7 @@ function vCompCup(id, sel) {
   const nm = x => esc(ent(x).name);
   if (compState.sub === 'champs') { const h = G.champions[id] || []; body = h.length ? `<div class="tblw"><table><thead><tr><th>Edição</th><th>Campeão</th></tr></thead><tbody>${h.map(x => `<tr><td>${esc(x.s)}</td><td>${esc(x.name)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Os campeões aparecem aqui ao fim de cada edição.</p>'; }
   else if (!comp) body = `<p class="mut">${id === 'WC' ? 'A próxima Copa do Mundo (48 seleções) acontece no fim da temporada 2029/30 e depois a cada 4 anos.' : id === 'EUR' ? 'A Eurocopa (24 seleções) acontece no fim das temporadas 2027/28, 2031/32… A Copa América vem junto, no mesmo ano.' : id === 'COPA' ? 'A Copa América (10 sul-americanas + 6 convidadas da Concacaf) acontece no fim das temporadas 2027/28, 2031/32…' : id === 'WCQ' ? 'As Eliminatórias da Copa do Mundo começam na temporada 2027/28 e duram duas temporadas, nas Datas FIFA.' : id === 'CWC' ? 'O Mundial de Clubes (32 clubes) acontece no fim das temporadas 2028/29, 2032/33… com os campeões e os melhores das competições continentais.' : 'Sem edição em andamento.'}</p>`;
+  else if (compState.sub === 'groups' && !comp.groups.length) body = `<p class="mut">${tr('Os grupos são sorteados depois da Pré-Libertadores. Veja os confrontos na aba do mata-mata.')}</p>`;
   else if (compState.sub === 'groups') {
     body = `<div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">${comp.groups.map((g, gi) => `<div class="card stack" style="gap:6px"><span class="lbl">${comp.q ? esc(comp.gn[gi]) : 'Grupo ' + String.fromCharCode(65 + gi)}</span><table><thead><tr><th></th><th>Time</th><th class="r">J</th><th class="r">SG</th><th class="r">Pts</th></tr></thead><tbody>${groupTable(comp, gi).map((r, i) => `<tr class="${i < (comp.q ? WCQ_CONF[comp.gc[gi]].adv : 2) ? 'zone-ch' : ''} ${r.c === mine ? 'me' : ''}"><td>${i + 1}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${badge(ent(r.c), 16)}${nm(r.c)}</span></td><td class="r">${r.p}</td><td class="r">${r.gd}</td><td class="r"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`).join('')}</div><p class="fine">${id === 'WCQ' ? 'Os primeiros de cada grupo se classificam (verde); alguns segundos colocados também, pelos melhores índices da confederação. EUA, México e Canadá entram como anfitriões. Jogos nas Datas FIFA.' : id === 'WC' ? 'Avançam os 2 primeiros de cada grupo e os 8 melhores terceiros.' : id === 'EUR' ? 'Avançam os 2 primeiros de cada grupo e os 4 melhores terceiros.' : 'Avançam os 2 primeiros de cada grupo. Rodadas nas semanas ' + weeksFor(comp, 'G').map(w => w + 1).join(', ') + '.'}</p>`;
   } else {
@@ -10843,7 +10870,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 213. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 214. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -12133,7 +12160,8 @@ function kbAimDraw(ctx, X, Y) {
   if (kind === 'shot') drawAimLine(ctx, X, Y, shotDir(), p, 'shot');
   else { const dir = kbDir() || [u.fx || 1, u.fy || 0]; const m = snapMate(dir) || snapMate(dir, 1); const d2 = m ? (() => { const vx = m.x - u.x, vy = m.y - u.y, L = Math.hypot(vx, vy); return [vx / L, vy / L]; })() : dir; drawAimLine(ctx, X, Y, d2, p, kind === 'lob' ? 'lob' : 'pass'); }
 }
-function togglePause() { if (REP || VAR2) return; if (!MU || curScreen !== 's-match' || MU.phase === 'post') return; MU.paused = !MU.paused; $('#banner').textContent = MU.paused ? 'Pausado' : ''; }
+function togglePause() { if (REP || VAR2) return; if (!MU || curScreen !== 's-match' || MU.phase === 'post') return; MU.paused = !MU.paused; $('#banner').textContent = ''; pauseFx(MU.paused); }
+function pauseFx(on) { let el = document.getElementById('pausefx'); if (!el) { el = document.createElement('div'); el.id = 'pausefx'; el.innerHTML = `<div><b>${tr('JOGO PAUSADO')}</b><small>${tr('Toque para continuar')}</small></div>`; el.onclick = () => { if (MU && MU.paused) togglePause(); }; document.body.appendChild(el); } el.hidden = !on; }
 document.addEventListener('keydown', e => {
   if (curScreen !== 's-match' || !MU || !$('#modal').hidden) return;
   if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); e.preventDefault(); return; }

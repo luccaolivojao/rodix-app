@@ -1738,7 +1738,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=206;
+const RX_BUILD=207;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -2249,9 +2249,10 @@ function weeklyTick() {
   if (rnd() < 0.02) { const all = Object.keys(G.players); for (let i = 0; i < 6; i++) { const q = G.players[pick(all)]; if (q && !q.u) q.inj = ri(1, 4); } }
   G.offers = G.offers.filter(o => o.exp > G.week);
   const w = G.week + 1;
-  if (w === WINTER_WINDOW[0]) genOffers('window');
+  if (w === WINTER_WINDOW[0] && G.user.preDeal) { const w0 = G.week; G.week = w; try { preDealRun(); } catch (e) { } G.week = w0; }
+  if (w === WINTER_WINDOW[0] && !G.user.preDeal) genOffers('window');
   /* interesse de outros clubes ao longo da temporada: quem joga bem recebe propostas fora da janela */
-  try { const pp = up(), uu = G.user, pf = uu.season.ap ? uu.season.rsum / uu.season.ap : 6.3; if (!G.mgr && pp.club && !uu.retired && w > 3 && w % 4 === 1 && uu.season.ap >= 3 && pf >= 6.7 && G.offers.filter(o => o.type === 'transfer' && !o.dream).length < 2 && rnd() < clamp(.25 + (pf - 6.7) * .5, .25, .8) * pnClauseMul()) { const n0 = G.offers.length; genOffers('rumor'); G.offers.slice(n0).forEach(o => { if (o.type === 'transfer') o.exp = G.week + 5; }); if (G.offers.length > n0) addNews('Outros clubes estão de olho em você: chegaram propostas novas!', 'good'); } } catch (e) { }
+  try { const pp = up(), uu = G.user, pf = uu.season.ap ? uu.season.rsum / uu.season.ap : 6.3; if (!G.mgr && pp.club && !uu.retired && !uu.preDeal && w > 3 && w % 4 === 1 && uu.season.ap >= 3 && pf >= 6.7 && G.offers.filter(o => o.type === 'transfer' && !o.dream).length < 2 && rnd() < clamp(.25 + (pf - 6.7) * .5, .25, .8) * pnClauseMul()) { const n0 = G.offers.length; genOffers('rumor'); G.offers.slice(n0).forEach(o => { if (o.type === 'transfer') o.exp = G.week + 5; }); if (G.offers.length > n0) addNews('Outros clubes estão de olho em você: chegaram propostas novas!', 'good'); } } catch (e) { }
   if (!p.club && G.offers.length < 2) genOffers('free');
   if ((w === 12 || w === 26) && p.club && !u.loan && u.contract.years <= 1 && !u.renewOffered) renewalCheck();
 }
@@ -2318,8 +2319,13 @@ function moveClub(p, toId) {
   if (p.club) { const c = club(p.club); c.sq = c.sq.filter(id => id !== p.id); }
   p.club = toId; if (toId) club(toId).sq.push(p.id);
 }
-function acceptOffer(oid) {
+function trWinOpen() { return G.week <= 1 || (G.week >= WINTER_WINDOW[0] && G.week <= WINTER_WINDOW[1]); }
+function trNextWin() { return G.week < WINTER_WINDOW[0] ? 'semana ' + (WINTER_WINDOW[0] + 1) : 'pré-temporada'; }
+/* acordo fechado fora da janela: o jogador só se apresenta quando a janela abrir */
+function preDealRun() { const u = G.user; if (!u || !u.preDeal || G.mgr) return; const d = u.preDeal; u.preDeal = null; if (!club(d.club) || up().club === d.club) return; d.id = 'o' + (G.records.nextId++); d.exp = G.week + 2; G.offers = G.offers.filter(o => o.club !== d.club); G.offers.push(d); const t = acceptOffer(d.id, 1); if (t && u.contract && t !== 'loan') { if (d.role) u.contract.role = d.role; if (d.cl) u.contract.cl = d.cl; } addNews('A janela abriu: você se apresentou ao ' + club(d.club).name + '.', 'good'); }
+function acceptOffer(oid, force) {
   const o = G.offers.find(x => x.id === oid); if (!o) return null; const p = up(), u = G.user; const from = p.club ? club(p.club) : null; const to = club(o.club);
+  if (!force && o.type !== 'renew' && p.club && !trWinOpen()) { u.preDeal = Object.assign({}, o); G.offers = []; u.requested = false; addNews('Acordo fechado com o ' + to.name + '. Você se apresenta quando a janela de transferências abrir (' + trNextWin() + ').', 'good'); return 'pre'; }
   if (o.type === 'renew') { u.contract = { club: to.id, years: o.years, wage: o.wage, since: G.season }; u.renewOffered = false; G.offers = G.offers.filter(x => x.id !== oid); addNews('Contrato renovado até ' + (G.season + o.years) + ' por ' + money(o.wage) + '/sem.', 'good'); try { d2Queue({ k: 'sign', club: to.id, wage: o.wage, years: o.years, renew: true }); } catch (e) { } return 'renew'; }
   // troca: clube comprador cede seu jogador mais fraco da posição ao antigo clube
   const out = to.sq.map(pl).filter(q => q && !q.u && q.pos === p.pos).sort((a, b) => a.ovr - b.ovr)[0];
@@ -2470,7 +2476,8 @@ function endSeason() {
   initComps(tables);
   try { lgSeasonMoves(); } catch (e) { }
   strCache.key = '';
-  if (!me.club) genOffers('free'); else { genOffers('summer'); if (u.contract.years <= 1) renewalCheck(); }
+  if (G.user && G.user.preDeal) { try { preDealRun(); } catch (e) { } }
+  if (!me.club) genOffers('free'); else if (!G.user.preDeal) { genOffers('summer'); if (u.contract.years <= 1) renewalCheck(); }
   if (me.age >= 41) u.forcedRetire = true;
   sum.ovr = me.ovr; sum.age = me.age;
   sum.titles = u.trophies.slice(t0);
@@ -4424,7 +4431,7 @@ const RXEV = [
   { k: 'hair2', d: '2027-01-14', t: 'Novos cabelos', it: ['Cabelos novos para escolher no seu jogador', 'Todos os cabelos foram redesenhados'] },
   { k: 'clubmk', d: '2027-01-16', t: 'Criação de clubes', it: ['No modo técnico, crie o seu clube com nome, cores e escudo', 'Importe o seu próprio escudo ou use um escudo genérico', 'Com o Editor de Clube você tem opções avançadas'] },
   { k: 'galctl', d: '2027-01-19', t: 'Nova Galeria, Controles e Ajustes', it: ['Galeria com sala de troféus, prêmios, placas e números de todas as carreiras', 'Controles com prévia ao vivo dos botões, teclado e toque', 'Ajustes organizados por seção: Geral, Partidas, Carreira e Dados'] },
-  { k: 'drb2', d: '2027-01-20', t: 'Nova tela de dribles', it: ['Veja cada drible feito pelo seu jogador, como na partida', 'Escolha os 4 dribles em uso com um toque', 'Libere os novos com Coins'] },
+  { k: 'drb2', d: '2027-01-19', t: 'Nova tela de dribles', it: ['Veja cada drible feito pelo seu jogador, como na partida', 'Escolha os 4 dribles em uso com um toque', 'Libere os novos com Coins'] },
 ];
 function rxEvT(d, endOfDay) { return Date.parse(d + (endOfDay ? 'T23:59:59-03:00' : 'T00:00:00-03:00')); }
 function rxEvOn(k) { const e = RXEV.find(x => x.k === k); if (!e) return false; if (typeof CREATOR !== 'undefined' && CREATOR) return true; const now = Date.now(); return now >= rxEvT(e.d) && (!e.end || now <= rxEvT(e.end, true)); }
@@ -6248,7 +6255,7 @@ function drmPickModal() {
   const cos = [...new Set(LEAGUE_DEFS.map(l => l.co))], lgs = LEAGUE_DEFS.filter(l => l.co === DRMP.co && G.leagues[l.id]); if (!DRMP.lg || !lgs.find(l => l.id === DRMP.lg)) DRMP.lg = lgs[0].id;
   const clubs = G.leagues[DRMP.lg].clubs.map(club).sort((a, b) => b.rep - a.rep), cur = drmCurClub(), d = drmObj();
   setTimeout(() => { try { $('#modal-box').classList.add('wide'); } catch (e) { } }, 0);
-  modal(`<h2>${G.mgr ? 'Clube que você quer treinar' : 'Clube dos sonhos'}</h2><p class="mut" style="margin:0 0 10px">${G.mgr ? 'A diretoria desse clube vai acompanhar os seus resultados. Se gostar do trabalho, ela te chama.' : 'Os olheiros desse clube vão aparecer em alguns dos seus jogos. Se gostarem do que virem, fazem uma proposta.'}</p>
+  modal(`<h2>${G.mgr ? 'Clube que você quer treinar' : 'Clube dos sonhos'}</h2><p class="mut" style="margin:0 0 10px">${G.mgr ? 'A diretoria desse clube vai acompanhar os seus resultados. Se gostar do trabalho, ela te chama.' : 'Os olheiros desse clube vão aparecer em alguns dos seus jogos. Eles assistem a pelo menos 5 jogos e só fazem proposta se você jogar no nível do clube, com boas notas até o fim.'}</p>
   <div class="tabs">${cos.map(co => `<button data-act="drm-co" data-v="${co}" aria-pressed="${co === DRMP.co}">${esc(NATIONS[co].n)}</button>`).join('')}</div>
   <div class="tabs" style="margin-top:6px">${lgs.map(l => `<button data-act="drm-lg" data-v="${l.id}" aria-pressed="${l.id === DRMP.lg}">${esc(l.n)}</button>`).join('')}</div>
   <div class="clubgrid" style="margin-top:8px;max-height:46vh;overflow:auto">${clubs.map(c => `<button class="clubcard" data-act="drm-set" data-v="${c.id}" aria-pressed="${d && d.club === c.id}" ${c.id === cur ? 'disabled' : ''}>${badge(c, 32)}<div><b>${esc(c.name)}</b><small>Elenco ${Math.round(clubAvg(c.id))} OVR</small></div></button>`).join('')}</div>
@@ -6259,39 +6266,40 @@ function drmSet(cid) {
   closeModal(); toast((G.mgr ? 'A diretoria do ' : 'Os olheiros do ') + club(cid).name + ' vão acompanhar você.'); try { saveGame(true); renderHub(); } catch (e) { }
 }
 function drmClear() { if (G.mgr) G.mgr.dream = null; else G.user.dream = null; closeModal(); try { saveGame(true); renderHub(); } catch (e) { } }
-function drmNeed(cid) { /* nota média exigida: clubes maiores pedem mais */ const p = up(), gap = clubAvg(cid) - p.ovr; return Math.round(clamp(6.75 + gap * .06, 6.4, 7.8) * 10) / 10; }
+function drmNeed(cid) { /* nota média exigida: clubes maiores pedem mais */ const p = up(), gap = clubAvg(cid) - p.ovr, cur = p.club ? club(p.club) : null, rg = Math.max(0, club(cid).rep - (cur ? cur.rep : 30)); return Math.round(clamp(7.0 + gap * .09 + rg * .008, 6.9, 8.4) * 10) / 10; }
 function drmCard() {
   if (!G || (G.user && G.user.retired)) return ''; const d = drmObj(), mg = !!G.mgr;
   if (!d) return `<div class="card drm"><div class="drm-ic">${ico('star', 26)}</div><div style="flex:1;min-width:0"><b>${mg ? 'Clube que você quer treinar' : 'Clube dos sonhos'}</b><p class="mut" style="margin:2px 0 0;font-size:14px">${mg ? 'Escolha um clube. A diretoria dele vai acompanhar seus resultados e pode te chamar.' : 'Escolha para onde você quer ir. Os olheiros vão te assistir e, se gostarem, fazem proposta.'}</p></div><button class="btn pri sm" data-act="drm-pick">Escolher</button></div>`;
-  const c = club(d.club), n = d.obs.length, need = mg ? 4 : 3; const paused = d.pause && d.pause > absWk();
-  const avg = n ? d.obs.reduce((s, x) => s + x, 0) / n : 0; const tgt = mg ? (c.rep > (club(G.mgr.club).rep || 50) + 30 ? 2.4 : 2) : drmNeed(d.club);
+  const c = club(d.club), n = d.obs.length, need = mg ? 5 : 5; const paused = d.pause && d.pause > absWk();
+  const avg = n ? d.obs.reduce((s, x) => s + x, 0) / n : 0; const tgt = mg ? (c.rep > (club(G.mgr.club).rep || 50) + 30 ? 2.5 : 2.2) : drmNeed(d.club);
   const st = d.done ? (mg ? 'Convite enviado! Veja as propostas de emprego.' : 'Proposta enviada! Veja em Transferências.') : paused ? (mg ? 'A diretoria ainda não se convenceu. Volta a observar em ' : 'Os olheiros não se convenceram. Voltam em ') + (d.pause - absWk()) + ' semana(s).' : n ? (mg ? 'Jogos observados: ' : 'Jogos observados: ') + n + '/' + need : (mg ? 'A diretoria ainda não assistiu aos seus jogos.' : 'Os olheiros ainda não apareceram nos seus jogos.');
   return `<div class="card drm" style="--tc:${c.c1}">${badge(c, 46)}<div style="flex:1;min-width:0"><span class="lbl">${mg ? 'Clube que você quer treinar' : 'Clube dos sonhos'}</span><b style="display:block;font-size:20px">${esc(c.name)}</b><small class="mut">${esc(st)}</small>${n && !d.done ? `<div class="drm-bar"><i style="width:${Math.min(100, avg / (mg ? 3 : 10) * 100)}%"></i><em style="left:${Math.min(100, tgt / (mg ? 3 : 10) * 100)}%"></em></div><small class="fine">${mg ? 'Média de pontos ' + avg.toFixed(2).replace('.', ',') + ' · eles querem ' + String(tgt).replace('.', ',') : 'Sua nota ' + avg.toFixed(1).replace('.', ',') + ' · eles querem ' + String(tgt).replace('.', ',')}</small>` : ''}</div><button class="btn sm" data-act="drm-pick">Trocar</button></div>`;
 }
 function drmAfterPlayer(MC, rating, mins) {
   const u = G.user, d = drmObj(), p = up(); if (!d || G.mgr || d.done || !mins || !['league', 'cup'].includes(MC.kind) || p.club === d.club) return;
   if (d.pause && d.pause > absWk()) return; const c = club(d.club);
-  const watching = MC.teams.some(t => t.key === d.club) || rnd() < .4; if (!watching) return;
+  const watching = MC.teams.some(t => t.key === d.club) || rnd() < .3; if (!watching) return;
   d.obs.push(Math.round(rating * 10) / 10); const need = drmNeed(d.club), avg = d.obs.reduce((s, x) => s + x, 0) / d.obs.length;
   addNews('Olheiros do ' + c.name + ' assistiram ao seu jogo. Nota ' + rating.toFixed(1) + '.', '');
   setTimeout(() => { try { toast('👀 Olheiros do ' + c.name + ' estavam no estádio: nota ' + rating.toFixed(1) + '.'); } catch (e) { } }, 1600);
-  if (d.obs.length < 3) return;
-  if (avg >= need && p.ovr >= clubAvg(d.club) - 9) {
+  if (d.obs.length < 5) return;
+  const recent = d.obs.slice(-3).reduce((s, x) => s + x, 0) / 3;
+  if (avg >= need && recent >= need - .2 && p.ovr >= clubAvg(d.club) - 5 && rnd() < clamp(.6 + (avg - need) * .8, .4, .95)) {
     const fee = p.club ? Math.round(valueOf(p) * rf(1, 1.3) / 1e4) * 1e4 : 0, wage = Math.round(wageFor(p.ovr, c.rep) * rf(1, 1.2) / 10) * 10;
     G.offers = G.offers.filter(o => o.club !== d.club); G.offers.push({ id: 'o' + (G.records.nextId++), club: d.club, type: p.club ? 'transfer' : 'free', fee, wage, years: ri(3, 5), exp: G.week + 6, neg: 0, dream: 1 }); d.done = absWk() + 1;
     try { const n0 = G.offers.length; genOffers(p.club ? 'rumor' : 'free'); G.offers = G.offers.filter((o, i) => i < n0 || o.club !== d.club); G.offers.slice(n0).forEach(o => o.exp = G.week + 6); if (G.offers.length > n0) addNews('Depois do interesse do ' + c.name + ', outros clubes também fizeram proposta.', 'good'); } catch (e) { }
     addNews('Os olheiros aprovaram: o ' + c.name + ' fez uma proposta por você!', 'good'); try { socPost('cro', 'Bastidores: o ' + c.name + ' fez proposta oficial por ' + fullName(p) + ' depois de observá-lo em ' + d.obs.length + ' jogos.', { mul: 2 }); } catch (e) { }
     setTimeout(() => { try { modal(`<h2>${ico('star', 22)} O ${esc(c.name)} quer você!</h2><div class="row" style="gap:12px;align-items:center;margin:6px 0 10px">${badge(c, 56)}<p style="margin:0">Os olheiros gostaram do que viram (nota média ${avg.toFixed(1).replace('.', ',')}). A proposta está em Transferências e vale por 6 semanas.</p></div><div class="row"><button class="btn pri" data-act="drm-see">Ver proposta</button><button class="btn ghost" data-act="close-modal">Depois</button></div>`); } catch (e) { } }, 2600);
-  } else if (d.obs.length >= 4) {
-    d.obs = []; d.pause = absWk() + 8; addNews('Os olheiros do ' + c.name + ' não se convenceram. Eles voltam em 8 semanas.', 'bad');
+  } else if (d.obs.length >= 7 || (d.obs.length >= 5 && avg < need - .3)) {
+    d.obs = []; d.pause = absWk() + 10; addNews('Os olheiros do ' + c.name + ' não se convenceram. Eles voltam em 10 semanas.', 'bad');
   }
 }
 function drmAfterMgr(gf, ga) {
   const M = G.mgr, d = drmObj(); if (!M || !d || d.done || M.club === d.club || M.sacked) return; if (d.pause && d.pause > absWk()) return;
   if (rnd() > .55) return; const c = club(d.club), pts = gf > ga ? 3 : gf === ga ? 1 : 0; d.obs.push(pts);
   addNews('A diretoria do ' + c.name + ' acompanhou o seu jogo (' + gf + ' × ' + ga + ').', '');
-  if (d.obs.length < 4) return; const avg = d.obs.reduce((s, x) => s + x, 0) / d.obs.length, tgt = c.rep > (club(M.club).rep || 50) + 30 ? 2.4 : 2;
-  if (avg >= tgt && M.conf >= 50) { M.jobOff = (M.jobOff || []).filter(o => o.club !== d.club); M.jobOff.push({ club: d.club, until: absWk() + 6, dream: 1 }); d.done = absWk() + 1; addNews('O ' + c.name + ' quer você como técnico!', 'good'); setTimeout(() => { try { toast('O ' + c.name + ' quer você como técnico! Veja as propostas de emprego.'); } catch (e) { } }, 1500); }
+  if (d.obs.length < 5) return; const avg = d.obs.reduce((s, x) => s + x, 0) / d.obs.length, tgt = c.rep > (club(M.club).rep || 50) + 30 ? 2.5 : 2.2;
+  if (avg >= tgt && M.conf >= 60) { M.jobOff = (M.jobOff || []).filter(o => o.club !== d.club); M.jobOff.push({ club: d.club, until: absWk() + 6, dream: 1 }); d.done = absWk() + 1; addNews('O ' + c.name + ' quer você como técnico!', 'good'); setTimeout(() => { try { toast('O ' + c.name + ' quer você como técnico! Veja as propostas de emprego.'); } catch (e) { } }, 1500); }
   else if (d.obs.length >= 6) { d.obs = []; d.pause = absWk() + 6; addNews('A diretoria do ' + c.name + ' não se convenceu. Volta a observar em 6 semanas.', 'bad'); }
 }
 /* ================= Dribles: básicos grátis, intermediários e avançados com Coins ================= */
@@ -6669,7 +6677,7 @@ function pnAfter(o) {
 }
 function pnClose(o, wage) {
   const u = G.user, renew = o.type === 'renew'; o.wage = wage; o.years = PN.yrs; const st = Object.assign({}, PN);
-  const t = acceptOffer(o.id); if (u.contract) { u.contract.role = st.role; u.contract.cl = st.cl; u.contract.wage = wage; u.contract.years = st.yrs; }
+  const t = acceptOffer(o.id); if (t === 'pre') Object.assign(u.preDeal, { wage, years: st.yrs, role: st.role, cl: st.cl }); else if (u.contract) { u.contract.role = st.role; u.contract.cl = st.cl; u.contract.wage = wage; u.contract.years = st.yrs; }
   if (st.role === 'tit') u.trust = clamp((u.trust || 35) + (renew ? 10 : 25), 0, 100); else if (st.role === 'rot') u.trust = clamp((u.trust || 35) + (renew ? 5 : 12), 0, 100);
   if (st.bonus) { try { d2Pay(st.bonus, tr('Luvas')); } catch (e) { } }
   PN = null; saveGame(true); try { sfx('fanfare'); } catch (e) { }
@@ -10102,7 +10110,7 @@ function clubInfo(cid) {
   <div style="margin:12px 0">${tbl}</div><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 function vMarket() {
-  const p = up(), u = G.user; const inWin = G.week >= WINTER_WINDOW[0] && G.week <= WINTER_WINDOW[1];
+  const p = up(), u = G.user; const inWin = trWinOpen(); const preC = u.preDeal && club(u.preDeal.club);
   const offers = G.offers.map(o => { const c = club(o.club); const L = LDEF[c.lg]; const tn = { transfer: 'Transferência', loan: 'Empréstimo (1 temporada)', free: 'Jogador livre', renew: 'Renovação de contrato' }[o.type];
     return `<div class="card stack" style="gap:10px"><div class="row clk" style="gap:12px;cursor:pointer" data-act="club-info" data-id="${c.id}" role="button" tabindex="0">${badge(c, 44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${esc(c.name)}</b><div class="mut" style="font-size:13px">${clubLine(c.id)}</div><div class="mut" style="font-size:13px">elenco ${Math.round(clubAvg(c.id))} · ${o.type === 'renew' ? 'seu clube' : expectedRole(p, c.id)} · <u>ver clube</u></div></div><span class="chip acc">${tn}</span></div>
     <dl class="kv"><dt>Taxa</dt><dd>${o.fee ? money(o.fee) : '—'}</dd><dt>Salário</dt><dd>${money(o.wage)}/sem.</dd><dt>Duração</dt><dd>${o.years} temporada(s)</dd><dt>Válida até</dt><dd>semana ${o.exp}</dd>${o.type === 'loan' ? `<dt>Cláusula</dt><dd>${o.clause && p.club ? 'Não pode enfrentar o ' + esc(club(p.club).name) : 'Nenhuma'}</dd><dt>Opção de compra</dt><dd>${o.buy ? money(o.buy) + ' ao fim do empréstimo' : 'Não'}</dd>` : ''}${o.buyOpt ? '<dt>Origem</dt><dd>Opção de compra do empréstimo</dd>' : ''}</dl>
@@ -10110,7 +10118,8 @@ function vMarket() {
   const log = G.tlog.slice(0, 25).map(t => `<tr class="${t.u ? 'me' : ''}"><td>${esc(t.s)}</td><td>${esc(t.name)}</td><td>${esc(t.from)}</td><td>${esc(t.to)}</td><td class="r">${t.fee ? money(t.fee) : 'livre'}</td></tr>`).join('');
   return head('Transferências', p.club && !u.loan ? `<button class="btn" data-act="req-transfer" ${u.requested ? 'disabled' : ''}>${u.requested ? 'Pedido de saída feito' : 'Pedir para ser negociado'}</button>` : '') + `
   <div class="grid2"><div class="card"><dl class="kv"><dt>Valor de mercado</dt><dd>${money(valueOf(p))}</dd><dt>Contrato atual</dt><dd>${p.club ? esc(club(u.contract.club) ? club(u.contract.club).name : '') + ' · ' + u.contract.years + ' temp.' : 'Livre'}</dd><dt>Salário</dt><dd>${money(u.contract.wage)}/sem.</dd>${u.contract.role && u.contract.role !== 'any' ? `<dt>${tr('Papel no elenco')}</dt><dd>${tr(PN_ROLE.find(r => r[0] === u.contract.role)[1])}</dd>` : ''}${u.contract.cl ? `<dt>${tr('Multa rescisória')}</dt><dd>${tr(PN_CL.find(r => r[0] === u.contract.cl)[1])}</dd>` : ''}<dt>Janela</dt><dd>${inWin ? '<span class="good">Aberta</span>' : 'Fechada · próxima na semana ' + (G.week < WINTER_WINDOW[0] ? WINTER_WINDOW[0] + 1 : 'pré-temporada')}</dd></dl></div>
-  <div class="card"><p style="margin:0" class="mut">Clubes observam seu desempenho, idade, potencial e valor. Propostas chegam na janela do meio da temporada e na pré-temporada; renovações aparecem quando falta 1 ano de contrato. Ao recusar um aumento, o clube pode desistir.</p></div></div>
+  <div class="card"><p style="margin:0" class="mut">Clubes observam seu desempenho, idade, potencial e valor. Propostas chegam na janela do meio da temporada e na pré-temporada. Se você aceitar uma proposta com a janela fechada, só se apresenta ao novo clube quando ela abrir; renovações aparecem quando falta 1 ano de contrato. Ao recusar um aumento, o clube pode desistir.</p></div></div>
+  ${preC ? `<div class="card drm" style="margin-top:14px;--tc:${preC.c1}">${badge(preC, 46)}<div style="flex:1;min-width:0"><span class="lbl">${tr('Acordo fechado')}</span><b style="display:block;font-size:20px">${esc(preC.name)}</b><small class="mut">${tr('Você se apresenta quando a janela abrir')} (${trNextWin()}). ${tr('Até lá, continua jogando pelo seu clube.')}</small></div></div>` : ''}
   <div style="margin-top:14px">${drmCard()}</div><h3 style="margin:18px 0 10px;font-size:22px">Propostas (${G.offers.length})</h3>${offers ? `<div class="grid2">${offers}</div>` : '<div class="card mut">Nenhuma proposta no momento.</div>'}
   <h3 style="margin:18px 0 10px;font-size:22px">Movimentações no mundo</h3><div class="card"><div class="tblw"><table><thead><tr><th>Temp.</th><th>Jogador</th><th>De</th><th>Para</th><th class="r">Valor</th></tr></thead><tbody>${log || '<tr><td colspan="5" class="mut">As transferências entre clubes acontecem a cada fim de temporada.</td></tr>'}</tbody></table></div></div>`;
 }
@@ -10641,7 +10650,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 206. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 207. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11523,7 +11532,7 @@ async function act(a, el) {
     case 'club-info': clubInfo(el.dataset.id); break;
     case 'tut-next': if (TUT) { if (TUT.i < TUT.steps.length - 1) { TUT.i++; tutRender(); } else tutEnd(); } break;
     case 'tut-skip': if (TUT) { if (TUT.kind === 'hub') CFG.tutMatch = true; tutEnd(); } break;
-    case 'acc-off': { const t = acceptOffer(el.dataset.id); await saveGame(true); renderHub(); toast(t === 'renew' ? 'Contrato renovado.' : 'Acordo fechado! Bem-vindo ao novo clube.'); break; }
+    case 'acc-off': { const t = acceptOffer(el.dataset.id); await saveGame(true); renderHub(); toast(t === 'renew' ? 'Contrato renovado.' : t === 'pre' ? 'Acordo fechado! Você se apresenta quando a janela abrir.' : 'Acordo fechado! Bem-vindo ao novo clube.'); break; }
     case 'rej-off': rejectOffer(el.dataset.id); renderHub(); break;
     case 'neg-off': { const r = negotiateOffer(el.dataset.id, +el.dataset.p); toast(r.ok ? 'O clube aceitou o aumento.' : r.gone ? 'O clube desistiu da proposta.' : 'O clube não aceitou. A proposta original segue de pé.'); renderHub(); break; }
     case 'req-transfer': requestTransfer(); renderHub(); toast('Pedido registrado. A confiança do treinador caiu um pouco.'); break;

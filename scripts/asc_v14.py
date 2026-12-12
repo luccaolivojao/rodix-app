@@ -78,6 +78,13 @@ if MODE=='go':
     else: sid=api('POST','/v1/reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']['id']
     it=api('POST','/v1/reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems','relationships':{'reviewSubmission':{'data':{'type':'reviewSubmissions','id':sid}},'appStoreVersion':{'data':{'type':'appStoreVersions','id':vid}}}}})
     L('ITEM','ok' if it else 'fail')
+    RN='Código de criador (Ajustes > Dados > Código de criador, só no iPhone): RODIXCREATOR. Ele libera antes da data as novidades gratuitas dos eventos de janeiro e um selo Creator no perfil do Rodix Social. Não dá moedas nem libera nada que seja vendido no app. / Creator code (Settings > Data > Creator code, iPhone only): RODIXCREATOR. It unlocks the free January event features early and a Creator badge. It grants no coins and unlocks no paid content.'
+    try:
+        rd=api('GET',f'/v1/appStoreVersions/{vid}/appStoreReviewDetail',ok=(200,),quiet=True)
+        if rd and rd.get('data'): r=api('PATCH',f"/v1/appStoreReviewDetails/{rd['data']['id']}",{'data':{'type':'appStoreReviewDetails','id':rd['data']['id'],'attributes':{'notes':RN}}})
+        else: r=api('POST','/v1/appStoreReviewDetails',{'data':{'type':'appStoreReviewDetails','attributes':{'notes':RN},'relationships':{'appStoreVersion':{'data':{'type':'appStoreVersions','id':vid}}}}})
+        L('REVIEW_NOTES','ok' if r is not None else 'fail')
+    except Exception as e: L('REVIEW_NOTES','err',str(e)[:120])
     ps=api('GET',f'/v1/apps/{APP}/inAppPurchasesV2?limit=50')
     for q in (ps or {}).get('data',[]):
         st=q['attributes'].get('state'); L('IAP',q['attributes'].get('productId'),st)

@@ -4448,7 +4448,8 @@ const RXEV = [
   { k: 'drb2', d: '2027-01-19', t: 'Nova tela de dribles', it: ['Veja cada drible feito pelo seu jogador, como na partida', 'Escolha os 4 dribles em uso com um toque', 'Libere os novos com Coins'] },
 ];
 function rxEvT(d, endOfDay) { return Date.parse(d + (endOfDay ? 'T23:59:59-03:00' : 'T00:00:00-03:00')); }
-function rxEvOn(k) { const e = RXEV.find(x => x.k === k); if (!e) return false; if (typeof CREATOR !== 'undefined' && CREATOR) return true; const now = Date.now(); return now >= rxEvT(e.d) && (!e.end || now <= rxEvT(e.end, true)); }
+function creCodeOn() { try { return !!(CFG && CFG.creCode && gamesIOS()); } catch (e) { return false; } }
+function rxEvOn(k) { const e = RXEV.find(x => x.k === k); if (!e) return false; if ((typeof CREATOR !== 'undefined' && CREATOR) || creCodeOn()) return true; const now = Date.now(); return now >= rxEvT(e.d) && (!e.end || now <= rxEvT(e.end, true)); }
 
 /* ---------- Sorteio da Copa do Mundo (evento de 11/jan) ---------- */
 function wcNextSeason() { let y = G.season; while (!(y >= WC_FIRST && (y - WC_FIRST) % 4 === 0)) y++; return y; }
@@ -4634,7 +4635,7 @@ function lgSign(k) {
   lgSetLevel(q, L, L.ovr, age); moveClub(q, M.club); M.lgGot[k] = 1; strCache.key = ''; addNews(`Evento Legends: ${L.fn} ${L.ln} chega de graça ao ${club(M.club).name}!`, 'good'); toast(`${L.fn} ${L.ln} ${tr('agora é do seu clube!')}`); try { renderHub(); } catch (e) { }
 }
 function rxEvNotes(force) {
-  try { CFG.evSeen = CFG.evSeen || []; const cre = typeof CREATOR !== 'undefined' && CREATOR;
+  try { CFG.evSeen = CFG.evSeen || []; const cre = (typeof CREATOR !== 'undefined' && CREATOR) || creCodeOn();
     if (cre) { if (!force && CFG.evSeen.includes('cre-jan')) return; if (!CFG.evSeen.includes('cre-jan')) CFG.evSeen.push('cre-jan'); saveCfg(); modal(`<h2>${tr('Prévia Creators: novidades de janeiro')}</h2><p class="mut">${tr('Na loja, cada novidade libera no seu dia. Aqui na Edição Creators você já vê tudo.')}</p>${RXEV.map(e => `<div class="evn"><span class="evd">${e.d.slice(8)}/01</span><div><b>${tr(e.t)}</b><ul>${e.it.map(x => `<li>${tr(x)}</li>`).join('')}</ul></div></div>`).join('')}<button class="btn pri" data-act="close-modal">${tr('Vamos lá')}</button>`); return; }
     let all = RXEV.filter(x => rxEvOn(x.k) && !CFG.evSeen.includes(x.k)); if (force && !all.length) { const on = RXEV.filter(x => rxEvOn(x.k) && !(x.end && Date.now() >= rxEvT(x.end) + 864e5)); if (on.length) all = [on[on.length - 1]]; }
     if (all.length > 1) { all.forEach(x => CFG.evSeen.push(x.k)); saveCfg(); modal(`<span class="lbl">${tr('Novidades')}</span><h2>${tr('O que chegou ao jogo')}</h2>${all.map(x => `<div class="evn"><span class="evd">${x.d.slice(8)}/01</span><div><b>${tr(x.t)}</b><ul>${x.it.map(y => `<li>${tr(y)}</li>`).join('')}</ul></div></div>`).join('')}<button class="btn pri" data-act="close-modal">${tr('Vamos lá')}</button>`); return; }
@@ -10664,7 +10665,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 209). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 210). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11307,7 +11308,12 @@ function openExport() {
   modal(`<h2>Exportar carreira</h2><p class="mut" style="margin:0">Copie o texto abaixo e guarde num arquivo. (${Math.round(txt.length / 1024)} KB)</p><textarea id="exp-txt" rows="8" readonly style="font-family:monospace;font-size:12px">${esc(txt)}</textarea><div class="row"><button class="btn pri" data-act="copy-exp">Copiar</button><button class="btn ghost" data-act="close-modal">Fechar</button></div>`);
 }
 /* ======================= Evento 19/01: Galeria, Controles e Ajustes reformulados ======================= */
-{ const _rs = renderSettings; renderSettings = function () { _rs(); try { if (rxEvOn('galctl')) stV2(); } catch (e) { } }; }
+{ const _rs = renderSettings; renderSettings = function () { _rs(); try { creCard(); } catch (e) { } try { if (rxEvOn('galctl')) stV2(); } catch (e) { } }; }
+/* código de criador: só no iPhone, campo visível; libera antes da data as novidades gratuitas dos eventos e o selo Creator. Não dá moedas nem conteúdo pago. */
+const CRE_CODES = ['RODIXCREATOR'];
+function creCard() { if (!gamesIOS() || (typeof CREATOR !== 'undefined' && CREATOR)) return; const r = $('#settings-root'); if (!r) return; const on = !!CFG.creCode, T = s => tr(s);
+  r.insertAdjacentHTML('beforeend', `<div class="card stack" data-st="d"><span class="lbl">${T('Código de criador')}</span><p class="mut" style="margin:0;font-size:13px">${T('Para criadores de conteúdo parceiros do Rodix. O código libera antes da data as novidades dos eventos e o selo Creator no Rodix Social. Não dá Coins nem libera itens pagos.')}</p>
+    ${on ? `<div class="row" style="gap:10px;align-items:center"><span class="chip" style="background:#2ecc71;color:#111">✓ ${T('Criador ativado')}</span><button class="btn sm" data-act="cre-off">${T('Desativar')}</button></div>` : `<div class="row" style="gap:8px"><input id="cre-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${T('Digite o código')}" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn pri sm" data-act="cre-on">${T('Ativar')}</button></div>`}</div>`); }
 const G2 = { i: 0, all: [] };
 function g2Grp(list) { const m = new Map(); for (const x of list || []) { const k = String(x.t || ''); if (!m.has(k)) m.set(k, []); m.get(k).push(x.s); } return [...m].map(([t, ys]) => ({ t, ys })).sort((a, b) => b.ys.length - a.ys.length); }
 function g2Ys(ys) { const u = [...new Set(ys.map(String))]; return u.length > 4 ? u.slice(0, 3).join(' · ') + ` +${u.length - 3}` : u.join(' · '); }
@@ -11556,7 +11562,7 @@ function socProfile(n) {
   const grid = posts.length ? seasons.map(s => `<span class="lbl pf-sea">${T('Temporada')} ${esc(s)} · ${bySeason[s].length}</span><div class="pf-grid">${bySeason[s].map(tile).join('')}</div>`).join('') : '';
   const cgrid = cms.length ? `<span class="lbl pf-sea">${T('Comentários recentes')}</span>${cms.slice(0, 20).map(({ c, x }) => `<button class="pf-cm" data-act="soc-pfpost" data-id="${x.id}"><b>${esc(c.t)}</b><small>${T('no post de')} ${esc(x.a.me ? socMeName() : x.a.n)} · ${esc(x.s)}</small></button>`).join('')}` : '';
   modal(`<div class="pf" style="--pc:${acc.c}"><div class="pf-ban"><button class="btn sm ghost g2-x" data-act="close-modal" aria-label="${T('Fechar')}">✕</button></div>
-    <div class="pf-head">${socAvTag(acc, 86)}<div class="pf-id"><b>${esc(K.k === 'me' ? socMeName() : n)}${ver ? ' <i class="sp2-ver">✓</i>' : ''}</b><small>${esc(handle)}${sub ? ' · ' + esc(sub) : ''}</small></div>
+    <div class="pf-head">${socAvTag(acc, 86)}<div class="pf-id"><b>${esc(K.k === 'me' ? socMeName() : n)}${ver ? ' <i class="sp2-ver">✓</i>' : ''}${K.k === 'me' && (creCodeOn() || (typeof CREATOR !== 'undefined' && CREATOR)) ? ' <span class="chip" style="font-size:10px;padding:1px 7px;background:#ffd23f;color:#111">CREATOR</span>' : ''}</b><small>${esc(handle)}${sub ? ' · ' + esc(sub) : ''}</small></div>
       ${K.k === 'me' ? '' : `<button class="btn sm ${fw ? '' : 'pri'}" data-act="soc-pffw">${fw ? T('Seguindo') : T('Seguir')}</button>`}</div>
     <p class="pf-bio">${esc(bio)}</p>
     <div class="pf-ct"><div><b>${posts.length}</b><small>${T('postagens')}</small></div><div><b>${socFmt(fol + (fw ? 1 : 0))}</b><small>${T('seguidores')}</small></div><div><b>${socFmt(K.k === 'me' ? socFollows().length : 80 + h % 900)}</b><small>${T('seguindo')}</small></div></div>${extra}
@@ -11676,6 +11682,8 @@ async function act(a, el) {
     case 'soc-story': socStory(+el.dataset.i); break;
     case 'soc-cmore': case 'soc-clike': case 'soc-crep': case 'soc-crep-do': case 'soc-com': case 'soc-com-do': case 'soc-rp': case 'soc-dbl': socAct(a, el); break;
     case 'soc-tab': SOCTAB = el.dataset.t; renderHub(); break;
+    case 'cre-on': { const v = String(($('#cre-code') || {}).value || '').trim().toUpperCase(); if (CRE_CODES.includes(v)) { CFG.creCode = v; saveCfg(); toast(tr('Código de criador ativado!')); renderSettings(); try { rxEvNotes(true); } catch (e) { } } else toast(tr('Código inválido.')); break; }
+    case 'cre-off': CFG.creCode = ''; saveCfg(); toast(tr('Código de criador desativado.')); renderSettings(); break;
     case 'soc-pf': socProfile(el.dataset.n); break;
     case 'soc-pfpost': socPfPost(+el.dataset.id); break;
     case 'soc-pffw': { const L = socFollows(), n = SOCPF.n, i = L.indexOf(n); if (i >= 0) L.splice(i, 1); else L.push(n); saveGame(true); socProfile(n); break; }

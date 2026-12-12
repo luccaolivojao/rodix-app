@@ -86,6 +86,11 @@ kbd{display:inline-block;min-width:24px;padding:3px 7px;border-radius:6px;backgr
 .ss-board{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 12px;border:2px solid;border-radius:14px;background:rgba(255,255,255,.03)}.ss-board p{margin:2px 0 6px;font-size:14px}.ss-prize{text-align:right;display:flex;flex-direction:column;gap:2px;max-width:220px}.ss-prize b{font:900 26px var(--display);color:#2ecc71}.ss-prize small{font-size:11px;color:var(--mut)}
 .ss-two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}.ss-tb tr.me{background:rgba(255,210,63,.16);font-weight:700}.ss-tb td,.ss-tb th{padding:4px 6px;font-size:13px}
 @media (max-width:640px){.ss-two,.ss-board{grid-template-columns:1fr}.ss-prize{text-align:left}}
+.tut2-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}.tut2-ic{flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,.07);border:1px solid var(--line2)}.tut2-top small{font-size:11px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.tut2-top h3{margin:0}
+.tut2-keys{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;font-size:13px}.tut2-keys span{display:inline-flex;align-items:center;gap:5px}
+.tut2-prog{display:flex;gap:4px;margin:10px 0 8px}.tut2-prog i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.12)}.tut2-prog i.done{background:var(--acc);opacity:.55}.tut2-prog i.on{background:var(--acc)}
+.tut-box .tut-row{display:flex;align-items:center;gap:6px}.tut-box .tut-row>span{flex:1}
+#guidebar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:min(92vw,620px)}#guidebar[hidden]{display:none}#guidebar b{background:rgba(10,14,22,.85);color:#fff;border:2px solid #ffd23f;border-radius:12px;padding:8px 14px;font-size:15px;text-align:center}.gb-steps{display:flex;gap:6px}.gb-steps span{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(10,14,22,.75);color:rgba(255,255,255,.7)}.gb-steps span.on{background:#ffd23f;color:#111}.gb-steps span.ok{background:#2ecc71;color:#111}
 </style>
 <style>
 /* Layout: estádio à noite — painéis escuros sobre gramado, um único acento cor de refletor; a partida ocupa a tela inteira */
@@ -1765,7 +1770,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=219;
+const RX_BUILD=220;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -3758,6 +3763,7 @@ function goal(team) {
 function end(reason) { if (E.over) return; E.over = true; E.reason = reason; }
 function checkEnd(dt) {
   const b = E.ball; if (E.over || E.cele > 0) return;
+  if (E.drill === 'guide') guideTick();
   if (E.timer > E.maxT) { E.banner = 'Fim do lance'; E.bannerT = 1; end('time'); return; }
   const o = b.owner; const sp = Math.hypot(b.vx, b.vy);
   if (!o && sp < 0.6 && b.z < 0.1) { E.idleT += dt; if (E.idleT > 3) { end('idle'); return; } } else E.idleT = 0;
@@ -3974,6 +3980,7 @@ function userSwipe(dir, power) { if (typeof MU !== 'undefined' && MU && MU.pause
   u.tgt = [clamp(u.x + dir[0] * 10 * (0.4 + power), 0, FL), clamp(u.y + dir[1] * 10 * (0.4 + power), 0, FW)]; u.manualT = 2.5; u.chase = null; return 'move';
 }
 function setupDrill(kind) {
+  if (kind === 'guide') return guideSetup();
   if (kind === 'fin') {
     setupMoment('fk', { x: rf(FL - 25, FL - 12), y: rf(18, 50) }); E.drill = 'fin';
     for (const p of E.players) { if (p.pos === 'GOL' || p.user) continue; p.wall = false; p.x = rf(48, 70); p.y = rf(8, 60); p.tgt = [p.x, p.y]; }
@@ -4115,7 +4122,7 @@ function applyClubTheme(neutral) {
   r.setProperty('--line', mix(26, '#262d30')); r.setProperty('--line2', mix(34, '#333b3e'));
   const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = c1;
 }
-function show(id) { if (id !== 's-match') { const pf = document.getElementById('pausefx'); if (pf) pf.hidden = true; } if (id === 's-menu' || id === 's-hub') setTimeout(() => { try { if (curScreen === id && document.getElementById('modal').hidden) rxEvNotes(); } catch (e) { } }, 1200); if (typeof musicSync === 'function') setTimeout(() => { if (id === 's-match') musicStop(); else musicSync(); }, 0); const prev = curScreen; document.querySelectorAll('.screen').forEach(s => { const was = s.hidden; s.hidden = s.id !== id; if (!s.hidden && (was || s.id !== prev)) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); } }); curScreen = id; if (['s-menu', 's-diff', 's-club', 's-create'].includes(id)) applyClubTheme(true); else if (G && G.user && id !== 's-settings') applyClubTheme(); if (id !== 's-match') crowdStop(); if (id === 's-match') resizePitch(); if (prev && prev !== id) sfx('whoosh'); refreshMenuCoins(); }
+function show(id) { if (id !== 's-match') { const pf = document.getElementById('pausefx'); if (pf) pf.hidden = true; const gb = document.getElementById('guidebar'); if (gb) gb.hidden = true; } if (id === 's-menu' || id === 's-hub') setTimeout(() => { try { if (curScreen === id && document.getElementById('modal').hidden) rxEvNotes(); } catch (e) { } }, 1200); if (typeof musicSync === 'function') setTimeout(() => { if (id === 's-match') musicStop(); else musicSync(); }, 0); const prev = curScreen; document.querySelectorAll('.screen').forEach(s => { const was = s.hidden; s.hidden = s.id !== id; if (!s.hidden && (was || s.id !== prev)) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); } }); curScreen = id; if (['s-menu', 's-diff', 's-club', 's-create'].includes(id)) applyClubTheme(true); else if (G && G.user && id !== 's-settings') applyClubTheme(); if (id !== 's-match') crowdStop(); if (id === 's-match') resizePitch(); if (prev && prev !== id) sfx('whoosh'); refreshMenuCoins(); }
 function modal(html) { const was = $('#modal').hidden; $('#modal-box').classList.remove('wide', 'xmbox'); $('#modal-box').innerHTML = html; $('#modal').hidden = false; if (was) sfx('open'); }
 function closeModal() { $('#modal').hidden = true; }
 function contrast(hex) { const h = hex.replace('#', ''); const r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#111' : '#fff'; }
@@ -4723,7 +4730,7 @@ function rxEvNotes(force) {
     modal(`<span class="lbl">${tr(Date.now() - rxEvT(e.d) < 864e5 ? 'Novidade de hoje' : 'Novidade')} · ${e.d.slice(8)}/01</span><h2>${tr(e.t)}</h2><ul class="evl">${e.it.map(x => `<li>${tr(x)}</li>`).join('')}</ul>${e.k === 'wcdraw' && G && G.user && !G.mgr ? `<button class="btn pri" data-act="wc-draw">${tr('Assistir ao sorteio')}</button>` : `<button class="btn pri" data-act="close-modal">${tr('Ver agora')}</button>`}`);
   } catch (err) { }
 }
-function openHub() { applyClubTheme(); show('s-hub'); renderHub(); if (!G.mgr) setTimeout(maybeIntro, 250); setTimeout(rxEvNotes, 900); }
+function openHub() { applyClubTheme(); show('s-hub'); renderHub(); if (!G.mgr) setTimeout(maybeIntro, 250); else setTimeout(() => { try { tutMgrMaybe(); } catch (e) { } }, 1600); setTimeout(rxEvNotes, 900); }
 function userKit() { const c = userClub(); return c ? { c1: c.c1, c2: c.c2 } : { c1: '#888888', c2: '#ffffff' }; }
 function refreshMenuCoins() { const e = $('#menu-coins'); if (e) e.textContent = coinsOf() + ' Coins'; const h = $('#hub-coins'); if (h) h.textContent = coinsOf(); }
 /* tela inicial: cor de cada clube atrás do escudo, posição e forma recente no card da próxima partida */
@@ -9399,7 +9406,7 @@ function d13Fim(S, body) {
   const thd = `<thead><tr><th class="r">#</th><th>${T('Clube')}</th><th class="r">J</th><th class="r">V</th><th class="r">E</th><th class="r">D</th><th class="r">SG</th><th class="r">Pts</th></tr></thead>`;
   const stars = [[gB && gB.g > 0 && gB, 'Artilheiro', 'g', '⚽'], [aB && aB.a > 0 && aB, 'Garçom', 'a', '🎯'], [apB && apB.ap > 0 && apB, 'Mais jogos', 'ap', '🏃']].filter(x => x[0]);
   const wa = [['Bola de Ouro', A.ballon && A.ballon.name, '🌍'], ['Chuteira de Ouro', A.boot && (A.boot.name + ' · ' + A.boot.g + ' ' + T('gols')), '👟'], ['Melhor jovem', A.young && A.young.name, '⭐']].filter(x => x[1]);
-  const chL = S.champs.slice().sort((x, y) => (y.lid === lid) - (x.lid === lid)), byName = nm => Object.values(G.clubs).find(k => k.name === nm), chRow = x => { const k = byName(x.name); return `<div>${k ? badge(k, 22) : ''}<span><small>${esc(x.n || LDEF[x.lid].n)}</small><b>${esc(x.name)}</b></span></div>`; };
+  const chL = chSort(S.champs, lid), byName = nm => Object.values(G.clubs).find(k => k.name === nm), chRow = x => { const k = byName(x.name); return `<div>${k ? badge(k, 22) : ''}<span><small>${esc(x.n || LDEF[x.lid].n)}</small><b>${esc(x.name)}</b></span></div>`; };
   return `<div class="ss" style="--c1:${c.c1};--c2:${c.c2 || '#fff'}">
     <div class="ss-hero"><div class="ss-id">${badge(c, 54)}<div><span class="lbl">${T('Fim da temporada')} ${esc(S.label)} · ${T('Modo técnico')}</span><h2>${esc(M.name || c.name)}</h2><small>${esc(c.name)} · ${esc(L.n)}</small><em style="background:${vcol}">${verdict}</em></div></div>
       <div class="ss-ovr"><b>${pos ? pos + 'º' : '—'}</b><small>${T('posição')}</small></div></div>
@@ -10515,6 +10522,9 @@ function puskasHtml(A) {
   return `<div class="card stack" style="${U && U.win ? 'border-color:var(--acc)' : ''}"><span class="lbl">Gol do Ano</span>${U ? `<p style="margin:0">${U.win ? '<b class="acc">Seu gol foi eleito o Gol do Ano!</b>' : 'Seu gol foi um dos 5 indicados ao Gol do Ano.'}</p>` : `<p class="mut" style="margin:0">Vencedor: <b style="color:var(--fg)">${esc(W.name)}</b> (${esc(W.club)}) · ${esc(tr(W.style))}</p>`}<button class="btn" data-act="gol-ano" data-i="${N.indexOf(W)}">Ver o gol</button><details class="mvbox"><summary class="btn">Ver indicados</summary><div style="margin-top:8px">${N.map(line).join('')}</div></details></div>`;
 }
 function galFind(id) { return ((G.user && G.user.gallery) || []).find(x => x.id === id); }
+/* campeões no fim da temporada: a sua liga primeiro, depois as ligas mais relevantes do mundo */
+const CH_TOP = ['BRA1', 'ENG1', 'ESP1', 'ITA1', 'GER1', 'FRA1', 'POR1', 'ARG1', 'NED1', 'USA1', 'SAU1', 'TUR1'];
+function chSort(L, my) { const r = x => x.lid === my ? -1 : CH_TOP.includes(x.lid) ? CH_TOP.indexOf(x.lid) : 50 + (x.lid ? 0 : 1); return L.slice().sort((a, b) => r(a) - r(b)); }
 function showSeasonSummary(sum) { if (sum.titles && sum.titles.length && !sum._shown) { sum._shown = true; showTitles(sum, () => showSeasonSummary(sum)); return; }
   const u = G.user, A = sum.awards.A || {}, T = s => tr(s), H = u.history || [], h = H[H.length - 1] || {}, h0 = H[H.length - 2], c = userClub() || { name: T('Sem clube'), c1: '#2a9d8f', c2: '#fff' }, p = up();
   const dO = h0 && h0.ovr != null ? sum.ovr - h0.ovr : 0, avg = sum.user.avg || 0, rc = avg >= 7.5 ? '#2ecc71' : avg >= 6.8 ? '#ffd23f' : avg ? '#ff7a59' : '#9aa';
@@ -10525,7 +10535,7 @@ function showSeasonSummary(sum) { if (sum.titles && sum.titles.length && !sum._s
   const mine = sum.awards.mine.length ? `<div class="ss-sec"><span class="lbl">${T('Seus prêmios')}</span><div class="ss-meds">${sum.awards.mine.map(a => `<span>🏅 ${esc(a)}</span>`).join('')}</div></div>` : '';
   const wa = [['Bola de Ouro', A.ballon && A.ballon.name, '🌍'], ['Chuteira de Ouro', A.boot && (A.boot.name + ' · ' + A.boot.g + ' ' + T('gols')), '👟'], ['Melhor jovem', A.young && A.young.name, '⭐']].filter(x => x[1]);
   const world = wa.length ? `<div class="ss-sec"><span class="lbl">${T('Prêmios do mundo')}</span><div class="ss-wa">${wa.map(([l, n, e]) => `<div><i>${e}</i><small>${T(l)}</small><b>${esc(n)}</b></div>`).join('')}</div></div>` : '';
-  const myLid = c.lg, chL = sum.champs.slice().sort((x, y) => (y.lid === myLid) - (x.lid === myLid)), chRow = x => { const k = byName(x.name); return `<div>${k ? badge(k, 22) : ''}<span><small>${esc(x.n || LDEF[x.lid].n)}</small><b>${esc(x.name)}</b></span></div>`; };
+  const myLid = c.lg, chL = chSort(sum.champs, myLid), chRow = x => { const k = byName(x.name); return `<div>${k ? badge(k, 22) : ''}<span><small>${esc(x.n || LDEF[x.lid].n)}</small><b>${esc(x.name)}</b></span></div>`; };
   const champs = sum.champs.length ? `<div class="ss-sec"><span class="lbl">${T('Campeões')}</span><div class="ss-ch">${chL.slice(0, 8).map(chRow).join('')}</div>${chL.length > 8 ? `<details class="ss-more"><summary>${T('Ver todos os campeões')} (${chL.length})</summary><div class="ss-ch" style="margin-top:6px">${chL.slice(8).map(chRow).join('')}</div></details>` : ''}</div>` : '';
   const _unused = sum.champs.length ? `<div><div>${sum.champs.map(x => { const k = byName(x.name); return `<div>${k ? badge(k, 22) : ''}<span><small>${esc(x.n || LDEF[x.lid].n)}</small><b>${esc(x.name)}</b></span></div>`; }).join('')}</div></div>` : '';
   const more = `<details class="ss-more"><summary>${T('Mais detalhes: gol do ano e transferências')}</summary>${puskasHtml(A)}${movesHtml(sum)}<p class="mut" style="margin:6px 0 0">${sum.retired} ${T('atletas se aposentaram e novas promessas surgiram nas bases.')}</p></details>`;
@@ -10941,7 +10951,8 @@ function drillRepDone(skipped) {
   const Dr = MU.drill; let pts = 0, txt = 'Não foi dessa vez';
   if (!skipped && E) {
     const g0 = E.goals.filter(g => g.team === 0).length, g1 = E.goals.filter(g => g.team === 1).length;
-    if (Dr.kind === 'fin' || Dr.kind === 'fk' || Dr.kind === 'pen') { pts = g0 ? 1 : E.st.sot > 0 ? 0.3 : 0; txt = g0 ? 'Gol!' : E.st.sot ? 'No alvo, defendido' : 'Para fora'; }
+    if (Dr.kind === 'guide') { const ok = !!(E.guide && E.guide.ok) || (E.guide && E.guide.i === 3 && E.goals.some(g => g.team === 0)); pts = ok ? 1 : 0; txt = ok ? '✓ ' + GUIDE_T[E.guide.i - 1] : 'Quase! Vamos tentar de novo'; if (!ok) { Dr.tries = (Dr.tries || 0) + 1; if (Dr.tries < 3) { Dr.i--; Dr.n = Math.max(Dr.n, Dr.i + 1); pts = 0; } else Dr.tries = 0; } else Dr.tries = 0; }
+    else if (Dr.kind === 'fin' || Dr.kind === 'fk' || Dr.kind === 'pen') { pts = g0 ? 1 : E.st.sot > 0 ? 0.3 : 0; txt = g0 ? 'Gol!' : E.st.sot ? 'No alvo, defendido' : 'Para fora'; }
     else if (Dr.kind === 'gkpen') { pts = g1 ? 0 : 1; txt = g1 ? 'Gol do batedor' : 'Defendido!'; }
     else if (Dr.kind === 'def') { pts = g1 ? 0 : E.reason === 'won' ? 1 : 0.5; txt = g1 ? 'Sofreu o gol' : E.reason === 'won' ? 'Bola recuperada!' : 'Ataque contido'; }
     else if (Dr.kind === 'rondo') { pts = Math.min(1, E.st.pc / 4) + (g0 ? 0.2 : 0); pts = Math.min(1, pts); txt = E.st.pc + ' passe(s) certo(s)' + (g0 ? ' e gol!' : ''); }
@@ -10953,6 +10964,7 @@ function drillRepDone(skipped) {
 }
 function finishDrill() {
   const Dr = MU.drill; MU.phase = 'post'; updateHud(); const ratio = Dr.score / Dr.n; const pctS = Math.round(ratio * 100);
+  if (Dr.kind === 'guide') { const gb = document.getElementById('guidebar'); if (gb) gb.hidden = true; CFG.tutGuide = true; CFG.tutMatch = true; saveCfg(); modal(`<div style="text-align:center"><div style="font-size:54px">🎯</div><h2>${tr('Treino guiado concluído!')}</h2><p class="mut">${tr('Você já sabe mover, passar, chutar e desarmar. Agora é com você em campo.')}</p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${GUIDE_T.map(t => `<span class="chip" style="background:#2ecc71;color:#111">✓ ${tr(t)}</span>`).join('')}</div><div class="row" style="justify-content:center;margin-top:12px">${Dr.career ? `<button class="btn pri" data-act="drill-back">${tr('Voltar à carreira')}</button>` : `<button class="btn pri" data-act="to-menu">${tr('Menu principal')}</button>`}</div></div>`); return; }
   if (Dr.career) {
     const mult = 0.6 + 1.2 * ratio; const tb = Math.round(ratio * 3 * 10) / 10;
     const before = Math.round(G.user.trust); const r = doTraining(G.user.focus, G.user.inten, mult, tb);
@@ -10982,7 +10994,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 219. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 220. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11057,6 +11069,7 @@ function renderMatch() {
   ctx.save(); ctx.beginPath(); ctx.rect(X(16.5), 0, X(FL - 16.5) - X(16.5), h); ctx.clip();
   for (const px of [11, FL - 11]) { ctx.beginPath(); ctx.ellipse(X(px), Y(34), 9.15 * S, 9.15 * S * T, 0, 0, 7); ctx.stroke(); }
   ctx.restore();
+  if (E.guide && E.guide.cone && !E.guide.ok) { const cx = X(E.guide.cone[0]), cy = Y(E.guide.cone[1]); ctx.fillStyle = 'rgba(255,210,63,.25)'; ctx.beginPath(); ctx.ellipse(cx, cy, 3.5 * S, 3.5 * S * T, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#ffb000'; ctx.beginPath(); ctx.moveTo(cx - S * .6, cy); ctx.lineTo(cx, cy - S * 1.6); ctx.lineTo(cx + S * .6, cy); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(cx - S * .35, cy - S * .9, S * .7, S * .22); }
   // gols
   const nf = E.netFx, pf = E.postFx;
   for (const gx of [0, FL]) {
@@ -11199,7 +11212,7 @@ function recFrame(dt) {
   REC.acc += dt; let n = 0;
   while (REC.acc >= 1 / REC_HZ && n++ < 3) {
     REC.acc -= 1 / REC_HZ; const b = E.ball;
-    REC.f.push([r2(b.x), r2(b.y), r2(b.z), b.owner ? E.players.indexOf(b.owner) : -1, E.players.map(p => [Math.round(p.x * 10), Math.round(p.y * 10), Math.round(p.fx * 10), Math.round(p.fy * 10), ((p.down > 0 || p.slide) && !p.dive ? 1 : 0) + 2 * ((p.dive ? Math.sign(p.dive.vy) * (p.team === 0 ? 1 : -1) : 0) + 1), Math.round((p.jump || 0) * 10), Math.round((p.kickA || 0) * 10)])]);
+    REC.f.push([r2(b.x), r2(b.y), r2(b.z), b.owner ? E.players.indexOf(b.owner) : -1, E.players.map(p => [Math.round(p.x * 10), Math.round(p.y * 10), Math.round(p.fx * 10), Math.round(p.fy * 10), ((p.down > 0 || p.slide) && !p.dive ? 1 : 0) + 2 * ((p.dive ? Math.sign(p.dive.vy) * (p.team === 0 ? 1 : -1) : 0) + 1), Math.round((p.jump || 0) * 10), Math.round((p.kickA || 0) * 10), p.acro ? (p.acro.k === 'bike' ? 100 : 200) + Math.round((1 - p.acro.t / p.acro.t0) * 99) : 0])]);
     const gl = E.goals.length; if (gl > REC.ng) { REC.ng = gl; if (E.goals[gl - 1].team === 0 && REC.gi < 0) REC.gi = REC.f.length - 1; }
   }
 }
@@ -11342,7 +11355,7 @@ function repStep(dt) {
   if (R.t * hz >= n - 1 + hz * 0.4) { if (R.o.slow2 && !R.sp2) { R.sp2 = true; R.t = Math.max(0, (c.gi - hz * 2.2) / hz); R.RE.gz = 1.5; $('#rp-tag').textContent = tr('CÂMERA LENTA'); return; } repEnd(); return; }
   const i0 = Math.floor(fi), i1 = Math.min(i0 + 1, n - 1), k = fi - i0, A = c.f[i0], B = c.f[i1], RE = R.RE;
   const L = (a, b) => a + (b - a) * k; RE.ball.x = L(A[0], B[0]); RE.ball.y = L(A[1], B[1]); RE.ball.z = L(A[2], B[2]); RE.ball.vx = B[0] - A[0]; RE.ball.vy = B[1] - A[1];
-  RE.players.forEach((p, j) => { const a = A[4][j], b = B[4][j]; const nx = L(a[0], b[0]) / 10, ny = L(a[1], b[1]) / 10; const sp = dt > 0 ? Math.hypot(nx - p.x, ny - p.y) / dt : 0; if (R.t > 0) { p.vx = (nx - p.x) / Math.max(dt, 0.001) * 0.5 + p.vx * 0.5; p.vy = (ny - p.y) / Math.max(dt, 0.001) * 0.5 + p.vy * 0.5; p.phase += Math.min(sp, 9) * dt * 1.25; } p.x = nx; p.y = ny; p.fx = a[2] / 10; p.fy = a[3] / 10; const fl = a[4], dv = (fl >> 1) - 1; p.down = fl & 1; p.dive = dv ? { vy: dv * (p.team === 0 ? 1 : -1) } : null; p.jump = a[5] / 10; p.kickA = a[6] / 10; });
+  RE.players.forEach((p, j) => { const a = A[4][j], b = B[4][j]; const nx = L(a[0], b[0]) / 10, ny = L(a[1], b[1]) / 10; const sp = dt > 0 ? Math.hypot(nx - p.x, ny - p.y) / dt : 0; if (R.t > 0) { p.vx = (nx - p.x) / Math.max(dt, 0.001) * 0.5 + p.vx * 0.5; p.vy = (ny - p.y) / Math.max(dt, 0.001) * 0.5 + p.vy * 0.5; p.phase += Math.min(sp, 9) * dt * 1.25; } p.x = nx; p.y = ny; p.fx = a[2] / 10; p.fy = a[3] / 10; const fl = a[4], dv = (fl >> 1) - 1; p.down = fl & 1; p.dive = dv ? { vy: dv * (p.team === 0 ? 1 : -1) } : null; p.jump = a[5] / 10; p.kickA = a[6] / 10; p.acro = a[7] ? { k: a[7] >= 200 ? 'volley' : 'bike', t: (1 - (a[7] % 100) / 99) * .75, t0: .75 } : null; });
   RE.ball.owner = A[3] >= 0 ? RE.players[A[3]] : null;
   const pb = $('#rp-pb'); if (pb) pb.style.width = Math.min(100, fi / (n - 1) * 100) + '%';
   const cc = $('#rpc'); const w = innerWidth, h = innerHeight; const d = perfLow() ? 0.7 : Math.min(perfMid() ? 1.25 : GPU_DPR(), window.devicePixelRatio || 1); if (cc.width !== Math.round(w * d) || cc.height !== Math.round(h * d)) { cc.width = Math.round(w * d); cc.height = Math.round(h * d); }
@@ -11444,7 +11457,7 @@ function varDec(o) {
 function varPose(V, fi, dt) {
   const c = V.clip, n = c.f.length; fi = clamp(fi, 0, n - 1); const i0 = Math.floor(fi), i1 = Math.min(i0 + 1, n - 1), k = fi - i0, A = c.f[i0], B = c.f[i1], RE = V.RE, L = (a, b) => a + (b - a) * k;
   RE.ball.x = L(A[0], B[0]); RE.ball.y = L(A[1], B[1]); RE.ball.z = L(A[2], B[2]); RE.ball.vx = B[0] - A[0]; RE.ball.vy = B[1] - A[1];
-  RE.players.forEach((p, j) => { const a = A[4][j], b = B[4][j]; if (!a || !b) return; const nx = L(a[0], b[0]) / 10, ny = L(a[1], b[1]) / 10; const sp = dt > 0 ? Math.hypot(nx - p.x, ny - p.y) / dt : 0; p.vx = (nx - p.x) / Math.max(dt, .001) * .5 + p.vx * .5; p.vy = (ny - p.y) / Math.max(dt, .001) * .5 + p.vy * .5; p.phase += Math.min(sp, 9) * dt * 1.25; p.x = nx; p.y = ny; p.fx = a[2] / 10; p.fy = a[3] / 10; const fl = a[4], dv = (fl >> 1) - 1; p.down = fl & 1; p.dive = dv ? { vy: dv * (p.team === 0 ? 1 : -1) } : null; p.jump = a[5] / 10; p.kickA = a[6] / 10; });
+  RE.players.forEach((p, j) => { const a = A[4][j], b = B[4][j]; if (!a || !b) return; const nx = L(a[0], b[0]) / 10, ny = L(a[1], b[1]) / 10; const sp = dt > 0 ? Math.hypot(nx - p.x, ny - p.y) / dt : 0; p.vx = (nx - p.x) / Math.max(dt, .001) * .5 + p.vx * .5; p.vy = (ny - p.y) / Math.max(dt, .001) * .5 + p.vy * .5; p.phase += Math.min(sp, 9) * dt * 1.25; p.x = nx; p.y = ny; p.fx = a[2] / 10; p.fy = a[3] / 10; const fl = a[4], dv = (fl >> 1) - 1; p.down = fl & 1; p.dive = dv ? { vy: dv * (p.team === 0 ? 1 : -1) } : null; p.jump = a[5] / 10; p.kickA = a[6] / 10; p.acro = a[7] ? { k: a[7] >= 200 ? 'volley' : 'bike', t: (1 - (a[7] % 100) / 99) * .75, t0: .75 } : null; });
   RE.ball.owner = A[3] >= 0 ? RE.players[A[3]] : null;
 }
 function varFrame3(V, dt) {
@@ -11570,6 +11583,94 @@ function tutEnd() {
   saveCfg();
 }
 addEventListener('resize', () => { if (TUT) tutRender(); });
+/* ---------- TUTORIAL 2.0: cartões com ícone, progresso e voltar; mais passos na central; tutorial do técnico; treino guiado ---------- */
+const TUT_HUB2 = [
+  { sel: null, ic: '👋', t: 'Bem-vindo à sua carreira', d: 'Vamos mostrar o essencial em menos de um minuto. Você pode voltar ou pular quando quiser.' },
+  { sel: '#s-hub .card.next', ic: '⚽', t: 'Próxima partida', d: 'Jogar momentos coloca você em campo nos lances decisivos. Simular resolve o jogo sem você jogar.' },
+  { sel: '#s-hub .home-top .card:not(.next)', ic: '📋', t: 'Disputa pela vaga', d: 'O técnico dá uma nota para cada jogador da sua posição. Jogue bem e treine para virar titular.' },
+  { sel: '#s-hub [data-tab=train]', ic: '🏋️', t: 'Treinamento', d: 'Uma vez por semana você treina e evolui os atributos que escolher. Bom treino aumenta a confiança do técnico.' },
+  { sel: '#s-hub [data-tab=me]', ic: '👤', t: 'Meu jogador', d: 'Atributos, visual, dribles e comemorações. É aqui que você acompanha a sua evolução.' },
+  { sel: '#s-hub [data-tab=market]', ic: '🔁', t: 'Transferências', d: 'Propostas de outros clubes chegam aqui. Fora da janela, o acordo fica fechado e você se apresenta quando ela abrir.' },
+  { sel: '#s-hub [data-tab=comp]', ic: '🏆', t: 'Competições', d: 'Tabelas, rodadas, artilharia e todas as copas que o seu time disputa.' },
+  { sel: '#s-hub [data-tab=social]', ic: '📱', t: 'Rodix Social', d: 'Publique, responda a caixinha de perguntas e veja o perfil de clubes e torcedores. Seguidores dão fama e patrocínios.' },
+  { sel: '#s-hub [data-tab=vida]', ic: '🏠', t: 'Rodix Vida', d: 'Casa, carros, família e tudo o que acontece fora de campo.' },
+  { sel: '#s-hub [data-act=open-shop]', ic: '💰', t: 'Loja e Coins', d: 'Coins compram itens, dribles e visuais. Você ganha Coins jogando as temporadas.' },
+  { sel: null, ic: '🎯', t: 'Tudo pronto', d: 'Quer pegar a mão nos controles antes da estreia? O treino guiado leva 1 minuto: mover, passar, chutar e desarmar.', guide: true }];
+const TUT_MGR = [
+  { sel: null, ic: '👔', t: 'Bem-vindo, professor', d: 'Agora você comanda o clube: escala, monta a tática, contrata e responde à diretoria.' },
+  { sel: '#s-hub .card.next', ic: '⚽', t: 'Próxima partida', d: 'Assista aos lances e mexa no time durante o jogo, ou simule o resultado.' },
+  { sel: '#s-hub [data-tab=xi]', ic: '📋', t: 'Gestão do time', d: 'Escalação, formação e estilo de jogo. Jogadores insatisfeitos rendem menos, fique de olho na moral.' },
+  { sel: '#s-hub [data-tab=ta]', ic: '🧠', t: 'Tática avançada', d: 'Pressão, altura da linha e ritmo. Ajuste conforme o adversário.' },
+  { sel: '#s-hub [data-tab=tr]', ic: '🔁', t: 'Transferências', d: 'Compre e venda jogadores dentro do orçamento. As propostas só se concretizam na janela.' },
+  { sel: '#s-hub [data-tab=fn]', ic: '🎽', t: 'Funções', d: 'Escolha o capitão e os batedores de pênalti, falta e escanteio.' },
+  { sel: '#s-hub [data-tab=bd]', ic: '🏛️', t: 'Diretoria', d: 'A diretoria define uma meta por temporada. Se a confiança cair demais, você pode ser demitido.' },
+  { sel: '#s-hub [data-tab=sc]', ic: '🔭', t: 'Olheiros e base', d: 'Descubra talentos e promova jovens da base para o time principal.' },
+  { sel: null, ic: '🏆', t: 'Tudo pronto', d: 'Boa sorte na temporada. Você pode rever este tutorial em Ajustes > Dados > Rever tutoriais.' }];
+function tutMatchSteps2() {
+  if (padOn()) return [{ sel: '#joy', ic: '🕹️', t: 'Joystick', d: 'Mova o seu jogador. Empurre até o fim para correr.' },
+    { sel: '#tbtns', ic: '🔘', t: 'Botões', d: 'PASSE: toque para passar, segure para dar força. Com o rival na bola, vira CARRINHO. ALTO: passe alto ou cruzamento. CHUTE: segure e solte, quanto mais tempo, mais força.' },
+    { sel: null, ic: '⏱️', t: 'Lances', d: 'O relógio para nos lances com você. Dá para pular um lance ou simular o resto do jogo. Os botões podem ser movidos em Controles.' }];
+  if (PC || KB.used) return [{ sel: null, ic: '⌨️', t: 'Teclado', d: 'Os comandos principais:', keys: [['WASD', 'mover'], ['Shift', 'arrancada'], ['Espaço', 'passe / carrinho'], ['E', 'passe alto'], ['F', 'chute'], ['Q', 'drible'], ['P', 'pausar']] },
+    { sel: null, ic: '⏱️', t: 'Lances', d: 'O relógio para nos lances com você. Pule um lance com X ou termine o jogo com Simular resto (Z).' }];
+  return [{ sel: null, ic: '👆', t: 'Toque e arraste', d: 'Toque para mover ou conduzir. Arraste para passar. Arraste forte rumo ao gol para chutar. Toque no rival com a bola para dar o bote.' },
+    { sel: null, ic: '⏱️', t: 'Lances', d: 'O relógio para nos lances com você. Você pode pular um lance ou simular o resto do jogo.' }];
+}
+tutStart = function (kind) {
+  const steps = kind === 'match' ? tutMatchSteps2() : kind === 'mgr' ? TUT_MGR : TUT_HUB2;
+  TUT = { kind, steps, i: 0 }; if (kind === 'match' && MU) MU.paused = true;
+  $('#tut').hidden = false; tutRender();
+};
+tutRender = function () {
+  if (!TUT) return; const s = TUT.steps[TUT.i], hole = $('#tut .tut-hole'), box = $('#tut .tut-box'), T = x => tr(x);
+  const el = s.sel ? [...document.querySelectorAll(s.sel)].find(e => e.offsetParent || e.getClientRects().length) : null;
+  if (el) el.scrollIntoView({ block: 'nearest' });
+  const r = el ? el.getBoundingClientRect() : null; const pad = 8;
+  hole.classList.toggle('none', !r);
+  if (r) Object.assign(hole.style, { left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' });
+  const n = TUT.steps.length, last = TUT.i === n - 1, lab = TUT.kind === 'match' ? 'Controles' : TUT.kind === 'mgr' ? 'Modo técnico' : 'Primeiros passos';
+  box.innerHTML = `<div class="tut2-top"><span class="tut2-ic">${s.ic || '💡'}</span><div><small>${T(lab)} · ${TUT.i + 1}/${n}</small><h3>${esc(T(s.t))}</h3></div></div><p>${esc(T(s.d))}</p>
+    ${s.keys ? `<div class="tut2-keys">${s.keys.map(([k, l]) => `<span><kbd>${esc(k)}</kbd> ${esc(T(l))}</span>`).join('')}</div>` : ''}
+    <div class="tut2-prog">${TUT.steps.map((x, i) => `<i class="${i < TUT.i ? 'done' : i === TUT.i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="tut-row">${TUT.i > 0 ? `<button class="btn ghost sm" data-act="tut-back">‹ ${T('Voltar')}</button>` : `<button class="btn ghost sm" data-act="tut-skip">${T('Pular tutorial')}</button>`}<span></span>
+      ${last && s.guide ? `<button class="btn sm" data-act="tut-next">${T('Agora não')}</button><button class="btn pri sm" data-act="tut-guide">🎯 ${T('Treino guiado')}</button>` : `<button class="btn pri sm" data-act="tut-next">${last ? T('Começar') : T('Próximo') + ' ›'}</button>`}</div>`;
+  const bw = box.offsetWidth, bh = box.offsetHeight, W = innerWidth, H = innerHeight;
+  let x = (W - bw) / 2, y = (H - bh) / 2;
+  if (r) { const below = r.bottom + pad + 14, above = r.top - pad - 14 - bh; x = clamp(r.left + r.width / 2 - bw / 2, 8, W - bw - 8);
+    if (below + bh < H - 8) y = below; else if (above > 8) y = above;
+    else { y = clamp(r.top + r.height / 2 - bh / 2, 8, H - bh - 8); if (r.left - pad - 14 - bw > 8) x = r.left - pad - 14 - bw; else if (r.right + pad + 14 + bw < W - 8) x = r.right + pad + 14; else y = Math.max(8, H - bh - 8); } }
+  box.style.left = x + 'px'; box.style.top = y + 'px';
+};
+tutEnd = function () {
+  if (!TUT) return; const k = TUT.kind; TUT = null; $('#tut').hidden = true;
+  if (k === 'match') { CFG.tutMatch = true; if (MU) MU.paused = false; } else if (k === 'mgr') CFG.tutMgr = true; else CFG.tutHub = true;
+  saveCfg();
+};
+function tutMgrMaybe() { if (!G || !G.mgr || CFG.tutMgr || TUT || curScreen !== 's-hub' || !$('#modal').hidden) return; if ($('#cintro') && !$('#cintro').hidden) return; if (typeof hubTab !== 'undefined' && hubTab !== 'home') return; tutStart('mgr'); }
+/* treino guiado: 4 tarefas com o seu jogador */
+DRILLS.guide = { n: 'Treino guiado', reps: 4, ico: 'whistle', d: 'Aprenda o básico: mover, passar, chutar e desarmar.' };
+const GUIDE_T = ['Mover', 'Passar', 'Chutar', 'Desarmar'];
+function guideHint(i) { const P = padOn(), K = PC || KB.used;
+  return i === 1 ? (P ? 'Use o joystick e leve a bola até o cone amarelo.' : K ? 'Use WASD ou as setas e leve a bola até o cone amarelo.' : 'Toque no campo e leve a bola até o cone amarelo.')
+    : i === 2 ? (P ? 'Toque em PASSE para tocar no companheiro.' : K ? 'Aperte Espaço para tocar no companheiro.' : 'Arraste na direção do companheiro para passar.')
+    : i === 3 ? (P ? 'Segure CHUTE e solte para finalizar no gol.' : K ? 'Segure F e solte para chutar no gol.' : 'Arraste forte na direção do gol para chutar.')
+    : (P ? 'Chegue perto do rival e toque em PASSE para dar o bote.' : K ? 'Chegue perto do rival e aperte Espaço para dar o bote.' : 'Toque no rival com a bola para dar o bote.'); }
+function guideBar(i) { let el = document.getElementById('guidebar'); if (!el) { el = document.createElement('div'); el.id = 'guidebar'; document.body.appendChild(el); } el.hidden = false;
+  el.innerHTML = `<div class="gb-steps">${GUIDE_T.map((t, k) => `<span class="${k + 1 < i ? 'ok' : k + 1 === i ? 'on' : ''}">${k + 1 < i ? '✓' : k + 1} ${tr(t)}</span>`).join('')}</div><b>${tr(guideHint(i))}</b>`; }
+function guideSetup() {
+  const Dr = MU.drill, i = Dr.i; setupMoment('att', {}); const u = E.user, b = E.ball; E.drill = 'guide'; E.guide = { i, ok: false };
+  const mates = E.players.filter(p => p.team === 0 && !p.user && p.pos !== 'GOL'), opp = E.players.filter(p => p.team === 1 && p.pos !== 'GOL');
+  const keep = new Set([u, ...E.players.filter(p => p.pos === 'GOL')]); if (i === 2) keep.add(mates[0]); if (i === 4) keep.add(opp[0]);
+  E.players = E.players.filter(p => keep.has(p)); b.vx = b.vy = 0; b.z = 0;
+  if (i === 1) { u.x = 40; u.y = 34; E.guide.cone = [60, 20]; giveBall(u); E.maxT = 30; }
+  else if (i === 2) { const m = mates[0]; u.x = 45; u.y = 34; m.x = 57; m.y = 28; m.tgt = [m.x, m.y]; giveBall(u); E.maxT = 25; }
+  else if (i === 3) { u.x = FL - 22; u.y = 30; giveBall(u); E.maxT = 20; }
+  else { const o = opp[0]; E.poss = 1; o.x = 55; o.y = 34; u.x = 47; u.y = 36; giveBall(o); E.maxT = 25; }
+  E.banner = tr(GUIDE_T[i - 1]); E.bannerT = 1.2; guideBar(i);
+}
+function guideTick() { const g = E.guide; if (!g || g.ok || E.over) return; const u = E.user, b = E.ball; let ok = false;
+  if (g.i === 1) ok = Math.hypot(u.x - g.cone[0], u.y - g.cone[1]) < 3.5; else if (g.i === 2) ok = (E.st.pc || 0) >= 1; else if (g.i === 3) ok = (E.st.sot || 0) > 0; else ok = b.owner === u;
+  if (ok) { g.ok = true; E.banner = '✓ ' + tr('Muito bem!'); E.bannerT = 1.2; end('won'); } }
+
 
 /* ---------- CONFIGURAÇÕES, EXPORTAR, IMPORTAR ---------- */
 let settingsBack = 's-menu';
@@ -11625,7 +11726,7 @@ function openExport() {
   modal(`<h2>Exportar carreira</h2><p class="mut" style="margin:0">Copie o texto abaixo e guarde num arquivo. (${Math.round(txt.length / 1024)} KB)</p><textarea id="exp-txt" rows="8" readonly style="font-family:monospace;font-size:12px">${esc(txt)}</textarea><div class="row"><button class="btn pri" data-act="copy-exp">Copiar</button><button class="btn ghost" data-act="close-modal">Fechar</button></div>`);
 }
 /* ======================= Evento 19/01: Galeria, Controles e Ajustes reformulados ======================= */
-{ const _rs = renderSettings; renderSettings = function () { _rs(); try { creCard(); } catch (e) { } try { if (rxEvOn('galctl')) stV2(); } catch (e) { } }; }
+{ const _rs = renderSettings; renderSettings = function () { _rs(); try { creCard(); } catch (e) { } try { const r = $('#settings-root'); if (r) r.insertAdjacentHTML('beforeend', `<div class="card stack" data-st="d"><span class="lbl">${tr('Tutoriais')}</span><p class="mut" style="margin:0;font-size:13px">${tr('Mostra de novo os tutoriais da central, dos controles e do modo técnico, e o treino guiado no fim.')}</p><button class="btn sm" data-act="tut-reset">${tr('Rever tutoriais')}</button></div>`); } catch (e) { } try { if (rxEvOn('galctl')) stV2(); } catch (e) { } }; }
 /* código de criador: só no iPhone, campo visível; libera antes da data as novidades gratuitas dos eventos e o selo Creator. Não dá moedas nem conteúdo pago. */
 const CRE_CODES = ['RODIXCREATOR'];
 function creCard() { if (!gamesIOS() || (typeof CREATOR !== 'undefined' && CREATOR)) return; const r = $('#settings-root'); if (!r) return; const on = !!CFG.creCode, T = s => tr(s);
@@ -12153,6 +12254,9 @@ async function act(a, el) {
     case 'advance': { if (!up().club && !G.offers.length) genOffers('free'); const r = advanceWeek(); await saveGame(true); renderHub(); if (r.seasonEnded) showSeasonSummary(r.summary); else toast(r.msgs[0] || 'Semana ' + (G.week + 1) + '.'); break; }
     case 'train': { const r = doTraining(G.user.focus, G.user.inten); if (r.ok) { const g = Object.entries(r.gains).map(([k, v]) => ATTRN[k] + ' +' + v).join(', '); toast(r.injured ? 'Você se lesionou no treino.' : g ? 'Evolução: ' + g + (r.d > 0 ? ' · Overall +' + r.d : '') : 'Treino concluído. Progresso acumulado.'); } renderHub(); break; }
     case 'club-info': clubInfo(el.dataset.id); break;
+    case 'tut-reset': CFG.tutHub = false; CFG.tutMatch = false; CFG.tutMgr = false; CFG.tutGuide = false; saveCfg(); try { if (G && G.user) G.user.tutNew = true; } catch (e) { } toast(tr('Os tutoriais vão aparecer de novo.')); break;
+    case 'tut-back': if (TUT && TUT.i > 0) { TUT.i--; tutRender(); } break;
+    case 'tut-guide': tutEnd(); try { startDrill('guide', !!(G && G.user && !G.mgr && up().club)); } catch (e) { console.error(e); } break;
     case 'tut-next': if (TUT) { if (TUT.i < TUT.steps.length - 1) { TUT.i++; tutRender(); } else tutEnd(); } break;
     case 'tut-skip': if (TUT) { if (TUT.kind === 'hub') CFG.tutMatch = true; tutEnd(); } break;
     case 'acc-off': { const t = acceptOffer(el.dataset.id); await saveGame(true); renderHub(); toast(t === 'renew' ? 'Contrato renovado.' : t === 'pre' ? 'Acordo fechado! Você se apresenta quando a janela abrir.' : 'Acordo fechado! Bem-vindo ao novo clube.'); break; }

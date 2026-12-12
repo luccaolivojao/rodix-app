@@ -71,6 +71,18 @@ kbd{display:inline-block;min-width:24px;padding:3px 7px;border-radius:6px;backgr
 .qa-ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.qa-a{display:flex;flex-direction:column;gap:4px;text-align:left;border:2px solid var(--line2);background:rgba(255,255,255,.04);color:inherit;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit}.qa-a i{font-style:normal;font-weight:800;font-size:13px}.qa-a span{font-size:13px;line-height:1.3}.qa-a.th{border-color:#2a9d8f}.qa-a.tf{border-color:#ff9f1c}.qa-a.to{border-color:#f107a3}
 @media (max-width:640px){.qa-list,.qa-ans{grid-template-columns:1fr}}
 #pausefx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(4,8,14,.55);backdrop-filter:blur(2px);cursor:pointer}#pausefx[hidden]{display:none}#pausefx div{text-align:center;padding:18px 34px;border-radius:16px;background:rgba(10,14,22,.85);border:2px solid rgba(255,255,255,.15)}#pausefx b{display:block;font:900 clamp(34px,8vw,64px) var(--display);letter-spacing:.04em;color:#fff}#pausefx small{display:block;margin-top:4px;font-size:14px;color:#ffd23f;font-weight:700}
+.ss{display:flex;flex-direction:column;gap:10px}
+.ss-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:linear-gradient(120deg,var(--c1),#0b1210 80%);overflow:hidden}.ss-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.04) 22px 44px)}
+.ss-id{position:relative;display:flex;align-items:center;gap:12px;min-width:0}.ss-id h2{margin:0;font-size:28px;line-height:1.05;color:#fff}.ss-id small{display:block;color:rgba(255,255,255,.75);font-size:13px}.ss-id em{display:inline-block;margin-top:4px;font-style:normal;font-weight:800;font-size:12px;color:#111;background:#ffd23f;border-radius:999px;padding:2px 10px}.ss-id .lbl{color:rgba(255,255,255,.8)}
+.ss-ovr{position:relative;flex:none;width:86px;height:86px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#0b1210 58%,transparent 60%),conic-gradient(#ffd23f,#c99a1c,#ffd23f)}.ss-ovr b{font:900 32px var(--display);line-height:1;color:#fff}.ss-ovr small{font-size:10px;color:#ffd23f}.ss-ovr i{position:absolute;bottom:-6px;font-style:normal;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}.ss-ovr i.up{background:#2ecc71;color:#111}.ss-ovr i.dn{background:#e63946;color:#fff}
+.ss-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ss-t{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:12px;padding:8px 6px;text-align:center}.ss-t b{display:block;font:800 24px var(--display);line-height:1.05}.ss-t small{font-size:11px;color:var(--mut)}
+.ss-sec{display:flex;flex-direction:column;gap:6px}.ss-cups{display:flex;flex-wrap:wrap;gap:10px;padding:10px;border-radius:12px;background:linear-gradient(180deg,rgba(255,210,63,.08),rgba(0,0,0,.2))}.ss-cups div{display:flex;flex-direction:column;align-items:center;gap:4px;width:110px;text-align:center}.ss-cups svg,.ss-cups img{max-height:56px;width:auto}.ss-cups b{font-size:12px;line-height:1.2}
+.ss-meds{display:flex;flex-wrap:wrap;gap:6px}.ss-meds span{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;background:rgba(255,210,63,.15);border:1px solid rgba(255,210,63,.4)}
+.ss-wa{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}.ss-wa div{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:12px;padding:6px 10px}.ss-wa i{grid-row:span 2;font-style:normal;font-size:22px}.ss-wa small{font-size:11px;color:var(--mut)}.ss-wa b{font-size:14px}
+.ss-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px}.ss-ch div{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.03)}.ss-ch small{display:block;font-size:10px;color:var(--mut)}.ss-ch b{font-size:13px}
+.ss-more{border:1px solid var(--line2);border-radius:12px;padding:8px 12px}.ss-more summary{cursor:pointer;font-weight:700;font-size:13px}
+.ss-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}.ss-foot .btn{margin-left:auto}
+@media (max-width:640px){.ss-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ss-id h2{font-size:22px}}
 </style>
 <style>
 /* Layout: estádio à noite — painéis escuros sobre gramado, um único acento cor de refletor; a partida ocupa a tela inteira */
@@ -2832,9 +2844,9 @@ const REGFW = [0, 1, 4, 6, 14, 16, 17, 23, 25, 30, 32, 34]; /* semanas livres de
 const REGIDS = [];
 REGCOMPS.forEach(([n, co, names], i) => {
   const id = 'RG' + i, c = names.length; let ng, st, sched;
-  if (c >= 16) { ng = 4; st = ['G', 'QF', 'SF', 'F']; sched = { G: [0, 1, 4], QF: [6], SF: [14], F: [16] }; }
-  else if (c >= 8) { ng = 2; st = ['G', 'SF', 'F']; sched = { G: [0, 1, 4], SF: [6], F: [14] }; }
-  else { ng = 1; st = ['G', 'F']; const r = c % 2 ? c : c - 1; sched = { G: REGFW.slice(0, r), F: [REGFW[r]] }; }
+  if (c >= 16) { ng = 4; st = ['G', 'QF', 'SF', 'F']; sched = { G: [0, 1, 4], QF: [6], SF: [8], F: [13] }; }
+  else if (c >= 8) { ng = 2; st = ['G', 'SF', 'F']; sched = { G: [0, 1, 4], SF: [6], F: [8] }; }
+  else { ng = 1; st = ['G', 'F']; sched = { G: [0, 1, 4], F: [6] }; }
   COMPDEF[id] = { n, kind: 'club', dom: true, reg: true, home: true, co, lgs: [REGLG[co]], st, two: [], ng, names, sched };
   CLUB_COMPS.push(id); REGIDS.push(id);
 });
@@ -3059,7 +3071,7 @@ function makeGroupComp(id, teams, base) {
   comp.groups.forEach((ids, gi) => roundRobin(shuffle(ids.slice())).slice(0, rounds).forEach((pairs, ri) => pairs.forEach(([h, a]) => comp.matches.push({ id: comp.nextM++, st: 'G', gi, w: wk[ri], h, a, hg: null, ag: null }))));
   return comp;
 }
-function cupTeams(id) { const d = COMPDEF[id]; let ids = []; if (d.reg) { const by = {}; for (const c in G.clubs) by[G.clubs[c].name] = c; ids = d.names.map(n => by[n]).filter(Boolean); ids.sort((a, b) => club(b).rep - club(a).rep); const T = d.ng === 1 ? ids.length : d.ng * 4; let my = null; try { my = G.user ? userClub() : null; } catch (e) { } const cut = ids.slice(0, T); if (my && ids.includes(my.id) && !cut.includes(my.id)) cut[T - 1] = my.id; return cut; } if (d.reg) { const by = {}; for (const c in G.clubs) by[G.clubs[c].name] = c; ids = d.names.map(n => by[n]).filter(Boolean); ids.sort((a, b) => club(b).rep - club(a).rep); return ids.slice(0, Math.pow(2, d.st.length)); } d.lgs.forEach(l => { if (G.leagues[l]) ids.push(...G.leagues[l].clubs); }); ids.sort((a, b) => club(b).rep - club(a).rep); return ids.slice(0, Math.pow(2, d.st.length)); }
+function cupTeams(id) { const d = COMPDEF[id]; let ids = []; if (d.reg) { const by = {}; for (const c in G.clubs) by[G.clubs[c].name] = c; ids = d.names.map(n => by[n]).filter(Boolean); for (const k in G.clubs) { const cc = G.clubs[k]; if (cc.custom && cc.creg === id && !ids.includes(k)) ids.push(k); } ids = ids.filter(k => !G.clubs[k] || !G.clubs[k].custom || G.clubs[k].creg === id); ids.sort((a, b) => club(b).rep - club(a).rep); const T = d.ng === 1 ? ids.length : d.ng * 4; let my = null; try { my = G.user ? userClub() : null; } catch (e) { } const cut = ids.slice(0, T); if (my && ids.includes(my.id) && !cut.includes(my.id)) cut[T - 1] = my.id; return cut; } if (d.reg) { const by = {}; for (const c in G.clubs) by[G.clubs[c].name] = c; ids = d.names.map(n => by[n]).filter(Boolean); ids.sort((a, b) => club(b).rep - club(a).rep); return ids.slice(0, Math.pow(2, d.st.length)); } d.lgs.forEach(l => { if (G.leagues[l]) ids.push(...G.leagues[l].clubs); }); ids.sort((a, b) => club(b).rep - club(a).rep); return ids.slice(0, Math.pow(2, d.st.length)); }
 function makeKO(id) {
   const d = COMPDEF[id]; const teams = cupTeams(id); if (teams.length < 8) return null;
   const comp = { id, season: seasonLabel(d.lgs[0]), teams, groups: [], matches: [], ties: [], stage: d.st[0], champ: null, nextM: 1, done: false, base: 0 };
@@ -4525,11 +4537,13 @@ function wcDrawShow() {
 /* ---------- Criação de clubes (evento de 16/jan) ---------- */
 function mcList() { return (typeof G !== 'undefined' && G && G.myClubs) || []; }
 function mcSaveList(L) { if (!G) return false; G.myClubs = L; return true; }
+/* refaz os estaduais da temporada atual se ainda não começaram (clube criado muda de estado) */
+function regRebuild() { if (!G || !G.comps || G.week > 0) return; for (const id of REGIDS) { const c = G.comps[id]; if (c && c.matches.some(m => m.hg != null)) return; } for (const id of REGIDS) { const k = makeReg(id); if (k) G.comps[id] = k; else delete G.comps[id]; } }
 function mcApply() {
   if (!rxEvOn('clubmk') || !G) return; const L = mcList(); const used = new Set();
   for (const m of L) { const lg = G.leagues[m.lg]; if (!lg || Object.values(G.clubs).some(c => c.custom === m.id)) continue; const cand = Object.values(G.clubs).filter(c => c.lg === m.lg && !used.has(c.id) && !c.custom).sort((a, b) => a.rep - b.rep)[0]; if (!cand) continue; used.add(cand.id);
     if (!cand.orig) cand.orig = { name: cand.name, sh: cand.sh, c1: cand.c1, c2: cand.c2, pk: cand.pk, rep: cand.rep, rep0: cand.rep0 };
-    Object.assign(cand, { name: m.name, sh: m.sh, c1: m.c1, c2: m.c2, logo: m.logo || null, pk: null, custom: m.id, cshape: m.shape || 0, cpat: m.pat || 0, cstars: m.stars || 0, stadium: m.stadium || null });
+    Object.assign(cand, { creg: m.reg || null, name: m.name, sh: m.sh, c1: m.c1, c2: m.c2, logo: m.logo || null, pk: null, custom: m.id, cshape: m.shape || 0, cpat: m.pat || 0, cstars: m.stars || 0, stadium: m.stadium || null });
     if (m.rep) { cand.rep = m.rep; cand.rep0 = m.rep; } }
 }
 function mcBadgeSvg(c, size) {
@@ -4578,6 +4592,7 @@ function mcOpen(edit) {
     <label class="stack" style="gap:4px;margin-top:8px"><span class="lbl">${tr('Nome do clube')}</span><input id="mc-name" class="inp" maxlength="24" value="${esc(E.name)}"></label>
     <label class="stack" style="gap:4px;margin-top:6px"><span class="lbl">${tr('Sigla (3 letras)')}</span><input id="mc-sh" class="inp" maxlength="4" value="${esc(E.sh)}" style="text-transform:uppercase"></label>
     <label class="stack" style="gap:4px;margin-top:6px"><span class="lbl">${tr('Liga')}</span><select id="mc-lg" class="inp">${LEAGUE_DEFS.map(Lg => `<option value="${Lg.id}" ${Lg.id === E.lg ? 'selected' : ''}>${esc(NATIONS[Lg.co] ? NATIONS[Lg.co].n + ' · ' : '')}${esc(Lg.n)}</option>`).join('')}</select></label>
+    ${(() => { const co = (LEAGUE_DEFS.find(l => l.id === E.lg) || {}).co, R = REGIDS.filter(id => COMPDEF[id].co === co); return R.length ? `<label class="stack" style="gap:4px;margin-top:6px"><span class="lbl">${tr(co === 'BRA' ? 'Estado (estadual que o clube disputa)' : 'Região (copa regional que o clube disputa)')}</span><select id="mc-reg" class="inp"><option value="">${tr('Nenhum')}</option>${R.map(id => `<option value="${id}" ${E.reg === id ? 'selected' : ''}>${esc(tr(COMPDEF[id].n))}</option>`).join('')}</select></label>` : ''; })()}
     <span class="lbl" style="margin-top:8px">${tr('Cor principal')}</span><div class="row" style="flex-wrap:wrap">${sw('c1')}</div>
     <span class="lbl" style="margin-top:6px">${tr('Cor secundária')}</span><div class="row" style="flex-wrap:wrap">${sw('c2')}</div>
     <span class="lbl" style="margin-top:8px">${tr('Escudo')}</span>
@@ -4597,7 +4612,7 @@ function mcOpen(edit) {
   const rg = document.getElementById('mc-rep'); if (rg) rg.oninput = () => { const v = +rg.value; document.getElementById('mc-repv').textContent = v || 'auto'; };
 }
 function mcRead() { if (!MCE) return; const v = id => { const e = document.getElementById(id); return e ? e.value : null; };
-  const n = v('mc-name'), s2 = v('mc-sh'), lg = v('mc-lg'), rp = v('mc-rep'), sd = v('mc-std');
+  const n = v('mc-name'), s2 = v('mc-sh'), lg = v('mc-lg'), rp = v('mc-rep'), sd = v('mc-std'), rg = v('mc-reg'); if (rg != null) MCE.reg = rg || null; if (lg && lg !== MCE.lg) { const co = (LEAGUE_DEFS.find(l => l.id === lg) || {}).co; if (MCE.reg && COMPDEF[MCE.reg] && COMPDEF[MCE.reg].co !== co) MCE.reg = null; }
   if (n != null) MCE.name = n.replace(/\s+/g, ' ').trim().slice(0, 24) || MCE.name; if (s2 != null) MCE.sh = s2.replace(/[^A-Za-zÀ-ÿ0-9]/g, '').toUpperCase().slice(0, 4) || MCE.sh; if (lg) MCE.lg = lg; if (rp != null) MCE.rep = +rp >= 50 ? +rp : 0; if (sd != null) MCE.stadium = sd.trim().slice(0, 28); }
 function mcAct(a, el) {
   if (a === 'mc-col') { mcRead(); MCE[el.dataset.k] = el.dataset.c; mcOpen(); return true; }
@@ -4609,8 +4624,8 @@ function mcAct(a, el) {
     if (i < 0 && L.length >= max) { toast(tr('Você chegou ao limite de clubes. Apague um para criar outro.')); return true; }
     const rec = Object.assign({}, MCE); if (!adv) { rec.shape = 0; rec.pat = 0; rec.stars = 0; rec.rep = 0; rec.stadium = ''; }
     if (i >= 0) L[i] = rec; else L.push(rec); if (mcSaveList(L)) { MCE = null; closeModal();
-      if (typeof curScreen !== 'undefined' && curScreen === 's-mgr' && MGMODE === 'pick' && G && !G.mgr) { const ex = Object.values(G.clubs).find(c => c.custom === rec.id); if (ex) Object.assign(ex, { name: rec.name, sh: rec.sh, c1: rec.c1, c2: rec.c2, logo: rec.logo || null, cshape: rec.shape || 0, cpat: rec.pat || 0, cstars: rec.stars || 0, stadium: rec.stadium || null }); else mcApply(); const c = Object.values(G.clubs).find(c => c.custom === rec.id); if (c) { MGP.co = LDEF[c.lg] ? LEAGUE_DEFS.find(l => l.id === c.lg).co : MGP.co; MGP.lg = c.lg; MGP.club = c.id; } mgrRender(); toast(tr('Clube criado! Ele já está selecionado.')); }
-      else { mcApply(); toast(tr('Clube salvo nesta carreira.')); } } return true; }
+      if (typeof curScreen !== 'undefined' && curScreen === 's-mgr' && MGMODE === 'pick' && G && !G.mgr) { const ex = Object.values(G.clubs).find(c => c.custom === rec.id); if (ex) Object.assign(ex, { creg: rec.reg || null, name: rec.name, sh: rec.sh, c1: rec.c1, c2: rec.c2, logo: rec.logo || null, cshape: rec.shape || 0, cpat: rec.pat || 0, cstars: rec.stars || 0, stadium: rec.stadium || null }); else mcApply(); const c = Object.values(G.clubs).find(c => c.custom === rec.id); if (c) { MGP.co = LDEF[c.lg] ? LEAGUE_DEFS.find(l => l.id === c.lg).co : MGP.co; MGP.lg = c.lg; MGP.club = c.id; } mgrRender(); toast(tr('Clube criado! Ele já está selecionado.')); }
+      else { mcApply(); toast(tr('Clube salvo nesta carreira.')); } try { regRebuild(); } catch (e) { } } return true; }
   return false;
 }
 
@@ -10402,6 +10417,7 @@ function movesHtml(sum) {
   const divs = []; mv.forEach(m => { const d = m.up ? m.to : m.from; if (!divs.includes(d)) divs.push(d); }); window.SUMMV = mv; const u = userClub(); const mine = u && LDEF[u.lg] ? LDEF[u.lg].n : divs[0]; const first = divs.includes(mine) ? mine : divs[0];
   return `<details class="mvbox"><summary class="btn">Acessos e rebaixamentos</summary><div class="field" style="margin:10px 0"><label class="lbl" for="sum-div">Escolha a divisão</label><select id="sum-div">${divs.map(d => `<option value="${esc(d)}" ${d === first ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div><div id="sum-moves">${movesList(first)}</div></details>`;
 }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'mc-lg' && MCE) { mcRead(); mcOpen(); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'sum-div') $('#sum-moves').innerHTML = movesList(e.target.value); });
 function movesList(d) {
   const mv = window.SUMMV || []; const ups = mv.filter(m => m.up && m.to === d).map(m => m.n), dn = mv.filter(m => !m.up && m.from === d).map(m => m.n);
@@ -10414,15 +10430,26 @@ function puskasHtml(A) {
 }
 function galFind(id) { return ((G.user && G.user.gallery) || []).find(x => x.id === id); }
 function showSeasonSummary(sum) { if (sum.titles && sum.titles.length && !sum._shown) { sum._shown = true; showTitles(sum, () => showSeasonSummary(sum)); return; }
-  const u = G.user; const A = sum.awards.A;
-  modal(`<span class="lbl">Fim da temporada ${esc(sum.label)}</span><h2>Resumo da temporada</h2>
-  <div class="statgrid"><div>Posição do clube<b>${sum.user.pos ? sum.user.pos + 'º' : '—'}</b></div><div>Nota média<b>${sum.user.avg ? sum.user.avg.toFixed(2) : '—'}</b></div><div>Overall<b>${sum.ovr}</b></div><div>Idade<b>${sum.age}</b></div></div>
-  ${sum.awards.mine.length ? `<div class="card" style="border-color:var(--acc)"><b class="acc">Seus prêmios:</b> ${sum.awards.mine.map(esc).join(' · ')}</div>` : ''}
-  <dl class="kv"><dt>Melhor do mundo</dt><dd>${A.ballon ? esc(A.ballon.name) : '—'}</dd><dt>Chuteira de Ouro</dt><dd>${A.boot ? esc(A.boot.name) + ' (' + A.boot.g + ')' : '—'}</dd><dt>Melhor jovem</dt><dd>${A.young ? esc(A.young.name) : '—'}</dd>${sum.champs.map(c => `<dt>${esc(c.n || LDEF[c.lid].n)}</dt><dd>${esc(c.name)}</dd>`).join('')}</dl>
-  ${puskasHtml(sum.awards.A)}
-  ${movesHtml(sum)}
-  <p class="mut" style="margin:0">${sum.retired} atletas se aposentaram e novas promessas surgiram nas bases. ${G.offers.length ? (G.offers.length === 1 ? 'Você tem 1 proposta na aba Transferências.' : 'Você tem ' + G.offers.length + ' propostas na aba Transferências.') : ''}</p>
-  <button class="btn pri" data-act="close-modal">Começar ${genSeasonLabel()}</button>`);
+  const u = G.user, A = sum.awards.A || {}, T = s => tr(s), H = u.history || [], h = H[H.length - 1] || {}, h0 = H[H.length - 2], c = userClub() || { name: T('Sem clube'), c1: '#2a9d8f', c2: '#fff' }, p = up();
+  const dO = h0 && h0.ovr != null ? sum.ovr - h0.ovr : 0, avg = sum.user.avg || 0, rc = avg >= 7.5 ? '#2ecc71' : avg >= 6.8 ? '#ffd23f' : avg ? '#ff7a59' : '#9aa';
+  const byName = n => Object.values(G.clubs).find(k => k.name === n);
+  const tile = (v, l, col) => `<div class="ss-t"><b${col ? ` style="color:${col}"` : ''}>${v}</b><small>${T(l)}</small></div>`;
+  const verdict = sum.titles && sum.titles.length ? T('Temporada de campeão') : avg >= 7.5 ? T('Temporada de craque') : avg >= 6.8 ? T('Temporada sólida') : (h.ap || 0) < 10 ? T('Temporada de poucos minutos') : T('Temporada para esquecer');
+  const titles = (sum.titles || []).length ? `<div class="ss-sec"><span class="lbl">${T('Títulos da temporada')}</span><div class="ss-cups">${sum.titles.map(x => `<div>${trophySvg('#ffd23f', '#c99a1c', 52, x.t)}<b>${esc(tr(x.t))}</b></div>`).join('')}</div></div>` : '';
+  const mine = sum.awards.mine.length ? `<div class="ss-sec"><span class="lbl">${T('Seus prêmios')}</span><div class="ss-meds">${sum.awards.mine.map(a => `<span>🏅 ${esc(a)}</span>`).join('')}</div></div>` : '';
+  const wa = [['Bola de Ouro', A.ballon && A.ballon.name, '🌍'], ['Chuteira de Ouro', A.boot && (A.boot.name + ' · ' + A.boot.g + ' ' + T('gols')), '👟'], ['Melhor jovem', A.young && A.young.name, '⭐']].filter(x => x[1]);
+  const world = wa.length ? `<div class="ss-sec"><span class="lbl">${T('Prêmios do mundo')}</span><div class="ss-wa">${wa.map(([l, n, e]) => `<div><i>${e}</i><small>${T(l)}</small><b>${esc(n)}</b></div>`).join('')}</div></div>` : '';
+  const myLid = c.lg, chL = sum.champs.slice().sort((x, y) => (y.lid === myLid) - (x.lid === myLid)), chRow = x => { const k = byName(x.name); return `<div>${k ? badge(k, 22) : ''}<span><small>${esc(x.n || LDEF[x.lid].n)}</small><b>${esc(x.name)}</b></span></div>`; };
+  const champs = sum.champs.length ? `<div class="ss-sec"><span class="lbl">${T('Campeões')}</span><div class="ss-ch">${chL.slice(0, 8).map(chRow).join('')}</div>${chL.length > 8 ? `<details class="ss-more"><summary>${T('Ver todos os campeões')} (${chL.length})</summary><div class="ss-ch" style="margin-top:6px">${chL.slice(8).map(chRow).join('')}</div></details>` : ''}</div>` : '';
+  const _unused = sum.champs.length ? `<div><div>${sum.champs.map(x => { const k = byName(x.name); return `<div>${k ? badge(k, 22) : ''}<span><small>${esc(x.n || LDEF[x.lid].n)}</small><b>${esc(x.name)}</b></span></div>`; }).join('')}</div></div>` : '';
+  const more = `<details class="ss-more"><summary>${T('Mais detalhes: gol do ano e transferências')}</summary>${puskasHtml(A)}${movesHtml(sum)}<p class="mut" style="margin:6px 0 0">${sum.retired} ${T('atletas se aposentaram e novas promessas surgiram nas bases.')}</p></details>`;
+  modal(`<div class="ss" style="--c1:${c.c1};--c2:${c.c2 || '#fff'}">
+    <div class="ss-hero"><div class="ss-id">${c.id ? badge(c, 54) : ''}<div><span class="lbl">${T('Fim da temporada')} ${esc(sum.label)}</span><h2>${esc(fullName(p))}</h2><small>${esc(c.name)} · ${sum.age} ${T('anos')}</small><em>${verdict}</em></div></div>
+      <div class="ss-ovr"><b>${sum.ovr}</b><small>OVR</small>${dO ? `<i class="${dO > 0 ? 'up' : 'dn'}">${dO > 0 ? '▲ +' : '▼ '}${dO}</i>` : ''}</div></div>
+    <div class="ss-tiles">${tile(sum.user.pos ? sum.user.pos + 'º' : '—', 'Posição do clube')}${tile(h.ap || 0, 'Jogos')}${tile(h.g || 0, 'Gols')}${tile(h.a || 0, 'Assistências')}${tile(avg ? avg.toFixed(2) : '—', 'Nota média', rc)}${tile((sum.titles || []).length, 'Títulos')}</div>
+    ${titles}${mine}${world}${champs}${more}
+    <div class="ss-foot">${sum.coins ? `<span class="chip">${coinIco(14)} +${sum.coins} Coins</span>` : ''}${G.offers.length ? `<span class="chip">📩 ${G.offers.length} ${T(G.offers.length === 1 ? 'proposta nas Transferências' : 'propostas nas Transferências')}</span>` : ''}<button class="btn pri" data-act="close-modal">${T('Começar')} ${genSeasonLabel()}</button></div></div>`);
+  $('#modal-box').classList.add('wide', 'g2box');
 }
 function showRetired() {
   const s = careerSummary(); const u = G.user; show('s-retired');
@@ -10869,7 +10896,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 214). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 215). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

@@ -59,6 +59,13 @@ kbd{display:inline-block;min-width:24px;padding:3px 7px;border-radius:6px;backgr
 @media (orientation:landscape) and (max-height:430px){.d3 .g2-top h2{font-size:20px}.d3-cap b{font-size:19px}.d3-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.d3-demo canvas{max-height:calc(100vh - 175px);width:auto;max-width:100%;align-self:center}.d3-c{padding:4px 8px}.d3-ic svg{width:22px;height:18px}.d3-grid{gap:4px}}
 @media (max-width:640px){.d3-body{grid-template-columns:1fr}}
 
+.pf{display:flex;flex-direction:column;gap:8px}.pf-ban{position:relative;height:58px;margin:-4px -4px 0;border-radius:14px;background:linear-gradient(120deg,var(--pc),#0b1210 85%)}.pf-ban .g2-x{position:absolute;top:8px;right:8px}
+.pf-head{position:relative;z-index:1;display:flex;align-items:flex-end;gap:12px;margin-top:-40px;padding:0 6px}.pf-tile em{position:absolute;inset:0;padding:8px;font-style:normal;font-size:12px;line-height:1.25;color:#fff;text-align:left;background:linear-gradient(135deg,var(--pc,#2a9d8f),#0b1210)}.pf-head .sc-avc{border:4px solid var(--bg,#0b1210);border-radius:50%;flex:none}.pf-id{flex:1;min-width:0}.pf-id b{display:block;font:800 22px var(--display);line-height:1.1}.pf-id small{font-size:12px;color:var(--mut)}
+.pf-bio{margin:0;padding:0 6px;font-size:14px}.pf-ct,.pf-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pf-ct div,.pf-kv>div{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:10px;padding:6px;text-align:center}.pf-ct b,.pf-kv b{display:block;font:800 18px var(--display)}.pf-ct small,.pf-kv small{font-size:11px;color:var(--mut)}
+.pf-form{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;align-items:center}.pf-form i{font-style:normal;font:800 11px var(--display);width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;background:#555}.pf-form i.fV,.pf-form i.fW{background:#2ecc71;color:#111}.pf-form i.fD,.pf-form i.fL{background:#e63946}.pf-form i.fE{background:#9aa}.pf-form small{width:100%}
+.pf-sea{display:block;margin-top:6px}.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px;margin-top:4px}.pf-tile{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:8px;overflow:hidden;background:#111;cursor:pointer}.pf-tile canvas{width:100%!important;height:100%!important;object-fit:cover;display:block}.pf-tile span{position:absolute;left:4px;bottom:4px;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 6px}
+.pf-cm{display:block;width:100%;text-align:left;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:inherit;border-radius:10px;padding:6px 10px;margin-top:4px;font:inherit;cursor:pointer}.pf-cm b{display:block;font-size:13px;font-weight:600}.pf-cm small{font-size:11px;color:var(--mut)}.pf-none{margin:6px}
+.pf-post .sc-post{margin-top:6px}
 </style>
 <style>
 /* Layout: estádio à noite — painéis escuros sobre gramado, um único acento cor de refletor; a partida ocupa a tela inteira */
@@ -1738,7 +1745,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=208;
+const RX_BUILD=209;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -4433,7 +4440,7 @@ const TILES = [['me', 'Meu jogador', 'user'], ['cel', 'Comemorações', 'star'],
 
 /* ---------- Eventos de janeiro: tudo já está no jogo e libera sozinho por data (Creators veem antes) ---------- */
 const RXEV = [
-  { k: 'soc2', d: '2027-01-08', t: 'Nova interface do Rodix Social', it: ['Perfil novo com foto, seguidores, posts e curtidas', 'Selo de verificado a partir de 100 mil seguidores', 'Posts, comentários e botões redesenhados'] },
+  { k: 'soc2', d: '2027-01-08', t: 'Nova interface do Rodix Social', it: ['Perfil novo com foto, seguidores, posts e curtidas', 'Toque em qualquer nome para abrir o perfil: clubes, jogadores, páginas e torcedores', 'Aba Arquivo com todas as postagens antigas, separadas por temporada', 'Selo de verificado a partir de 100 mil seguidores'] },
   { k: 'wcdraw', d: '2027-01-11', t: 'Sorteio da Copa do Mundo', it: ['Cerimônia do sorteio da fase de grupos da próxima Copa do Mundo', 'Potes, bolinhas e o grupo da sua seleção'] },
   { k: 'hair2', d: '2027-01-14', t: 'Novos cabelos', it: ['Cabelos novos para escolher no seu jogador', 'Todos os cabelos foram redesenhados'] },
   { k: 'clubmk', d: '2027-01-16', t: 'Criação de clubes', it: ['No modo técnico, crie o seu clube com nome, cores e escudo', 'Importe o seu próprio escudo ou use um escudo genérico', 'Com o Editor de Clube você tem opções avançadas'] },
@@ -4817,7 +4824,7 @@ function socPost(acc, text, o) {
   const a = typeof acc === 'string' ? SOC_ACC[acc] : acc;
   const base = Math.max(20, S.fol * (o.hate ? 0.01 : 0.05));
   S.posts.unshift({ id: S.nid++, a, t: text, w: G.week, s: genSeasonLabel(), lk: Math.round(base * (o.mul || 1) * (0.4 + rnd() * 1.2)), liked: false, hate: !!o.hate, replied: false, cm: o.cm || [], img: o.img || d10Auto(text, o) });
-  if (S.posts.length > 40) S.posts.length = 40;
+  if (S.posts.length > 40) { const old = S.posts.splice(40); S.arch = S.arch || []; for (const x of old) S.arch.unshift({ id: x.id, a: x.a, t: x.t, w: x.w, s: x.s, lk: x.lk, img: x.img, hate: x.hate, rp: x.rp, cm: (x.cm || []).slice(0, 3).map(c => ({ n: c.n, t: c.t, me: c.me })) }); S.arch.sort((a, b) => b.id - a.id); if (S.arch.length > 600) S.arch.length = 600; }
 }
 
 /* ---------- Rodix Social 2.0: feed vivo, menos repetição, crescimento de seguidores ---------- */
@@ -4972,7 +4979,7 @@ function socPics() { document.querySelectorAll('canvas.sc-avc:not([data-ok])').f
 const SOCX = { open: {}, rep: null };
 const SOC_MYREP = { def: ['Valeu demais! 🙏', 'Tamo junto! 💪', '😂😂😂', 'Obrigado pelo apoio! ❤️'], hate: ['Domingo te respondo em campo. 🤫', 'Respeito a opinião. Vamos trabalhar.', 'Hater também é fã. 😉'] };
 function socCmHtml(x, c, i) { const me = !!c.me, rp = SOCX.rep && SOCX.rep[0] === x.id && SOCX.rep[1] === i; const hateC = /mal|Apaga|precisava|Overrated|pendurar|piada/.test(c.t);
-  return `<div class="sc-cm${me ? ' me' : ''}${c.sub ? ' sub' : ''}">${socAvTag(me ? { me: true, n: socMeName() } : { n: c.n, h: hateC }, 28)}<div class="sc-cmb"><b>${esc(me ? socMeName() : c.n)}</b><span>${esc(c.t)}</span><div class="sc-cma"><button type="button" class="${c.liked ? 'on' : ''}" data-act="soc-clike" data-id="${x.id}" data-i="${i}">♥ ${(c.lk || 0) + (c.liked ? 1 : 0)}</button>${me || c.done ? '' : `<button type="button" data-act="soc-crep" data-id="${x.id}" data-i="${i}">${tr('Responder')}</button>`}</div>
+  return `<div class="sc-cm${me ? ' me' : ''}${c.sub ? ' sub' : ''}">${socAvTag(me ? { me: true, n: socMeName() } : { n: c.n, h: hateC }, 28)}<div class="sc-cmb"><b${rxEvOn('soc2') ? ` data-act="soc-pf" data-n="${esc(me ? socMeName() : c.n)}" style="cursor:pointer"` : ''}>${esc(me ? socMeName() : c.n)}</b><span>${esc(c.t)}</span><div class="sc-cma"><button type="button" class="${c.liked ? 'on' : ''}" data-act="soc-clike" data-id="${x.id}" data-i="${i}">♥ ${(c.lk || 0) + (c.liked ? 1 : 0)}</button>${me || c.done ? '' : `<button type="button" data-act="soc-crep" data-id="${x.id}" data-i="${i}">${tr('Responder')}</button>`}</div>
   ${rp ? `<div class="sc-reps">${(hateC ? SOC_MYREP.hate : SOC_MYREP.def).map((t, k) => `<button type="button" data-act="soc-crep-do" data-id="${x.id}" data-i="${i}" data-k="${k}" data-h="${hateC ? 1 : 0}">${esc(t)}</button>`).join('')}</div>` : ''}</div></div>`; }
 function socPostHtml(x) {
   if (x.a && x.a.me && x.w2 !== absWk()) { const age = absWk() - (x.w0 == null ? (x.w0 = absWk()) : x.w0); if (age > 0 && age < 6) x.lk = Math.round(x.lk * (1 + .18 / age)); x.w2 = absWk(); }
@@ -4980,7 +4987,7 @@ function socPostHtml(x) {
   const open = SOCX.open[x.id], n = x.cm.length, shown = open ? x.cm : x.cm.slice(0, 2), tot = Math.round(x.lk * .08) + n;
   const cm = shown.map((c, i) => socCmHtml(x, c, i)).join('') + (n > 2 ? `<button type="button" class="sc-more" data-act="soc-cmore" data-id="${x.id}">${open ? tr('Mostrar menos') : tr('Ver todos os comentários') + ' (' + n + ')'}</button>` : '');
   const mine = !!(x.a && x.a.me);
-  return `<div class="sc-post ${x.hate ? 'hate' : ''}" data-pid="${x.id}"><div class="sc-who">${socAvTag(x.hate ? Object.assign({ hate: true }, x.a) : x.a, 42)}<div><b>${esc(x.a.n)}${x.rp ? ' <span class="sc-rpb">↻ ' + tr('repostado') + '</span>' : ''}</b><small>${esc(x.s)} · sem. ${x.w + 1}</small></div></div><p>${esc(x.t)}</p><div class="sc-picw" data-act="soc-dbl" data-id="${x.id}">${d10Tag(x.img, x.id)}<i class="sc-heart"></i></div>
+  return `<div class="sc-post ${x.hate ? 'hate' : ''}" data-pid="${x.id}"><div class="sc-who"${rxEvOn('soc2') ? ` data-act="soc-pf" data-n="${esc(x.a.me ? socMeName() : x.a.n)}" style="cursor:pointer"` : ''}>${socAvTag(x.hate ? Object.assign({ hate: true }, x.a) : x.a, 42)}<div><b>${esc(x.a.n)}${x.rp ? ' <span class="sc-rpb">↻ ' + tr('repostado') + '</span>' : ''}</b><small>${esc(x.s)} · sem. ${x.w + 1}</small></div></div><p>${esc(x.t)}</p><div class="sc-picw" data-act="soc-dbl" data-id="${x.id}">${d10Tag(x.img, x.id)}<i class="sc-heart"></i></div>
   <div class="sc-act"><button class="${x.liked ? 'on' : ''}" data-act="soc-like" data-id="${x.id}">♥ ${(x.lk + (x.liked ? 1 : 0)).toLocaleString('pt-BR')}</button><button data-act="soc-cmore" data-id="${x.id}" data-f="1">💬 ${tot.toLocaleString('pt-BR')}</button>${mine ? `<span class="sc-meta">↻ ${Math.round(x.lk * .03)}</span>` : `<button class="${x.rped ? 'on' : ''}" data-act="soc-rp" data-id="${x.id}">↻ ${Math.round(x.lk * .03) + (x.rped ? 1 : 0)}</button>`}${x.myC ? '' : `<button data-act="soc-com" data-id="${x.id}">✍️ ${tr('Comentar')}</button>`}${x.hate && !x.replied ? `<button data-act="soc-reply" data-id="${x.id}">💬 ${tr('Responder ao hater')}</button>` : ''}</div>${cm ? '<div class="sc-cms">' + cm + '</div>' : ''}${SOCX.com === x.id ? `<div class="sc-reps">${(mine ? ['Obrigado pelo carinho, galera! ❤️', 'Próximo post vai ser ainda melhor 👀', 'Quem acha que sai gol domingo? ⚽'] : ['Brabo! 🔥', 'Bora pra cima! 💪', 'Tamo junto! 🤝', '😂😂']).map((t, k) => `<button type="button" data-act="soc-com-do" data-id="${x.id}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
 }
 function socStoryList() { const c = userClub() || { name: 'Clube', c1: '#2a9d8f' }, L = (G.user && G.user.lastM) || null, S = soc(); const out = [];
@@ -5292,9 +5299,9 @@ function vSocial() {
   if (!socOn()) return head('Rodix Social') + '<div class="card stack"><p class="mut" style="margin:0">O Rodix Social está desligado nesta carreira.</p><button class="btn pri" data-act="soc-on">Ligar Rodix Social</button></div>';
   const S = soc(); G.user.socSeen = S.nid; creatorHub();
   const un = (S.dms || []).filter(d => !d.replied).length;
-  const tabs = [['feed', 'Feed'], ['dm', 'Mensagens' + (un ? ' (' + un + ')' : '')], ['req', 'Pedidos' + (S.req ? ' (1)' : '')], ['spon', 'Patrocínios']];
+  const tabs = [['feed', 'Feed'], ['dm', 'Mensagens' + (un ? ' (' + un + ')' : '')], ['req', 'Pedidos' + (S.req ? ' (1)' : '')], ['spon', 'Patrocínios']]; if (rxEvOn('soc2')) tabs.push(['arq', 'Arquivo']); else if (SOCTAB === 'arq') SOCTAB = 'feed';
   const bar = `<div class="seg" style="margin-bottom:12px">${tabs.map(t => `<button type="button" data-act="soc-tab" data-t="${t[0]}" aria-pressed="${SOCTAB === t[0]}">${t[1]}</button>`).join('')}</div>`;
-  const body = SOCTAB === 'dm' ? ((S.dms || []).map(socDmHtml).join('') || '<span class="mut">Sem mensagens.</span>') : SOCTAB === 'req' ? reqHtml() : SOCTAB === 'spon' ? sponHtml() : (S.posts.map(socPostHtml).join('') || '<span class="mut">Sem posts.</span>');
+  const body = SOCTAB === 'arq' ? socArchiveHtml() : SOCTAB === 'dm' ? ((S.dms || []).map(socDmHtml).join('') || '<span class="mut">Sem mensagens.</span>') : SOCTAB === 'req' ? reqHtml() : SOCTAB === 'spon' ? sponHtml() : (S.posts.map(socPostHtml).join('') || '<span class="mut">Sem posts.</span>');
   if (!rxEvOn('soc2')) return head('Rodix Social') + d10Head() + bar + body;
   const me = socMeAcc(), mine = S.posts.filter(x => x.a && x.a.me), likes = mine.reduce((t, x) => t + (x.lk || 0), 0), ver = S.fol >= 100000, c = userClub(), p = up();
   const prof = `<div class="sp2-prof" style="--sc:${me.c}">${socAvTag(me, 84)}<div class="sp2-id"><b>${esc(me.n)}${ver ? ' <i class="sp2-ver" title="Verificado">✓</i>' : ''}</b><small>@${esc(socMeName().toLowerCase().replace(/[^a-z0-9]+/g, ''))}</small><span>${esc(tr(POSN[p.pos] || ''))}${c ? ' · ' + esc(c.name) : ''}</span></div>
@@ -10658,7 +10665,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 208. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 209. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -11521,6 +11528,55 @@ function animReact(kind, a, b) {
     else if (kind === 'off') { if (p === a) animPlay(p, pick(['reclamar', 'dar_de_ombros', 'mao_na_cabeca']), .1); else if (a && p.team !== a.team && p.pos === 'ZAG' && R() < .7) animPlay(p, 'apontar', d); }
   }
 }
+/* ======================= Rodix Social 2 (08/01): perfis abertos e arquivo de postagens ======================= */
+const SOC_BIO = { fan: 'A maior torcida organizada do país. Apoio incondicional, 90 minutos e mais um pouco. 📣', mkt: 'Tudo sobre transferências, rumores e contratos. Fonte confiável desde sempre. 🔁', res: 'Os melhores momentos, as polêmicas e os memes da rodada. ⚽😂', cro: 'Textos sobre o futebol, do vestiário à arquibancada. ✍️', rod: 'A rede social oficial do Rodix Football. ✅' };
+const SOCPF = { n: null, tab: 'posts' };
+function socHash(s) { return Math.abs([...String(s || '')].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7)); }
+function socAllPosts() { const S = soc(); return S.posts.concat(S.arch || []); }
+function socAccKind(n) { if (!n) return { k: 'fan' }; const S = soc(); if (n === socMeName()) return { k: 'me' }; const key = Object.keys(SOC_ACC).find(k => SOC_ACC[k].n === n); if (key) return { k: 'media', key };
+  const nm = String(n).replace(/ Oficial$/, ''), cid = Object.keys(G.clubs).find(i => G.clubs[i].name === nm); if (cid) return { k: 'club', cid };
+  const pl = Object.values(G.players || {}).find(p => p && !p.retired && (shortName(p) === n || p.name === n)); if (pl) return { k: 'player', p: pl }; return { k: 'fan' }; }
+function socFollows() { const S = soc(); return S.fw || (S.fw = []); }
+function socProfile(n) {
+  if (!rxEvOn('soc2')) return; SOCPF.n = n; const S = soc(), K = socAccKind(n), h = socHash(n), T = s => tr(s);
+  const all = socAllPosts(), posts = K.k === 'me' ? all.filter(x => x.a && x.a.me) : all.filter(x => x.a && !x.a.me && (x.a.n === n || (K.k === 'club' && String(x.a.n).replace(/ Oficial$/, '') === String(n).replace(/ Oficial$/, ''))));
+  const cms = K.k === 'fan' ? all.flatMap(x => (x.cm || []).filter(c => c.n === n).map(c => ({ c, x }))) : [];
+  let acc = { n, c: '#3fc27a' }, bio = '', fol = 0, sub = '', extra = '';
+  if (K.k === 'me') { acc = socMeAcc(); fol = S.fol; const c = userClub(), p = up(); sub = (tr(POSN[p.pos] || '') + (c ? ' · ' + c.name : '')); bio = G.mgr ? T('Técnico. Aqui é trabalho.') : T('Jogador profissional. Obrigado a todos que torcem! 🙏'); }
+  else if (K.k === 'media') { acc = SOC_ACC[K.key]; bio = T(SOC_BIO[K.key] || ''); fol = K.key === 'rod' ? 52000000 : 600000 + h % 4200000; sub = T('Página'); }
+  else if (K.k === 'club') { const c = G.clubs[K.cid]; acc = { n: c.name + ' Oficial', c: c.c1, i: c.name[0] }; fol = Math.round(Math.pow(Math.max(20, c.rep || 40), 2.6) * 6 + h % 9000); bio = T('Perfil oficial do') + ' ' + c.name + '. ' + T('Notícias, bastidores e a nossa torcida.');
+    let pos = '—'; try { const t = table(c.lg); const i = t.findIndex(r => r.c === K.cid); if (i >= 0) pos = (i + 1) + 'º'; } catch (e) { } let form = []; try { form = clubForm(K.cid, 5); } catch (e) { }
+    sub = (G.leagues[c.lg] ? G.leagues[c.lg].name : '');
+    extra = `<div class="pf-kv"><div><b>${pos}</b><small>${T('na tabela')}</small></div><div><b>${typeof clubAvg === "function" ? Math.round(clubAvg(K.cid)) : "—"}</b><small>${T('média do elenco')}</small></div><div class="pf-form">${form.map(r => `<i class="f${String(r)[0]}">${esc(String(r)[0])}</i>`).join('') || '—'}<small>${T('últimos jogos')}</small></div></div>`; }
+  else if (K.k === 'player') { const p = K.p, c = p.club ? G.clubs[p.club] : null; acc = { n, c: c ? c.c1 : '#3fc27a' }; fol = Math.round(Math.pow(Math.max(50, p.ovr || 60) - 45, 3.1) * 40 + h % 5000); sub = tr(POSN[p.pos] || '') + (c ? ' · ' + c.name : ''); bio = T('Jogador profissional.') + (c ? ' ' + c.name + ' ⚽' : '');
+    extra = `<div class="pf-kv"><div><b>${p.ovr || '—'}</b><small>OVR</small></div><div><b>${p.age || '—'}</b><small>${T('anos')}</small></div><div><b>${esc(tr(POSN[p.pos] || p.pos || ''))}</b><small>${T('posição')}</small></div></div>`; }
+  else { const clubs = Object.values(G.clubs), c = clubs[h % clubs.length]; fol = 40 + h % 2400; sub = T('Torcedor'); bio = pick2(h, ['Futebol é a minha vida. ⚽', 'Opinião forte, coração maior ainda.', 'Vivo de arquibancada e resenha.', 'Comento tudo, jogo nada. 😂', 'Sócio-torcedor desde criança.']) + ' ' + (c ? '❤️ ' + c.name : ''); }
+  const ver = fol >= 100000, fw = socFollows().includes(n), handle = '@' + String(n).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '').slice(0, 20);
+  const bySeason = {}; posts.forEach(x => (bySeason[x.s] = bySeason[x.s] || []).push(x)); const seasons = Object.keys(bySeason);
+  const tile = x => `<button class="pf-tile" data-act="soc-pfpost" data-id="${x.id}">${x.img ? d10Tag(x.img, 'pf' + x.id) : `<em>${esc(String(x.t || '').slice(0, 70))}</em>`}<span>♥ ${socFmt(x.lk || 0)}</span></button>`;
+  const grid = posts.length ? seasons.map(s => `<span class="lbl pf-sea">${T('Temporada')} ${esc(s)} · ${bySeason[s].length}</span><div class="pf-grid">${bySeason[s].map(tile).join('')}</div>`).join('') : '';
+  const cgrid = cms.length ? `<span class="lbl pf-sea">${T('Comentários recentes')}</span>${cms.slice(0, 20).map(({ c, x }) => `<button class="pf-cm" data-act="soc-pfpost" data-id="${x.id}"><b>${esc(c.t)}</b><small>${T('no post de')} ${esc(x.a.me ? socMeName() : x.a.n)} · ${esc(x.s)}</small></button>`).join('')}` : '';
+  modal(`<div class="pf" style="--pc:${acc.c}"><div class="pf-ban"><button class="btn sm ghost g2-x" data-act="close-modal" aria-label="${T('Fechar')}">✕</button></div>
+    <div class="pf-head">${socAvTag(acc, 86)}<div class="pf-id"><b>${esc(K.k === 'me' ? socMeName() : n)}${ver ? ' <i class="sp2-ver">✓</i>' : ''}</b><small>${esc(handle)}${sub ? ' · ' + esc(sub) : ''}</small></div>
+      ${K.k === 'me' ? '' : `<button class="btn sm ${fw ? '' : 'pri'}" data-act="soc-pffw">${fw ? T('Seguindo') : T('Seguir')}</button>`}</div>
+    <p class="pf-bio">${esc(bio)}</p>
+    <div class="pf-ct"><div><b>${posts.length}</b><small>${T('postagens')}</small></div><div><b>${socFmt(fol + (fw ? 1 : 0))}</b><small>${T('seguidores')}</small></div><div><b>${socFmt(K.k === 'me' ? socFollows().length : 80 + h % 900)}</b><small>${T('seguindo')}</small></div></div>${extra}
+    ${grid || cgrid || `<p class="mut pf-none">${T('Ainda não há postagens neste perfil.')}</p>`}${grid && cgrid ? cgrid : ''}</div>`);
+  $('#modal-box').classList.add('wide', 'g2box'); socPics(); try { d10Pics(); } catch (e) { }
+}
+function pick2(h, a) { return a[h % a.length]; }
+function socPfPost(id) {
+  const x = socAllPosts().find(q => q.id === id); if (!x) return; const live = soc().posts.includes(x), T = s => tr(s), back = SOCPF.n;
+  const body = live ? socPostHtml(x) : `<div class="sc-post"><div class="sc-who" data-act="soc-pf" data-n="${esc(x.a.me ? socMeName() : x.a.n)}">${socAvTag(x.a, 42)}<div><b>${esc(x.a.me ? socMeName() : x.a.n)}</b><small>${esc(x.s)} · sem. ${x.w + 1}</small></div></div><p>${esc(x.t)}</p><div class="sc-picw">${d10Tag(x.img, 'ar' + x.id)}</div><div class="sc-act"><span class="sc-meta">♥ ${(x.lk || 0).toLocaleString('pt-BR')}</span><span class="sc-meta">💬 ${(x.cm || []).length}</span></div>${(x.cm || []).map(c => `<div class="sc-cm">${socAvTag({ n: c.n }, 28)}<div class="sc-cmb"><b>${esc(c.me ? socMeName() : c.n)}</b><span>${esc(c.t)}</span></div></div>`).join('')}<small class="mut">${T('Postagem do arquivo')}</small></div>`;
+  modal(`<div class="pf-post"><div class="g2-top"><button class="btn sm ghost" data-act="soc-pf" data-n="${esc(back || '')}">‹ ${T('Voltar ao perfil')}</button><button class="btn sm ghost g2-x" data-act="close-modal">✕</button></div>${body}</div>`);
+  socPics(); try { d10Pics(); } catch (e) { }
+}
+function socArchiveHtml() {
+  const all = socAllPosts(), T = s => tr(s), only = SOCPF.mine, L = only ? all.filter(x => x.a && x.a.me) : all, by = {};
+  L.forEach(x => (by[x.s] = by[x.s] || []).push(x));
+  return `<div class="row" style="gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap"><span class="mut" style="font-size:13px">${all.length} ${T('postagens guardadas')}</span><button class="btn sm ${only ? 'pri' : ''}" data-act="soc-arqme">${T('Só as minhas')}</button><button class="btn sm" data-act="soc-pf" data-n="${esc(socMeName())}">${T('Meu perfil')}</button></div>` +
+    (Object.keys(by).map(s => `<span class="lbl pf-sea">${T('Temporada')} ${esc(s)} · ${by[s].length}</span><div class="pf-grid">${by[s].map(x => `<button class="pf-tile" data-act="soc-pfpost" data-id="${x.id}">${x.img ? d10Tag(x.img, 'aq' + x.id) : `<em>${esc(String(x.t || '').slice(0, 70))}</em>`}<span>${x.a && x.a.me ? '★ ' : ''}♥ ${socFmt(x.lk || 0)}</span></button>`).join('')}</div>`).join('') || `<p class="mut">${T('Nenhuma postagem ainda.')}</p>`);
+}
 /* ---------- AÇÕES ---------- */
 async function act(a, el) {
   if (a.startsWith('d2-')) { d2Act(a, el); return; }
@@ -11621,6 +11677,10 @@ async function act(a, el) {
     case 'soc-story': socStory(+el.dataset.i); break;
     case 'soc-cmore': case 'soc-clike': case 'soc-crep': case 'soc-crep-do': case 'soc-com': case 'soc-com-do': case 'soc-rp': case 'soc-dbl': socAct(a, el); break;
     case 'soc-tab': SOCTAB = el.dataset.t; renderHub(); break;
+    case 'soc-pf': socProfile(el.dataset.n); break;
+    case 'soc-pfpost': socPfPost(+el.dataset.id); break;
+    case 'soc-pffw': { const L = socFollows(), n = SOCPF.n, i = L.indexOf(n); if (i >= 0) L.splice(i, 1); else L.push(n); saveGame(true); socProfile(n); break; }
+    case 'soc-arqme': SOCPF.mine = !SOCPF.mine; renderHub(); break;
     case 'dm-reply': dmReplyModal(+el.dataset.id); break;
     case 'dm-pick': dmPick(+el.dataset.id, +el.dataset.i); break;
     case 'spon-accept': sponAccept(+el.dataset.i); break;

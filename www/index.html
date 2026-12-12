@@ -2260,6 +2260,12 @@ function worldNews(w) {
   const used = {}; cand.sort((x, y) => y.sc - x.sc).filter(x => (used[x.ty] = (used[x.ty] || 0) + 1) <= 2).slice(0, 4).forEach(x => addWorld(x.t, x.lid, x.k));
 }
 /* título e rebaixamento matemáticos: vira notícia assim que não há mais como alcançar */
+function cwcSpotNews(res) {
+  const me = G.mgr ? G.mgr.club : (G.user && up().club); if (!me || !G.comps) return; G.cwcN = G.cwcN || {};
+  for (const id of ['LIB', 'UCL', 'ACL', 'CCC']) { const c = G.comps[id]; if (!c || !c.done || c.champ !== me || G.cwcN[id + G.season]) continue; G.cwcN[id + G.season] = 1;
+    let y = G.season; while (!(y >= CWC_FIRST && (y - CWC_FIRST) % 4 === 0)) y++; const when = y === G.season ? 'no fim desta temporada' : 'de ' + (y + 1);
+    addNews('Vaga garantida no Mundial de Clubes ' + when + '! O título ' + compDa(COMPDEF[id].n) + ' ' + COMPDEF[id].n + ' classifica o ' + club(me).name + '.', 'good'); res.msgs.push('🌍 Classificado para o Mundial de Clubes!'); }
+}
 function clinchCheck(w, res) {
   G.clinch = G.clinch || {}; const s0 = G.season, my = G.mgr ? G.mgr.club : (G.user && up().club), myLid = my && G.clubs[my] ? G.clubs[my].lg : null, BIG = ['BRA1', 'ENG1', 'ESP1', 'ITA1', 'GER1', 'FRA1', 'POR1', 'ARG1'];
   for (const lid in G.leagues) { if (lid !== myLid && !BIG.includes(lid)) continue; const L = G.leagues[lid]; let t; try { t = table(lid); } catch (e) { continue; } if (!t || t.length < 3) continue;
@@ -2279,6 +2285,7 @@ function advanceWeek() {
   simCompsWeek(w);
   try { if (G.comps && !G.comps.ICC && G.comps.UCL && G.comps.LIB && G.comps.UCL.done && G.comps.LIB.done && G.week + 1 <= ICCSCHED.PO[0]) { G.comps.ICC = makeICC(); const me = G.mgr ? G.mgr.club : (G.user && up().club); if (me && G.comps.ICC.teams.includes(me)) { addNews('Copa Intercontinental: o ' + club(me).name + ' vai disputar o título mundial ainda nesta temporada!', 'good'); res.msgs.push('Copa Intercontinental confirmada!'); } } } catch (e) { }
   try { clinchCheck(w, res); } catch (e) { }
+  try { cwcSpotNews(res); } catch (e) { }
   try { worldNews(w); } catch (e) { }
   weeklyTick();
   G.week++;
@@ -3040,7 +3047,8 @@ function qualCCC(tables) { return topOf('USA1', 5, tables).concat(guestPick('NA'
 /* Mundial de Clubes (32): 12 Europa, 6 América do Sul, 4 Ásia, 4 Concacaf, 4 África, 1 Oceania, 1 anfitrião (EUA) */
 function qualCWC() {
   const out = []; const add = id => { if (id && !out.includes(id)) out.push(id); };
-  const from = (cid, n) => { const c = G.comps[cid]; if (!c) return; add(c.champ); c.teams.slice().sort((a, b) => ent(b).rep - ent(a).rep).forEach(id => { if (out.filter(x => c.teams.includes(x)).length < n) add(id); }); };
+  /* campeões dos últimos 4 anos de cada continental garantem vaga (como no Mundial de verdade); o resto pelo ranking */
+  const from = (cid, n) => { const c = G.comps[cid]; if (!c) return; const ch = [c.champ].concat((G.champions[cid] || []).slice(0, 3).map(x => x.c)).filter(id => id && ent(id).name !== '?'); const mine = []; ch.forEach(id => { if (!out.includes(id) && mine.length < n) { add(id); mine.push(id); } }); c.teams.slice().sort((a, b) => ent(b).rep - ent(a).rep).forEach(id => { if (mine.length < n && !out.includes(id)) { add(id); mine.push(id); } }); };
   from('UCL', 12); from('LIB', 6); from('ACL', 4); from('CCC', 4);
   Object.values(G.guests).filter(g => g.reg === 'AF').sort((a, b) => (b.rep + randn() * 2) - (a.rep + randn() * 2)).slice(0, 4).forEach(g => add(g.id));
   Object.values(G.guests).filter(g => g.reg === 'OC').forEach(g => add(g.id));
@@ -10993,7 +11001,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 220). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 221). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

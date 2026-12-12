@@ -5499,6 +5499,48 @@ async function mgrPlay(opt) {
 }
 /* ================= Rodada 2: ônibus, coletiva pré-jogo, vaias do ex-clube ================= */
 function r2ExClubs() { const u = G.user, cur = userClub(), out = new Set(); (u.transfers || []).forEach(t => { if (t.from && t.from !== 'Sem clube' && t.from !== '—') out.add(t.from); }); if (cur) out.delete(cur.name); if (u.loan && club(u.loan.parent)) out.delete(club(u.loan.parent).name); return [...out]; }
+/* perguntas novas da coletiva antes do jogo (sorteadas junto com as antigas) */
+const R2Q2 = {
+  derby: [
+    ['Semana de clássico contra o {ADV}. Dá para dormir tranquilo?', [['Dormir até dá, mas a cabeça fica no jogo.', 0], ['Durmo bem. Quem tem que se preocupar são eles.', 1], ['Quem não dorme é a torcida deles.', 2]]],
+    ['O {ADV} venceu o último clássico. Isso pesa?', [['Pesa, e a gente quer dar a resposta.', 0], ['Passado é passado. Agora é outro jogo.', 1], ['Pesa para eles, que vão ter que repetir.', 2]]],
+    ['Você já marcou contra o {ADV}? Promete gol?', [['Não prometo gol, prometo entrega.', 0], ['Estou confiante. Se a chance vier, vou aproveitar.', 1], ['Pode anotar: vai ter gol meu.', 2]]],
+    ['Qual é o jogador do {ADV} que mais te preocupa?', [['Eles têm vários jogadores bons. Respeito todos.', 0], ['Nos preocupamos com o nosso time, não com eles.', 1], ['Nenhum. Quem tem que se preocupar comigo são eles.', 2]]],
+    ['A cidade está dividida. O que esse clássico vale?', [['Vale a alegria de milhões de pessoas.', 0], ['Vale três pontos e o orgulho da torcida.', 1], ['Vale a semana inteira de zoeira. E vai ser nossa.', 2]]],
+    ['O clima esquentou nas redes antes do clássico. Você leu as provocações?', [['Não leio. Prefiro focar no jogo.', 0], ['Li algumas. Faz parte do clássico.', 1], ['Li todas e guardei. Depois a gente conversa.', 2]]]
+  ],
+  ex: [
+    ['Você deixou amigos no {ADV}. Vai cumprimentar todo mundo antes do jogo?', [['Claro. Tenho muito respeito por eles.', 0], ['Antes do jogo sim, durante não tem amizade.', 1], ['Cumprimento depois de ganhar.', 2]]],
+    ['Se você marcar contra o {ADV}, vai comemorar?', [['Não vou comemorar, por respeito.', 0], ['Vou comemorar com o meu time, sem exagero.', 1], ['Vou comemorar muito, na frente deles.', 2]]],
+    ['A torcida do {ADV} pode te vaiar. Está preparado?', [['Entendo. Fiz a minha história lá com carinho.', 0], ['Vaia faz parte. Estou focado.', 1], ['Vaia é sinal de que fiz falta.', 2]]],
+    ['Você se arrepende de ter saído do {ADV}?', [['Não, mas guardo um carinho enorme.', 0], ['Foi a decisão certa para a minha carreira.', 1], ['Arrependido está quem me deixou sair.', 2]]]
+  ],
+  final: [
+    ['Jogo decisivo contra o {ADV}. Como está o grupo?', [['Concentrado e humilde. Sabemos da dificuldade.', 0], ['Pronto. Trabalhamos a semana toda para isso.', 1], ['Com fome de título. Ninguém segura a gente.', 2]]],
+    ['O que você vai fazer de diferente num jogo desse tamanho?', [['Nada de diferente. Seguir o que o professor pede.', 0], ['Ser decisivo quando a bola chegar.', 1], ['Pegar a bola e resolver.', 2]]],
+    ['Você já sonhou com esse jogo?', [['Sonho desde criança. Vou dar a vida em campo.', 0], ['Sonhei, e agora quero viver.', 1], ['Sonhei com a taça na minha mão. Vai acontecer.', 2]]],
+    ['O {ADV} tem mais experiência em decisões. Isso pesa?', [['Pesa, mas vamos com coragem.', 0], ['Experiência ajuda, mas o jogo é jogado.', 1], ['Experiência deles acaba amanhã.', 2]]],
+    ['Qual o recado para a torcida antes da decisão?', [['Acreditem. Vamos dar tudo por vocês.', 0], ['Lotem o estádio, que a gente faz a nossa parte.', 1], ['Preparem a festa.', 2]]],
+    ['Pênaltis estão nos planos?', [['Treinamos, mas queremos resolver antes.', 0], ['Se precisar, estamos prontos.', 1], ['Pênalti é coisa de quem não resolve no jogo. Vamos resolver antes.', 2]]]
+  ],
+  big: [
+    ['O {ADV} está em ótima fase. Como parar esse time?', [['Com muita organização e humildade.', 0], ['Fazendo o nosso jogo, sem medo.', 1], ['A fase boa deles acaba aqui.', 2]]],
+    ['Você vê esse jogo como um teste para o time?', [['Todo jogo é um teste. Vamos com respeito.', 0], ['É uma boa chance de mostrar a nossa força.', 1], ['Teste é para eles. A gente já está pronto.', 2]]],
+    ['O técnico do {ADV} elogiou você. Como recebe?', [['Fico feliz. Mas o mérito é do grupo.', 0], ['Obrigado. Vou retribuir com futebol.', 1], ['Elogio não vai me fazer aliviar.', 2]]],
+    ['Você está entre os artilheiros. Pensa na artilharia neste jogo?', [['Penso no time. Gol é consequência.', 0], ['Se a chance aparecer, vou tentar.', 1], ['Penso em sair daqui na liderança da artilharia.', 2]]],
+    ['O que o time precisa melhorar para vencer o {ADV}?', [['Ter paciência e errar menos.', 0], ['Ser mais agressivo no último terço.', 1], ['Me passar a bola mais vezes. 😏', 2]]],
+    ['A imprensa diz que o {ADV} é favorito. Concorda?', [['Pode ser. Mas futebol não tem favorito.', 0], ['Favoritismo não entra em campo.', 1], ['A imprensa erra muito. Vai errar de novo.', 2]]]
+  ],
+  common: [
+    ['Como está a sua condição física para este jogo?', [['Estou bem, graças ao trabalho da comissão.', 0], ['Cem por cento. Pronto para jogar.', 1], ['No meu melhor momento. Podem esperar.', 2]]],
+    ['O que o técnico pediu nesta semana?', [['Intensidade e concentração. Vamos cumprir.', 0], ['Que a gente mantenha o nosso estilo.', 1], ['Pediu gol. E eu vou entregar.', 2]]],
+    ['Você sente a responsabilidade de ser uma referência do time?', [['Sinto, e tento ajudar todo mundo.', 0], ['Gosto da responsabilidade.', 1], ['Responsabilidade é o que me motiva. Joguem a bola em mim.', 2]]],
+    ['A torcida tem cobrado mais vitórias. O que dizer a ela?', [['Que estamos trabalhando muito. Confiem.', 0], ['Que a resposta vem em campo.', 1], ['Que vem uma sequência de vitórias por aí.', 2]]],
+    ['O gramado do estádio deles é criticado. Isso preocupa?', [['Não. Vamos nos adaptar.', 0], ['Gramado é igual para os dois lados.', 1], ['Craque joga até em terreno baldio.', 2]]],
+    ['Qual a sua meta pessoal para este jogo?', [['Ajudar o time do jeito que for preciso.', 0], ['Participar de gol e sair com a vitória.', 1], ['Sair como o melhor em campo.', 2]]],
+    ['Tem algum ritual antes de jogos assim?', [['Oração e música. Me deixa tranquilo.', 0], ['Sempre o mesmo aquecimento e foco.', 1], ['Entro em campo pensando no gol. Esse é o ritual.', 2]]]
+  ]
+};
 const R2Q = {
   derby: ['Clássico contra o {ADV}. Qual é o recado para a torcida rival?', [['Respeito o rival. Vai ser um jogo duro.', 0], ['Clássico se ganha em campo. Viemos para vencer.', 1], ['Eles vão sair daqui chorando, de novo.', 2]]],
   ex: ['Você reencontra o {ADV}, seu ex-clube. Como vai ser?', [['Sou grato ao clube. Vou jogar com respeito.', 0], ['Tenho carinho, mas hoje defendo outra camisa.', 1], ['Lá ninguém me deu valor. Vou mostrar o erro deles.', 2]]],
@@ -5554,7 +5596,8 @@ function r2Bus(MC, opp, me, done) {
 function r2Press(MC, opp, derby, ex, done) {
   const p = up(), on = opp.name, kind = derby ? 'derby' : ex ? 'ex' : (MC.final || /final|semi/i.test(MC.title || '')) ? 'final' : 'big';
   const conv = arr => arr.map(o => [o[0], o[1] === 2 ? 2 : o[1] === 1 ? 1 : 0, o[1] === 2 ? 2 : 1, o[1] === 2 ? -1 : o[1] === 0 ? 2 : 1, o[1] === 2 ? 3 : 1]);
-  const qs = [[tr(R2Q[kind][0]).replace('{ADV}', on), conv(R2Q[kind][1])], [tr(R2Q.common[0]).replace('{ADV}', on), conv(R2Q.common[1])]];
+  const pk2 = k => { const A = [R2Q[k]].concat(R2Q2[k] || []); return A[Math.floor(Math.random() * A.length)]; }, q1 = pk2(kind), q2 = pk2('common');
+  const qs = [[tr(q1[0]).replace(/\{ADV\}/g, on), conv(q1[1])], [tr(q2[0]).replace(/\{ADV\}/g, on), conv(q2[1])]];
   const k = MU.kits[0], nm = shortName(p);
   ivScene({ mode: 'press', kit: { c1: k.c1, c2: k.c2 || '#ffffff' }, sh: MC.teams[MC.uSide].sh || '', qs, sub: `${tr('Antes do jogo contra o')} ${on}`, go: 'Ir para o jogo',
     result: (tot, picks, hot) => { const prov = picks.reduce((s2, x) => s2 + (x[1] === 2 ? 2 : x[1] === 1 ? 1 : 0), 0); MC.prov = prov; MC.pressDone = true; const df = ivApply([Math.round(tot[0] / 2), Math.round(tot[1] / 2), Math.round(tot[2] / 2)]);
@@ -10938,7 +10981,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 218). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 219). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

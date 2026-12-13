@@ -4,7 +4,7 @@
   var BASE='https://raw.githubusercontent.com/luccaolivojao/rodix-app/main/creators/';
   var DBN='rxupd',ST='g';
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
-  setTimeout(function(){ try{ ls('rx_ok',String(RX_BUILD)); }catch(e){} },2500);
+  setTimeout(function(){ try{ ls('rx_ok',String(RX_BUILD)); }catch(e){} },700);
   function idb(){return new Promise(function(ok,no){try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}})}
   function put(k,v){return idb().then(function(d){return new Promise(function(ok,no){var t=d.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=ok;t.onerror=function(){no(t.error)}})})}
   function banner(b){

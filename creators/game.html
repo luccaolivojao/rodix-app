@@ -1809,7 +1809,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=246;
+const RX_BUILD=247;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -7015,6 +7015,7 @@ function ngBid() {
   ngRender();
 }
 function ngOffer() {
+  try { const w = document.querySelector('#modal #ng-wr') || $('#ng-wr'), bb = document.querySelector('#modal #ng-br') || $('#ng-br'); if (w) NG.wage = +w.value || NG.wage; if (bb) NG.bonus = +bb.value || 0; } catch (e) { }
   const M = G.mgr, p = pl(NG.pid), me = club(M.club), s = club(p.club);
   const roleW = { tit: 1, rot: 1.12, res: 1.3 }[NG.role], yrW = p.age >= 30 ? (NG.yrs >= 3 ? .95 : 1.05) : (NG.yrs >= 4 ? 1.02 : 1), clW = [1, 1.04, 1.1][NG.clause];
   const need = NG.wAsk * roleW * yrW * clW - NG.bonus / 25, ratio = NG.wage / need;
@@ -7022,7 +7023,7 @@ function ngOffer() {
   NG.log.push(['me', `${money(NG.wage)}/${tr('sem.')}, ${NG.yrs} ${tr(NG.yrs > 1 ? 'anos' : 'ano')}, ${tr({ tit: 'Titular', rot: 'Rotação', res: 'Reserva' }[NG.role])}${NG.bonus ? ', ' + tr('luvas de') + ' ' + money(NG.bonus) : ''}.`]);
   if (!starWantsTit && (ratio >= 1 || rnd() < (ratio - .85) * 4)) { ngClose(true); return; }
   NG.ppat--; if (NG.ppat <= 0) { NG.log.push(['pl', tr('Vou continuar onde estou. Obrigado.')]); ngRender(); setTimeout(() => { closeModal(); toast(fullName(p) + ' ' + tr('recusou o contrato.')); }, 1500); return; }
-  NG.log.push(['pl', starWantsTit ? tr('Não venho para ser reserva.') : ratio < .8 ? tr('Isso está muito abaixo do que eu ganho hoje.') : tr('Quase lá. Melhore um pouco a proposta.')]); NG.wAsk = Math.round(NG.wAsk * rf(.97, 1.02) / 10) * 10; ngRender();
+  NG.log.push(['pl', starWantsTit ? tr('Não venho para ser reserva.') : NG.wage >= NG.wAsk ? tr('O salário está bom, mas as condições (papel, multa ou duração) não me agradam.') : ratio < .8 ? tr('Isso está muito abaixo do que eu quero ganhar.') : tr('Quase lá. Melhore um pouco a proposta.')]); NG.wAsk = Math.round(NG.wAsk * rf(.97, 1.02) / 10) * 10; ngRender();
 }
 function ngClose() {
   const M = G.mgr, p = pl(NG.pid), me = club(M.club), s = club(p.club), fee = NG.counter && NG.ask === NG.counter && NG.fee < NG.counter ? NG.counter : NG.fee;
@@ -11712,7 +11713,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 246. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 247. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

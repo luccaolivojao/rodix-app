@@ -1809,7 +1809,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=242;
+const RX_BUILD=243;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -5069,7 +5069,8 @@ function soc() {
   } socDamp(u.soc); return u.soc;
 }
 /* depois de 10 mi de seguidores o crescimento fica bem mais lento */
-function socDamp(S) { const d = Object.getOwnPropertyDescriptor(S, 'fol'); if (!d || d.get) return; let v = Math.round(+S.fol || 0); Object.defineProperty(S, 'fol', { enumerable: true, configurable: true, get() { return v; }, set(n) { n = +n || 0; if (n > v && v >= 1e7) { const f = Math.pow(1e7 / v, 1.35) * .55; n = v + (n - v) * f; } v = Math.round(n); } }); }
+function folD(S, d) { d = Math.round(+d || 0); const v = S.fol; if (d > 0 && v >= 1e7) d = Math.round(d * Math.pow(1e7 / v, 1.6) * .5); S.__nd = 1; return d; }
+function socDamp(S) { const d = Object.getOwnPropertyDescriptor(S, 'fol'); if (!d || d.get) return; let v = Math.round(+S.fol || 0); Object.defineProperty(S, 'fol', { enumerable: true, configurable: true, get() { return v; }, set(n) { n = +n || 0; if (S.__nd) { S.__nd = 0; } else if (n > v && v >= 1e7) { const f = Math.pow(1e7 / v, 1.6) * .5; n = v + (n - v) * f; } v = Math.round(n); } }); }
 const SOC_DERBY = [['Rio Branco-SP', 'União Barbarense'], ['Flamengo', 'Fluminense'], ['Flamengo', 'Vasco da Gama'], ['Botafogo', 'Fluminense'], ['Corinthians', 'Palmeiras'], ['Corinthians', 'São Paulo'], ['Palmeiras', 'São Paulo'], ['Santos', 'Corinthians'], ['Grêmio', 'Internacional'], ['Atlético-MG', 'Cruzeiro'], ['Bahia', 'Vitória'], ['Ceará', 'Fortaleza'], ['Sport', 'Náutico'], ['Náutico', 'Santa Cruz'], ['Sport', 'Santa Cruz'], ['Remo', 'Paysandu'], ['Coritiba', 'Athletico-PR'], ['Real Madrid', 'Barcelona'], ['Real Madrid', 'Atlético de Madrid'], ['Sevilla', 'Real Betis'], ['Manchester United', 'Manchester City'], ['Manchester United', 'Liverpool'], ['Liverpool', 'Everton'], ['Arsenal', 'Tottenham'], ['Milan', 'Inter'], ['Juventus', 'Torino'], ['Roma', 'Lazio'], ['Benfica', 'Sporting'], ['Benfica', 'Porto'], ['Porto', 'Sporting'], ['Boca Juniors', 'River Plate'], ['Borussia Dortmund', 'Bayern de Munique'], ['Newcastle', 'Sunderland'], ['Ajax', 'Feyenoord'], ['Ajax', 'PSV']];
 function isDerby(a, b) { return SOC_DERBY.some(d => (d[0] === a && d[1] === b) || (d[0] === b && d[1] === a)); }
 function socDerby(S, me, opp, gf, ga, r1, st) {
@@ -5316,7 +5317,7 @@ function socStoryNew() {
 }
 function socStoryPub(k) {
   const S = soc(), wk = genSeasonLabel() + ':' + G.week; S.myst = (S.myst || []).filter(x => absWk() - (x.aw || 0) <= 1); if (S.myst.filter(x => x.wk === wk).length >= 2) return;
-  const t = ST_TPL.find(x => x[0] === k) || ST_TPL[0]; S.myst.unshift({ k, t: tr(t[3]), wk, aw: absWk() }); const d = Math.max(3, Math.round(S.fol * .004 * (0.7 + rnd() * .6))); S.fol += d;
+  const t = ST_TPL.find(x => x[0] === k) || ST_TPL[0]; S.myst.unshift({ k, t: tr(t[3]), wk, aw: absWk() }); const d = folD(S, Math.max(3, Math.round(S.fol * .004 * (0.7 + rnd() * .6)))); S.fol += d;
   closeModal(); toast(tr('Story publicado') + ' · +' + d.toLocaleString('pt-BR') + ' ' + tr('seguidores')); saveGame(true); renderHub();
 }
 function socStories() { try { const wk = genSeasonLabel() + ':' + G.week; if (SOCX.seenW !== wk) { SOCX.seenW = wk; SOCX.seen = {}; } const L = socStoryList(), seen = SOCX.seen || {}; return `<div class="sc-stories"><button type="button" class="sc-st sc-new" data-act="soc-story-new"><span class="sc-plus">+</span><small>${tr('Criar story')}</small></button>${L.map((x, i) => `<button type="button" class="sc-st${seen[i] ? ' seen' : ''}" data-act="soc-story" data-i="${i}">${socAvTag(x.a, 58)}<small>${esc(x.me ? tr('Seu story') : x.a.n)}</small></button>`).join('')}</div>`; } catch (e) { return ''; } }
@@ -5331,7 +5332,7 @@ function socAct(a, el) { const S = soc(), id = +el.dataset.id, x = S.posts.find(
   if (a === 'soc-cmore') { SOCX.open[id] = el.dataset.f ? true : !SOCX.open[id]; }
   else if (a === 'soc-clike') { const c = x.cm[+el.dataset.i]; if (c) { c.liked = !c.liked; try { sfx('tap'); } catch (e) { } } }
   else if (a === 'soc-crep') { const i = +el.dataset.i; SOCX.rep = SOCX.rep && SOCX.rep[0] === id && SOCX.rep[1] === i ? null : [id, i]; }
-  else if (a === 'soc-crep-do') { const i = +el.dataset.i, c = x.cm[i], hh = +el.dataset.h, tone = (hh ? socTones().hate : socTones().def).find(q => q[0] === el.dataset.k) || socTones().def[0]; if (c && !c.done) { c.done = 1; let d; if (tone[0] === 'pin') { c.pin = 1; x.cm.splice(i, 1); x.cm.unshift(c); d = ri(tone[4][0], tone[4][1]); } else { x.cm.splice(i + 1, 0, { n: socMeName(), t: '@' + c.n + ' ' + pick(tone[3]), me: true, sub: 1, lk: ri(1, 20) }); const form = (G.user && G.user.form) || 0; d = ri(tone[4][0], tone[4][1]); if (tone[0] === 'firm' && form < 0) d = -ri(4, 14); if (tone[0] === 'joke' && hh && rnd() < .3) d = -ri(2, 8); } S.fol = Math.max(50, S.fol + d); if (d < 0) { toast(tr('A resposta não pegou bem') + ' · ' + d + ' ' + tr('seguidores')); SOCX.rep = null; SOCX.open[id] = true; saveGame(true); socRe(id); return; } toast(tr('Resposta publicada') + ' · +' + d + ' ' + tr('seguidores')); if (rnd() < .5) setTimeout(() => { try { x.cm.splice(i + 2, 0, { n: c.n, t: pick(['Respondeu!! 😱', 'O craque me respondeu kkkk', 'Agora sou fã de vez ❤️', '🙏🙏']), sub: 1, lk: ri(0, 10), done: 1 }); socRe(id); } catch (e) { } }, 1300); } SOCX.rep = null; SOCX.open[id] = true; }
+  else if (a === 'soc-crep-do') { const i = +el.dataset.i, c = x.cm[i], hh = +el.dataset.h, tone = (hh ? socTones().hate : socTones().def).find(q => q[0] === el.dataset.k) || socTones().def[0]; if (c && !c.done) { c.done = 1; let d; if (tone[0] === 'pin') { c.pin = 1; x.cm.splice(i, 1); x.cm.unshift(c); d = ri(tone[4][0], tone[4][1]); } else { x.cm.splice(i + 1, 0, { n: socMeName(), t: '@' + c.n + ' ' + pick(tone[3]), me: true, sub: 1, lk: ri(1, 20) }); const form = (G.user && G.user.form) || 0; d = ri(tone[4][0], tone[4][1]); if (tone[0] === 'firm' && form < 0) d = -ri(4, 14); if (tone[0] === 'joke' && hh && rnd() < .3) d = -ri(2, 8); } d = folD(S, d); S.fol = Math.max(50, S.fol + d); if (d < 0) { toast(tr('A resposta não pegou bem') + ' · ' + d + ' ' + tr('seguidores')); SOCX.rep = null; SOCX.open[id] = true; saveGame(true); socRe(id); return; } toast(tr('Resposta publicada') + ' · +' + d + ' ' + tr('seguidores')); if (rnd() < .5) setTimeout(() => { try { x.cm.splice(i + 2, 0, { n: c.n, t: pick(['Respondeu!! 😱', 'O craque me respondeu kkkk', 'Agora sou fã de vez ❤️', '🙏🙏']), sub: 1, lk: ri(0, 10), done: 1 }); socRe(id); } catch (e) { } }, 1300); } SOCX.rep = null; SOCX.open[id] = true; }
   else if (a === 'soc-com') { SOCX.com = SOCX.com === id ? null : id; }
   else if (a === 'soc-com-do') { if (x.myC) return; x.myC = 1; x.cm.push({ n: socMeName(), t: el.dataset.t, me: true, lk: ri(1, 30) }); SOCX.com = null; SOCX.open[id] = true; S.fol += ri(1, 6); if (rnd() < .6) setTimeout(() => { try { x.cm.push({ n: pick(['fiel', 'raiz', 'torcedor', 'boleiro']) + '_' + ri(10, 999), t: pick(['Concordo demais!', 'Isso aí! 👏', 'Kkkk verdade', '❤️❤️', 'Falou tudo!']), lk: ri(0, 12), done: 1 }); socRe(id); } catch (e) { } }, 1500); }
   else if (a === 'soc-rp') { if (!x.rped) { x.rped = 1; socPost(socMeAcc(), x.t, { mul: 1.2, img: x.img }); S.posts[0].rp = 1; S.fol += ri(4, 18); toast(tr('Repostado no seu perfil')); saveGame(true); renderHub(); return; } }
@@ -5348,7 +5349,7 @@ function socPick(id, i) {
   if (i < 0) { x.replied = true; saveGame(true); closeModal(); renderHub(); return; }
   const [k, t] = SOC_REPLIES[i]; const good = u.form > 0; let f = 0;
   if (k === 'c') f = 0.02; else if (k === 's') f = good ? 0.06 : -0.04; else if (k === 'h') f = rnd() < 0.7 ? 0.03 : -0.01; else if (k === 'm') f = u.form > -0.3 ? 0.025 : 0.01; else f = good ? 0.03 : 0;
-  const d = Math.round(S.fol * f);
+  const d = folD(S, Math.round(S.fol * f));
   x.replied = true; x.cm.push({ n: socMeName(), t, me: true }); x.cm.push({ n: 'torcedor_' + ri(10, 99), t: pick(SOC_REACT) }); x.lk += Math.abs(d); S.fol = Math.max(50, S.fol + d);
   socPost('fan', d >= 0 ? 'A torcida está com o craque! Respondeu o hater à altura. 👏' : 'O hater levou a melhor dessa vez...', {});
   socMilestone(S); saveGame(true); closeModal(); renderHub();
@@ -5487,7 +5488,7 @@ function creatorAfterMatch(MC, rating, mins, st, gf, ga) {
     if (!socOn()) return;
     const S = soc();
     /* pedido de seguidor: avalia o anterior e cria um novo */
-    if (S.req && !S.req.done) { const r = S.req, ok = r.k === 'goal' ? st.g >= 1 : r.k === 'g2' ? st.g >= 2 : r.k === 'assist' ? st.a >= 1 : r.k === 'rate7' ? rating >= 7 : r.k === 'rate8' ? rating >= 8 : r.k === 'win' ? gf > ga : r.k === 'clean' ? (ga === 0 && mins >= 60) : false; r.done = ok ? 'ok' : 'fail'; r.w = G.week; if (ok) { const d = Math.max(30, Math.round(S.fol * r.rew)); S.fol += d; u.trust = clamp(u.trust + 1.5, 0, 100); socPost({ n: r.who, c: '#3fc27a', i: r.who[0].toUpperCase() }, r.thx, { mul: 2 }); toast('Pedido cumprido: +' + d + ' seguidores'); } else { socPost({ n: r.who, c: '#9db1a3', i: r.who[0].toUpperCase() }, 'Não foi dessa vez, mas continuo na torcida! 💪', { mul: 0.6 }); } S.reqHist = (S.reqHist || 0) + 1; S.req = null; }
+    if (S.req && !S.req.done) { const r = S.req, ok = r.k === 'goal' ? st.g >= 1 : r.k === 'g2' ? st.g >= 2 : r.k === 'assist' ? st.a >= 1 : r.k === 'rate7' ? rating >= 7 : r.k === 'rate8' ? rating >= 8 : r.k === 'win' ? gf > ga : r.k === 'clean' ? (ga === 0 && mins >= 60) : false; r.done = ok ? 'ok' : 'fail'; r.w = G.week; if (ok) { const d = folD(S, Math.max(30, Math.round(S.fol * r.rew))); S.fol += d; u.trust = clamp(u.trust + 1.5, 0, 100); socPost({ n: r.who, c: '#3fc27a', i: r.who[0].toUpperCase() }, r.thx, { mul: 2 }); toast('Pedido cumprido: +' + d + ' seguidores'); } else { socPost({ n: r.who, c: '#9db1a3', i: r.who[0].toUpperCase() }, 'Não foi dessa vez, mas continuo na torcida! 💪', { mul: 0.6 }); } S.reqHist = (S.reqHist || 0) + 1; S.req = null; }
     if (!S.req && rnd() < 0.7) S.req = newFollowerReq(p);
     /* mensagens diretas */
     const good = rating >= 7, r0 = rnd();
@@ -5571,7 +5572,7 @@ function dmPick(id, i) {
   else if (cat === 'hate') f = { c: 0.01, s: good ? 0.03 : -0.02, h: rnd() < 0.7 ? 0.015 : -0.005, m: u.form > -0.3 ? 0.012 : 0.004, t: good ? 0.014 : 0 }[tone];
   else if (cat === 'ask') f = { c: 0.01, h: 0.012, m: 0.012, s: 0.004, t: 0.006 }[tone];
   else f = { c: 0.01, h: 0.008, m: 0.012, s: 0.002, t: 0.01 }[tone];
-  const d = Math.round(S.fol * f); x.replied = txt.replace(/\{clube\}/g, (userClub() || {}).name || 'clube'); S.fol = Math.max(50, S.fol + d); socMilestone(S); saveGame(true); renderHub();
+  const d = folD(S, Math.round(S.fol * f)); x.replied = txt.replace(/\{clube\}/g, (userClub() || {}).name || 'clube'); S.fol = Math.max(50, S.fol + d); socMilestone(S); saveGame(true); renderHub();
   toast(d > 0 ? 'Resposta rendeu +' + d + ' seguidores' : d < 0 ? 'A resposta virou piada (' + d + ')' : 'Sem efeito nos seguidores');
 }
 /* ---- Patrocínios ---- */
@@ -5852,7 +5853,7 @@ function r2Press(MC, opp, derby, ex, done) {
 }
 function r2PressAfter(MC, gf, ga) {
   if (MC.prov == null || G.mgr) return; const u = G.user, S = soc(), win = gf > ga, loss = gf < ga, opp = MC.teams[1 - MC.uSide].name, nm = shortName(up());
-  if (MC.prov >= 3) { if (win) { const d = Math.round(S.fol * 0.06) + 500; S.fol += d; addNews(`Provocou e cumpriu: ${nm} cala o ${opp} (+${d} seguidores).`, 'good'); socPost('cro', `${nm} provocou na coletiva e respondeu em campo. O ${opp} sentiu.`, { mul: 3 }); }
+  if (MC.prov >= 3) { if (win) { const d = folD(S, Math.round(S.fol * 0.06) + 500); S.fol += d; addNews(`Provocou e cumpriu: ${nm} cala o ${opp} (+${d} seguidores).`, 'good'); socPost('cro', `${nm} provocou na coletiva e respondeu em campo. O ${opp} sentiu.`, { mul: 3 }); }
     else if (loss) { S.fol = Math.max(0, S.fol - Math.round(S.fol * 0.03)); u.trust = clamp(u.trust - 3, 0, 100); addNews(`Provocação sai cara: ${nm} perde para o ${opp} e vira piada nas redes.`, 'bad'); socPost({ n: pick(SOC_HATERS), c: '#ff5a5a', i: 'H' }, 'Falou demais na coletiva e sumiu no jogo. 🤡', { hate: true, mul: 3 }); } }
   else if (MC.prov === 2 && win) S.fol += Math.round(S.fol * 0.025) + 150; else if (win) S.fol += Math.round(S.fol * 0.01) + 50;
 }
@@ -7350,7 +7351,7 @@ function mgSocAct(a, el) {
   else if (a === 'ms-tab') MGSOC = el.dataset.t;
   else if (a === 'ms-prof') { try { socProfile(el.dataset.n); } catch (e) { } return; }
   else if (a === 'ms-post') { const P = MG_P2.find(p => p.k === MGPK), x = mgSocCtx(); if (!P || mgPostsLeft() <= 0 || (P.need && !P.need(x))) return; const S = soc(), pv = P.tx(x), txt = tr(pv[(M.pvI || 0) % pv.length]);
-    M.pk.n++; socPost(socMeAcc(), txt, { mul: P.hot ? 4 : 2, img: { k: 'mgr', v: P.img }, cm: d10Cm(P.cm, false) }); const g = Math.round(S.fol * P.fol * (.8 + rnd() * .4)); S.fol += g; M.conf = clamp(M.conf + P.conf, 0, 100);
+    M.pk.n++; socPost(socMeAcc(), txt, { mul: P.hot ? 4 : 2, img: { k: 'mgr', v: P.img }, cm: d10Cm(P.cm, false) }); const f0 = S.fol; S.fol += Math.round(S.fol * P.fol * (.8 + rnd() * .4)); const g = S.fol - f0; M.conf = clamp(M.conf + P.conf, 0, 100);
     if (P.hot && rnd() < .5) socPost({ n: pick(SOC_HATERS), c: '#ff5a5a', i: 'H' }, tr('Culpar o juiz é fácil. Cadê o futebol?'), { hate: true });
     if (P.k === 'resp') socPost('cro', tr('Técnico responde às críticas nas redes e pede paciência à torcida.'), { mul: 1.5 });
     try { socMilestone(S); } catch (e) { } toast('+' + g.toLocaleString('pt-BR') + ' ' + tr('seguidores')); saveGame(true); M.pvI = 0; }
@@ -9310,7 +9311,7 @@ function totwPost(w) {
   const nm = LDEF[lid].n, n = xi.filter(x => x.me || x.mine).length;
   if (!meIn && (G.mgr ? n < 3 : !n) && (w + 1) % 5) return;
   socPost('cro', `⭐ Seleção da ${w + 1}ª rodada · ${nm}` + (meIn ? ` · ${shortName(meP)} está no time!` : n ? ` · ${n} do ${myc.name}` : ''), { img: { k: 'totw', lg: nm, r: w + 1, xi }, mul: meIn ? 2.5 : 1 });
-  if (meIn) { const S = soc(), d = Math.round(S.fol * .02) + 80; S.fol += d; addNews(`Seleção da rodada: você está no time ideal da ${w + 1}ª rodada (+${d} seguidores).`, 'good'); }
+  if (meIn) { const S = soc(), d = folD(S, Math.round(S.fol * .02) + 80); S.fol += d; addNews(`Seleção da rodada: você está no time ideal da ${w + 1}ª rodada (+${d} seguidores).`, 'good'); }
   else if (G.mgr && n >= 3) addNews(`Seleção da rodada: ${n} jogador${n > 1 ? 'es' : ''} do ${myc.name} no time ideal da ${w + 1}ª rodada.`, 'good');
 }
 function totwDraw(ctx, I) {
@@ -9555,7 +9556,7 @@ function d10Act(a, el) {
   if (a.startsWith('d10-qa')) return qaAct(a, el);
   if (a === 'd10-new') return d10Modal();
   if (a === 'd10-post') { const S = soc(), p = up(), c = userClub(), D = d2(), m = (window.__d10 || [])[+el.dataset.i]; if (!m || S.myW === absWk()) return; S.myW = absWk(); const o = m.o; let f = o.f * (.6 + rnd() * .8), bad = false; if (o.risk && rnd() < o.risk) { f = -.03; bad = true; }
-    const d = Math.round(S.fol * f); const L = d10Last() || {}; socPost({ n: shortName(p), c: (c && c.c1) || '#3fc27a', i: (p.ln || p.name || 'C')[0], me: true }, m.x, { mul: 3, img: { k: o.img, m: m.m, gf: L.gf, ga: L.ga, a: L.me, b: L.opp, n: L.g, r: L.r }, cm: d10Cm(o.k, bad) }); S.fol = Math.max(50, S.fol + d);
+    const d = folD(S, Math.round(S.fol * f)); const L = d10Last() || {}; socPost({ n: shortName(p), c: (c && c.c1) || '#3fc27a', i: (p.ln || p.name || 'C')[0], me: true }, m.x, { mul: 3, img: { k: o.img, m: m.m, gf: L.gf, ga: L.ga, a: L.me, b: L.opp, n: L.g, r: L.r }, cm: d10Cm(o.k, bad) }); S.fol = Math.max(50, S.fol + d);
     let ex = ''; if (o.fame) D.fame = clamp((D.fame || 0) + o.fame, 0, 100); if (o.trust) { G.user.trust = clamp((G.user.trust || 50) + o.trust, 0, 100); ex = ' · ' + tr('o técnico não gostou'); } if (o.pay && D.spons && D.spons.length) { const v = Math.round(D.spons[0].pw * .3); try { d2Pay(v, 'Publi'); } catch (e) { D.bank += v; } ex = ' · +' + money(v); }
     if (bad) socPost({ n: pick(SOC_HATERS), c: '#ff5a5a', i: 'H' }, pick(['Falou demais e sumiu no jogo. Print guardado. 😂', 'Esse aí só joga bem no Instagram. 🤡', 'Menos post e mais gol, por favor.']), { hate: true });
     socMilestone(S); saveGame(true); closeModal(); renderHub(); toast((d >= 0 ? 'Publicação no ar: +' + d + ' seguidores' : 'O post virou contra você (' + d + ' seguidores)') + ex); }
@@ -9818,7 +9819,7 @@ function d11MgrHome() {
   try { coachLookFix(); } catch (e) { }
   const M = G.mgr, c = club(M.club), L = LDEF[c.lg], t = table(c.lg), pos = t.findIndex(r => r.c === c.id) + 1, row = t.find(r => r.c === c.id) || { pts: 0 }; mgEnsure();
   if (!D11_HUB.some(h => h[0] === M.hub)) M.hub = 'cen';
-  const top = `<div class="f11top">${badge(c, 56)}<div style="min-width:0"><h2>${esc(c.name)}</h2><small>${esc(M.name)} · ${esc(L.n)} · ${esc(genSeasonLabel())}</small><button type="button" class="f11coach" data-act="coach-edit"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>${tr('Visual do técnico')}</button></div><div class="f11kp"><div><small>Posição</small><b>${pos}º</b></div><div><small>Pontos</small><b>${row.pts}</b></div><div><small>Orçamento</small><b>${mgMoney(M.cash)}</b></div><div class="f11fans" data-act="fans-open" style="cursor:pointer"><small>${tr('Torcedores')}</small><b>${d5Num(mgFans())}</b></div><div><small>Diretoria</small><b style="color:${M.conf < 25 ? 'var(--bad)' : M.conf < 50 ? '#ffb347' : 'var(--good)'}">${Math.round(M.conf)}%</b></div></div></div>`;
+  const top = `<div class="f11top">${badge(c, 56)}<div style="min-width:0"><h2>${esc(c.name)}</h2><small>${esc(M.name)} · ${esc(L.n)} · ${esc(genSeasonLabel())}</small><button type="button" class="f11coach" data-act="coach-edit"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>${tr('Visual do técnico')}</button></div><div class="f11kp"><div><small>Posição</small><b>${pos}º</b></div><div><small>Pontos</small><b>${row.pts}</b></div><div><small>Orçamento</small><b>${mgMoney(M.cash)}</b></div><div><small>Diretoria</small><b style="color:${M.conf < 25 ? 'var(--bad)' : M.conf < 50 ? '#ffb347' : 'var(--good)'}">${Math.round(M.conf)}%</b></div></div></div>`;
   const tabs = `<div class="f11tabs" role="tablist">${D11_HUB.map(h => `<button type="button" data-act="d11-hub" data-h="${h[0]}" aria-pressed="${M.hub === h[0]}">${h[1]}${h[0] === 'trf' && M.inbNew ? `<i class="inb-dot">${M.inbNew}</i>` : ''}</button>`).join('')}</div>`;
   let body = ''; try { body = ({ cen: d11Cen, elc: d11Elc, trf: d11Trf, soc: d11Soc, esc: d11Esc, tmp: d11Tmp }[M.hub])(); } catch (e) { console.error(e); body = `<div class="tilegrid">${mgrTiles()}</div>`; }
   return top + tabs + body;
@@ -11360,7 +11361,8 @@ function invNews(MC) {
 
 function startFans() {
   const cols = ['#e63946', '#2a9d8f', '#f4a261', '#264de4', '#ffd23f', '#8338ec', '#ffffff', '#06d6a0', '#ff6b9d', '#111111'];
-  const list = []; for (let i = 0; i < 46; i++) { const c1 = cols[ri(0, cols.length - 1)]; const a = rnd() * 6.28, sp = 1.2 + rnd() * 3; list.push({ x: 3 + rnd() * (FL - 6), y: 2 + rnd() * (FW - 4), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, off: rnd() * 0.4, ph: rnd() * 6, kit: { c1, c2: cols[ri(0, cols.length - 1)] }, look: { skin: ri(0, 5), hair: ri(0, 23), hairC: ri(0, 9) } }); }
+  const K = (typeof MU !== 'undefined' && MU && MU.kits) || null, hs = (MU && MU.MC && MU.MC.home != null) ? MU.MC.home : 0; const kitOf = i => { if (!K || !K[0] || !K[1]) { const c1 = cols[ri(0, cols.length - 1)]; return { c1, c2: cols[ri(0, cols.length - 1)] }; } const side = i % 2, k = K[side] || K[0]; return rnd() < .78 ? { c1: k.c1, c2: k.c2 } : { c1: k.c2, c2: k.c1 }; };
+  const list = []; for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, sp = 1.2 + rnd() * 3; list.push({ x: 3 + rnd() * (FL - 6), y: 2 + rnd() * (FW - 4), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, off: rnd() * 0.4, ph: rnd() * 6, kit: kitOf(i), look: { skin: ri(0, 5), hair: ri(0, 23), hairC: ri(0, 9) } }); }
   FANS = { t: 0, last: performance.now(), dur: 7.2, list };
 }
 function fansStep() { if (!FANS) return; const n = performance.now(), dt = Math.min(0.05, (n - FANS.last) / 1000); FANS.last = n; FANS.t += dt; if (FANS.t > FANS.dur) { FANS = null; return; }
@@ -11706,7 +11708,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 242. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 243. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -12799,7 +12801,7 @@ function qaAct(a, el) {
     if (tone === 'o') { if (rnd() < .55) { f = .025 + rnd() * .03; D.fame = clamp((D.fame || 0) + .6, 0, 100); } else { bad = true; f = -(.004 + rnd() * .008); } }
     if (Q[3] && (tone === 'o' || (tone === 'f' && rnd() < .3))) { G.user.trust = clamp((G.user.trust || 50) - (tone === 'o' ? 3 : 1), 0, 100); ex = ' · ' + T('o técnico não gostou'); }
     if (tone === 'h') D.fame = clamp((D.fame || 0) + .15, 0, 100);
-    const d = Math.round(S.fol * f); S.fol = Math.max(50, S.fol + d); B.fol += d; B.done.push({ k, j });
+    const d = folD(S, Math.round(S.fol * f)); S.fol = Math.max(50, S.fol + d); B.fol += d; B.done.push({ k, j });
     const cm = [0, 1, 2].map(() => ({ n: pick(['torcedor', 'fiel', 'raiz', 'ultra', 'camisa10', 'boleiro']) + '_' + ri(10, 999), t: pick(bad ? ['Falou demais 🤡', 'Arrogante demais, hein', 'Menos caixinha e mais gol.'] : QA_CM[tone]) }));
     socPost({ n: shortName(p), c: (c && c.c1) || '#3fc27a', i: (p.ln || p.name || 'C')[0], me: true }, '📦 ' + T('Caixinha') + ' · "' + T(qt) + '" ' + T(ans), { mul: tone === 'f' ? 2.4 : tone === 'o' && !bad ? 3 : 1.6, img: { k: 'qaa', q: T(qt), a: T(ans), by: q.by, tone }, cm });
     if (bad) socPost({ n: pick(SOC_HATERS), c: '#ff5a5a', i: 'H' }, pick(['Viu a resposta da caixinha? Muito marrento pra quem joga tão pouco. 🤡', 'Respondeu caixinha e esqueceu de jogar bola. 😂', 'Print guardado. Depois a gente cobra.']), { hate: true });
@@ -13310,7 +13312,7 @@ function mgFanBump(pct, why) { const M = G.mgr; if (!M) return; const c = club(M
 function mgFansWeek() { const M = G.mgr; if (!M || M.sacked) return; const c = club(M.club); let st = null; try { st = clubStand(c.id); } catch (e) { } if (!st || !st.r) return; const key = c.id + '|' + G.season; if (M.fanK !== key) { M.fanK = key; M.fanP = st.r.pts; M.fanW = st.r.w; M.fanD = st.r.d; M.fanL = st.r.l; return; }
   const dw = st.r.w - (M.fanW || 0), dd = st.r.d - (M.fanD || 0), dl = st.r.l - (M.fanL || 0); M.fanW = st.r.w; M.fanD = st.r.d; M.fanL = st.r.l;
   if (dw > 0) mgFanBump(.0025 * dw + (st.pos <= 2 ? .001 : 0), 'Vitória'); if (dl > 0) mgFanBump(-.0015 * dl, 'Derrota'); if (dd > 0 && rnd() < .3) mgFanBump(.0003, 'Empate'); }
-{ const _awF = advanceWeek; advanceWeek = function () { const r = _awF.apply(this, arguments); try { if (G && G.mgr) mgFansWeek(); } catch (e) { console.error(e); } return r; }; }
+{ const _awF = advanceWeek; advanceWeek = function () { const r = _awF.apply(this, arguments); try { if (G && G.mgr) mgFansWeek(); } catch (e) { console.error(e); } try { const S = G && G.user && G.user.soc ? soc() : null; if (S && S.fol > 3e7) S.fol = Math.round(S.fol * (1 - Math.min(.006, .002 * S.fol / 3e7))); } catch (e) { } return r; }; }
 function mgFansModal() { const M = G.mgr, c = club(M.club), n = mgFans(), base = mgFanBase(c), s = genSeasonLabel(), L = (M.fanLog || []).filter(x => x.s === s), gs = L.reduce((a, x) => a + x.d, 0), S = (typeof d5S === 'function' ? d5S() : {}) || {}, cap = (() => { try { return d5Cap(); } catch (e) { return 0; } })();
   const soc = Math.round(n * .035), net = Math.round(n * .62), rk = Object.values(G.clubs).filter(x => x.lg === c.lg).map(x => [x.id, x.id === c.id ? n : mgFanBase(x)]).sort((a, b) => b[1] - a[1]), pos = rk.findIndex(x => x[0] === c.id) + 1;
   modal(`<div class="stack"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">📣 ${tr('Torcida do')} ${esc(c.name)}</h2><button class="btn sm ghost" data-act="close-modal">✕</button></div>

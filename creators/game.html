@@ -351,7 +351,7 @@ main#view{min-width:0;padding-bottom:40px}
 .cp-tabs{margin:12px 0 10px}.cp-body{max-height:60vh;overflow:auto}
 .cp-p{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.07)}.cp-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-n small{display:block;opacity:.65;font-size:12px}.cp-s{font-size:12.5px;opacity:.75;white-space:nowrap}.cp-p>b{font-family:var(--display);font-size:19px;min-width:28px;text-align:right}
 .cp-tt{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.cp-tt div{padding:10px;border-radius:10px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.3)}.cp-tt b{font-family:var(--display);font-size:24px;color:#ffd23f;margin-right:6px}
-#view [data-cid],#modal .tblw [data-cid]{cursor:pointer}
+#view [data-cid]{cursor:pointer}#view table [data-cid],#view .ft-r [data-cid],#view .ft-l [data-cid]{cursor:inherit}
 .hud-g.up{flex-direction:column;justify-content:flex-end}
 .hud-g span{font-family:var(--body,inherit)}
 .hud-g .cd{display:inline-block;margin:0 5px 0 0!important}
@@ -1804,7 +1804,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=237;
+const RX_BUILD=238;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -2237,7 +2237,7 @@ function finishMatch(MC) {
       u.intl.caps++; u.intl.g += st.g; u.intl.a += st.a; try { if (u.intl.caps === 1 && u.d2 && !G.mgr) d2Queue({ k: 'natdebut' }); else if (u.d2 && !G.mgr && (st.g || 0) > 0 && u.intl.g === st.g) d2Queue({ k: 'natgoal' }); } catch (e) { } if (MC.kind === 'wc' && !G.comps[MC.comp].q) { u.wc.ap++; u.wc.g += st.g; u.wc.a += st.a; }
     }
     u.ratings.push(rating); if (u.ratings.length > 8) u.ratings.shift();
-    try { const ct = u.contract; if (!isNat(MC.kind) && ct && ct.gbv && (st.g || 0) > 0 && ct.club === up().club && !u.loan) { d2Pay(ct.gbv * st.g, tr('Bônus por gol')); ct.gbsum = (ct.gbsum || 0) + ct.gbv * st.g; } } catch (e) { }
+    try { const ct = u.contract; if (!G.mgr && !isNat(MC.kind) && ct && ct.gbv && (st.g || 0) > 0 && ct.club === up().club && !u.loan) { d2Pay(ct.gbv * st.g, tr('Bônus por gol')); ct.gbsum = (ct.gbsum || 0) + ct.gbv * st.g; } } catch (e) { }
     try { recCheck(st, !!(MC && isNat(MC.kind))); } catch (e) { }
     try { G.user.lastM = { g: st.g || 0, a: st.a || 0, gf, ga, w: absWk(), me: MC.teams[MC.uSide].name, opp: MC.teams[1 - MC.uSide].name, r: rating }; } catch (e) { } socAfterMatch(MC, rating, mins, st, gf, ga); try { drmAfterPlayer(MC, rating, mins); } catch (e) { console.error(e); } try { r2PressAfter(MC, gf, ga); } catch (e) { } try { ivQueueFlash(MC, rating, mins, st, gf, ga); } catch (e) { } try { paperAfterMatch(MC, rating, st, gf, ga); } catch (e) { } try { d2AfterMatch(MC, rating, st, gf, ga); } catch (e) { } creatorAfterMatch(MC, rating, mins, st, gf, ga);
     u.form = u.ratings.length ? (u.ratings.reduce((s, x) => s + x, 0) / u.ratings.length - 6.6) : 0;
@@ -5170,7 +5170,7 @@ const SGC_C = ['🔥', '💚', '👏', '🙏', '😍', '💪', '🏆', '⚽', '�
 function sgComment() { return pick(SGC_A) + ', ' + pick(SGC_B) + '! ' + pick(SGC_C); }
 function sgCms(n) { const out = []; for (let i = 0; i < n; i++) out.push({ n: pick(SG_FANS) + (rnd() < .5 ? '_' + ri(1, 99) : ''), t: rnd() < .35 ? pick(SOC_CMF) : sgComment() }); return out; }
 function sgData() {
-  const p = up(), c = userClub(); if (!c) return null; const D = { clube: c.name, eu: shortName(p), num: p.num || 9, temp: genSeasonLabel(), opp: socNextOpp() };
+  const p = up(), c = userClub(); if (!c) return null; const D = { clube: c.name, eu: G.mgr ? 'professor ' + G.mgr.name : shortName(p), num: p.num || 9, temp: genSeasonLabel(), opp: socNextOpp() };
   const mates = Object.values(G.players).filter(q => q.club === c.id && !q.u); if (mates.length) { D.mate = shortName(pick(mates)); D.mate2 = shortName(pick(mates)); if (D.mate2 === D.mate) D.mate2 = null; }
   D.n50 = pick([50, 100, 150, 200]);
   try { const lg = c.lg, L = LDEF[lg]; D.liga = L.n; D.rod = G.week; const t = table(lg); if (G.week >= 3 && t.length) { D.lider = club(t[0].c).name; D.pts = t[0].pts; D.lanterna = club(t[t.length - 1].c).name; }
@@ -5190,10 +5190,10 @@ const SGP = {
     ['Foco total no {opp}.', 'Bora, {clube}!', 'Domingo é com a gente.', 'Obrigado pelo carinho, torcida.', 'Juntos somos mais fortes.', 'Vamos buscar a vitória.', 'O {eu} tá voando nos treinos.', 'Quem trabalha colhe.', 'Respeito ao {opp}, mas vamos pra cima.', 'Que venha o próximo desafio.', 'Estádio cheio é outra energia.', 'A camisa do {clube} pesa, e a gente honra.', 'Ninguém solta a mão de ninguém.', 'Sem descanso até o apito final.', 'Temos objetivo grande nessa temporada.', 'Obrigado, Deus.', 'Parceria com o {mate2} é especial.', 'Vamos fazer a torcida feliz.', 'Tudo pelo grupo.', 'O melhor ainda está por vir.'],
     ['💪', '🔥', '⚽', '🙏', '💚', '🚀', '😎', '🏟️', '✅', '🤝']],
 };
-function sgPart(S, cat) { const P = SGP[cat], D = sgData(); if (!P || !D) return null; for (let k = 0; k < 10; k++) { const a = pick(P[0]), b = pick(P[1]), e = pick(P[2]), key = a + '|' + b; if ((a.includes('{opp}') && b.includes('{opp}')) || (a.includes('{clube}') && b.includes('{clube}'))) continue; S.sgr = S.sgr || []; if (S.sgr.includes(key)) continue; const t = sgFill(a + ' ' + b + ' ' + e, D); if (!t) continue; S.sgr.unshift(key); if (S.sgr.length > 220) S.sgr.length = 220; return t; } return null; }
+function sgPart(S, cat) { const P = SGP[cat], D = sgData(); if (!P || !D) return null; for (let k = 0; k < 10; k++) { const a = pick(P[0]), b = pick(P[1]), e = pick(P[2]), key = a + '|' + b; if ((a.includes('{opp}') && b.includes('{opp}')) || (a.includes('{clube}') && b.includes('{clube}'))) continue; S.sgr = S.sgr || []; if (S.sgr.includes(key)) continue; if (G.mgr && (a + b).includes('{eu}')) continue; const t = sgFill(a + ' ' + b + ' ' + e, D); if (!t) continue; S.sgr.unshift(key); if (S.sgr.length > 220) S.sgr.length = 220; return t; } return null; }
 function sgPost(S, cat) {
-  const D = sgData(); if (!D) return false; const c = userClub(); S.sgr = S.sgr || []; const pool = SG[cat]; if (!pool) return false;
-  for (let tries = 0; tries < 12; tries++) { let txt; if (SGP[cat] && rnd() < .6) { txt = sgPart(S, cat); if (!txt) continue; } else { const t = pick(pool); if (S.sgr.includes(t)) continue; txt = sgFill(t, D); if (!txt) continue; S.sgr.unshift(t); if (S.sgr.length > 220) S.sgr.length = 220; }
+  const D = sgData(); if (!D) return false; const c = userClub(); S.sgr = S.sgr || []; if (G.mgr && cat === 'mate') return false; const pool = G.mgr ? (MGR_SG[cat] || (SG[cat] || []).filter(t => !t.includes('{eu}') && !/craque|camisa|chuteira/i.test(t))) : SG[cat]; if (!pool || !pool.length) return false;
+  for (let tries = 0; tries < 12; tries++) { let txt; if (SGP[cat] && rnd() < .6 && !(G.mgr && MGR_SG[cat])) { txt = sgPart(S, cat); if (!txt) continue; } else { const t = pick(pool); if (S.sgr.includes(t)) continue; txt = sgFill(t, D); if (!txt) continue; S.sgr.unshift(t); if (S.sgr.length > 220) S.sgr.length = 220; }
     let acc; if (cat === 'club') acc = { n: c.name + ' Oficial', c: c.c1, i: c.name[0] }; else if (cat === 'mate') { const m = Object.values(G.players).filter(q => q.club === c.id && !q.u); if (!m.length) return false; const q = pick(m); acc = { n: fullName(q), c: c.c1, i: (q.fn || q.ln || '?')[0] }; } else acc = pick(SG_ACC[cat]);
     socPost(acc, txt, { mul: cat === 'club' ? 1.5 : cat === 'meme' ? 1.3 : 1, cm: sgCms(cat === 'press' || cat === 'mkt' ? ri(0, 2) : ri(1, 4)), img: null }); return true; }
   return false;
@@ -5210,7 +5210,7 @@ function socWeek() {
   for (let k = 0; k < n; k++) { let r = rnd() * tot, cat = 'press'; for (const [c2, w] of W) { if ((r -= w) <= 0) { cat = c2; break; } } try { sgPost(S, cat); } catch (e) { } }
 }
 function socAfterMatch(MC, rating, mins, st, gf, ga) {
-  if (!socOn()) return;
+  if (!socOn() || G.mgr) return;
   try {
     const S = soc(); const p = up(); const opp = MC.teams[1 - MC.uSide].name; const r1 = Math.round(rating * 10) / 10;
     let d = 0; const meN = MC.teams[MC.uSide].name; const derby = !isNat(MC.kind) && isDerby(meN, opp);
@@ -5245,6 +5245,24 @@ function socAvDraw(cv) { const j = JSON.parse(cv.dataset.av), ctx = cv.getContex
   drawFig(ctx, w / 2, w * 2.02, w * 0.92, o); ctx.restore(); }
 function socPics() { document.querySelectorAll('canvas.sc-avc:not([data-ok])').forEach(cv => { cv.setAttribute('data-ok', '1'); try { socAvDraw(cv); } catch (e) { } }); }
 const SOCX = { open: {}, rep: null };
+
+const SOC_TONES_MGR = {
+  def: [['thx', '🙏', 'Agradecer', ['Valeu demais pelo apoio! 🙏', 'Obrigado, torcida! O trabalho segue. ❤️', 'Muito obrigado. O mérito é do grupo! 🙌'], [3, 12]],
+    ['joke', '😂', 'Brincar', ['😂😂😂', 'Kkkk assim eu escalo você no domingo', 'Essa foi boa 😂'], [4, 16]],
+    ['love', '❤️', 'Mandar coração', ['❤️', '🫶', '💚❤️💚'], [2, 9]],
+    ['prom', '📋', 'Prometer vitória', ['Domingo o time vai dar a resposta! 💪', 'Vamos buscar essa vitória por vocês.', 'Prometo um time com raça do início ao fim.'], [6, 20]],
+    ['inv', '🏟️', 'Chamar pro estádio', ['Te vejo no estádio! 🏟️', 'Vem apoiar o time, a festa é nossa! 🎉', 'Bora encher o estádio domingo!'], [5, 18]],
+    ['pin', '📌', 'Fixar comentário', [], [8, 22]]],
+  hate: [['calm', '🧘', 'Responder com calma', ['Respeito a opinião. Seguimos trabalhando.', 'Crítica faz parte do cargo.', 'Entendo a cobrança. O time vai evoluir.'], [3, 12]],
+    ['firm', '😤', 'Responder firme', ['O resultado vai responder por mim. 🤫', 'Quem escala sou eu. Confio no trabalho.', 'Guarda esse print pro fim da temporada. 😉'], [-10, 30]],
+    ['joke', '😂', 'Zoar de volta', ['Quer assumir o time no domingo? 😂', 'Até o crítico acompanha o meu time, olha que sucesso 😂', 'Calma, professor de sofá kkkk'], [0, 26]],
+    ['emj', '🤫', 'Só um emoji', ['🤫', '🙃', '📋', '🎯'], [2, 14]],
+    ['love', '❤️', 'Matar com carinho', ['Te mando um abraço mesmo assim ❤️', 'Paz e bem 🙏', 'Ainda vou te fazer torcer pelo meu time ❤️'], [5, 18]]] };
+function socTones() { return G && G.mgr ? SOC_TONES_MGR : SOC_TONES; }
+const MGR_SG = {
+  meme: ['Técnico do {opp} montando a estratégia pra parar o time do {eu}: 📝❌📝❌🔥', 'O {eu} na beira do campo em jogo apertado: 😤🗣️👉', 'Quando o {eu} mexe no time e dá certo: 🧠✨', 'A prancheta do {eu} depois do intervalo: 📋🔥', 'Torcedor do {clube} explicando a tática do {eu} no bar: 🗣️📐😂', 'O {eu} vendo o VAR revisar o lance: 👁️👄👁️', 'Coletiva do {eu} depois da vitória: 😎🎤', 'O {eu} pedindo reforço pra diretoria: 🙏💸'],
+  life: ['{eu} foi visto jantando com a família num restaurante da cidade. 🍝', '{eu} visitou um projeto social de futebol para crianças. 💛', '{eu} deu palestra para técnicos da base do {clube}. 🎓', '{eu} foi tietado no aeroporto por torcedores do {clube}. ✈️', '{eu} assistiu a um jogo da base do {clube} no fim de semana. 👀', '{eu} apareceu de terno numa festa beneficente. 🤵', '{eu} passou a folga estudando vídeos do {opp}. 📺', '{eu} doou ingressos para crianças de uma escola da cidade. 🎟️']
+};
 const SOC_TONES = {
   def: [['thx', '🙏', 'Agradecer', ['Valeu demais! 🙏', 'Obrigado pelo apoio! ❤️', 'Muito obrigado, de verdade! 🙌', 'Vocês são demais! 🙏'], [3, 12]],
     ['joke', '😂', 'Brincar', ['😂😂😂', 'Kkkk você é demais', 'Essa foi boa 😂', 'Não me faz rir antes do jogo 😂'], [4, 16]],
@@ -5260,7 +5278,7 @@ const SOC_TONES = {
 const SOC_MYREP = { def: ['Valeu demais! 🙏', 'Tamo junto! 💪', '😂😂😂', 'Obrigado pelo apoio! ❤️'], hate: ['Domingo te respondo em campo. 🤫', 'Respeito a opinião. Vamos trabalhar.', 'Hater também é fã. 😉'] };
 function socCmHtml(x, c, i) { const me = !!c.me, rp = SOCX.rep && SOCX.rep[0] === x.id && SOCX.rep[1] === i; const hateC = /mal|Apaga|precisava|Overrated|pendurar|piada/.test(c.t);
   return `<div class="sc-cm${me ? ' me' : ''}${c.sub ? ' sub' : ''}">${socAvTag(me ? { me: true, n: socMeName() } : { n: c.n, h: hateC }, 28)}<div class="sc-cmb"><b${rxEvOn('soc2') ? ` data-act="soc-pf" data-n="${esc(me ? socMeName() : c.n)}" style="cursor:pointer"` : ''}>${c.pin ? '📌 ' : ''}${esc(me ? socMeName() : c.n)}</b>${c.pin ? `<small class="mut" style="margin-left:6px">${tr('Fixado por você')}</small>` : ''}<span>${esc(c.t)}</span><div class="sc-cma"><button type="button" class="${c.liked ? 'on' : ''}" data-act="soc-clike" data-id="${x.id}" data-i="${i}">♥ ${(c.lk || 0) + (c.liked ? 1 : 0)}</button>${me || c.done ? '' : `<button type="button" data-act="soc-crep" data-id="${x.id}" data-i="${i}">${tr('Responder')}</button>`}</div>
-  ${rp ? `<div class="sc-reps">${(hateC ? SOC_TONES.hate : SOC_TONES.def).map(([k, ic, n, L]) => `<button type="button" data-act="soc-crep-do" data-id="${x.id}" data-i="${i}" data-k="${k}" data-h="${hateC ? 1 : 0}"><b>${ic}</b> ${esc(tr(n))}${L.length ? `<small>${esc(L[0])}</small>` : ''}</button>`).join('')}</div>` : ''}</div></div>`; }
+  ${rp ? `<div class="sc-reps">${(hateC ? socTones().hate : socTones().def).map(([k, ic, n, L]) => `<button type="button" data-act="soc-crep-do" data-id="${x.id}" data-i="${i}" data-k="${k}" data-h="${hateC ? 1 : 0}"><b>${ic}</b> ${esc(tr(n))}${L.length ? `<small>${esc(L[0])}</small>` : ''}</button>`).join('')}</div>` : ''}</div></div>`; }
 function socPostHtml(x) {
   if (x.a && x.a.me && x.w2 !== absWk()) { const age = absWk() - (x.w0 == null ? (x.w0 = absWk()) : x.w0); if (age > 0 && age < 6) x.lk = Math.round(x.lk * (1 + .18 / age)); x.w2 = absWk(); }
   x.cm.forEach(c => { if (c.lk == null) c.lk = ri(0, Math.max(3, Math.round(x.lk * .06))); });
@@ -5306,7 +5324,7 @@ function socAct(a, el) { const S = soc(), id = +el.dataset.id, x = S.posts.find(
   if (a === 'soc-cmore') { SOCX.open[id] = el.dataset.f ? true : !SOCX.open[id]; }
   else if (a === 'soc-clike') { const c = x.cm[+el.dataset.i]; if (c) { c.liked = !c.liked; try { sfx('tap'); } catch (e) { } } }
   else if (a === 'soc-crep') { const i = +el.dataset.i; SOCX.rep = SOCX.rep && SOCX.rep[0] === id && SOCX.rep[1] === i ? null : [id, i]; }
-  else if (a === 'soc-crep-do') { const i = +el.dataset.i, c = x.cm[i], hh = +el.dataset.h, tone = (hh ? SOC_TONES.hate : SOC_TONES.def).find(q => q[0] === el.dataset.k) || SOC_TONES.def[0]; if (c && !c.done) { c.done = 1; let d; if (tone[0] === 'pin') { c.pin = 1; x.cm.splice(i, 1); x.cm.unshift(c); d = ri(tone[4][0], tone[4][1]); } else { x.cm.splice(i + 1, 0, { n: socMeName(), t: '@' + c.n + ' ' + pick(tone[3]), me: true, sub: 1, lk: ri(1, 20) }); const form = (G.user && G.user.form) || 0; d = ri(tone[4][0], tone[4][1]); if (tone[0] === 'firm' && form < 0) d = -ri(4, 14); if (tone[0] === 'joke' && hh && rnd() < .3) d = -ri(2, 8); } S.fol = Math.max(50, S.fol + d); if (d < 0) { toast(tr('A resposta não pegou bem') + ' · ' + d + ' ' + tr('seguidores')); SOCX.rep = null; SOCX.open[id] = true; saveGame(true); socRe(id); return; } toast(tr('Resposta publicada') + ' · +' + d + ' ' + tr('seguidores')); if (rnd() < .5) setTimeout(() => { try { x.cm.splice(i + 2, 0, { n: c.n, t: pick(['Respondeu!! 😱', 'O craque me respondeu kkkk', 'Agora sou fã de vez ❤️', '🙏🙏']), sub: 1, lk: ri(0, 10), done: 1 }); socRe(id); } catch (e) { } }, 1300); } SOCX.rep = null; SOCX.open[id] = true; }
+  else if (a === 'soc-crep-do') { const i = +el.dataset.i, c = x.cm[i], hh = +el.dataset.h, tone = (hh ? socTones().hate : socTones().def).find(q => q[0] === el.dataset.k) || socTones().def[0]; if (c && !c.done) { c.done = 1; let d; if (tone[0] === 'pin') { c.pin = 1; x.cm.splice(i, 1); x.cm.unshift(c); d = ri(tone[4][0], tone[4][1]); } else { x.cm.splice(i + 1, 0, { n: socMeName(), t: '@' + c.n + ' ' + pick(tone[3]), me: true, sub: 1, lk: ri(1, 20) }); const form = (G.user && G.user.form) || 0; d = ri(tone[4][0], tone[4][1]); if (tone[0] === 'firm' && form < 0) d = -ri(4, 14); if (tone[0] === 'joke' && hh && rnd() < .3) d = -ri(2, 8); } S.fol = Math.max(50, S.fol + d); if (d < 0) { toast(tr('A resposta não pegou bem') + ' · ' + d + ' ' + tr('seguidores')); SOCX.rep = null; SOCX.open[id] = true; saveGame(true); socRe(id); return; } toast(tr('Resposta publicada') + ' · +' + d + ' ' + tr('seguidores')); if (rnd() < .5) setTimeout(() => { try { x.cm.splice(i + 2, 0, { n: c.n, t: pick(['Respondeu!! 😱', 'O craque me respondeu kkkk', 'Agora sou fã de vez ❤️', '🙏🙏']), sub: 1, lk: ri(0, 10), done: 1 }); socRe(id); } catch (e) { } }, 1300); } SOCX.rep = null; SOCX.open[id] = true; }
   else if (a === 'soc-com') { SOCX.com = SOCX.com === id ? null : id; }
   else if (a === 'soc-com-do') { if (x.myC) return; x.myC = 1; x.cm.push({ n: socMeName(), t: el.dataset.t, me: true, lk: ri(1, 30) }); SOCX.com = null; SOCX.open[id] = true; S.fol += ri(1, 6); if (rnd() < .6) setTimeout(() => { try { x.cm.push({ n: pick(['fiel', 'raiz', 'torcedor', 'boleiro']) + '_' + ri(10, 999), t: pick(['Concordo demais!', 'Isso aí! 👏', 'Kkkk verdade', '❤️❤️', 'Falou tudo!']), lk: ri(0, 12), done: 1 }); socRe(id); } catch (e) { } }, 1500); }
   else if (a === 'soc-rp') { if (!x.rped) { x.rped = 1; socPost(socMeAcc(), x.t, { mul: 1.2, img: x.img }); S.posts[0].rp = 1; S.fol += ri(4, 18); toast(tr('Repostado no seu perfil')); saveGame(true); renderHub(); return; } }
@@ -5510,7 +5528,7 @@ function socDM(cat) {
   const S = soc(), p = up(), c = userClub(); S.dms = S.dms || []; let pool = G.mgr && MGR_DM[cat] ? MGR_DM[cat].map(t => [cat, t]) : SOC_IN.filter(x => x[0] === cat); if (!pool.length) return; if (S.fol >= 1000000 && !G.mgr && (cat === 'hate' ? rnd() < .55 : cat === 'love' && rnd() < .15)) { cat = 'hate'; pool = SOC_FAKE.map(t => ['hate', t]); }
   const t = pick(pool)[1].replace(/\{nome\}/g, G.mgr ? G.mgr.name : shortName(p)).replace(/\{clube\}/g, c ? c.name : 'clube').replace(/\{num\}/g, p.num || '').replace(/\{pos\}/g, (POSN[p.pos] || '').toLowerCase());
   const nm = { love: ['torcedor_raiz', 'maria.fc', 'joaozinho_do_gol', 'fiel_10', 'ana_na_arquibancada', 'zeca_craque', 'tio_do_estadio'], hate: ['haterdoreal', 'critico_de_sofa', 'zueira_fc', 'bola_murcha', 'resenhista_chato'], ask: ['pedro_escolinha', 'lari_fan', 'projeto_bairro', 'seu_antonio', 'gui_sonhador'], press: ['Bola Cheia', 'Gol de Placa', 'Resenha de Vestiário', 'Meio de Campo', 'Mesa Redonda FC'] }[cat];
-  const img = (cat === 'love' || cat === 'ask') ? (rnd() < 0.4 ? pick(['banner', 'shirt', 'trophy', 'heart', 'kid', 'draw']) : null) : (cat === 'hate' && rnd() < 0.25 ? 'meme' : null);
+  const img = (cat === 'love' || cat === 'ask') ? (rnd() < 0.4 ? pick(G.mgr ? ['banner', 'trophy', 'heart', 'kid', 'draw'] : ['banner', 'shirt', 'trophy', 'heart', 'kid', 'draw']) : null) : (cat === 'hate' && rnd() < 0.25 && !G.mgr ? 'meme' : null);
   S.dms.unshift({ id: S.nid++, cat, who: pick(nm), t, img, replied: null, w: G.week }); if (S.dms.length > 40) S.dms.length = 40;
 }
 function socImgSvg(kind, p) {
@@ -9129,7 +9147,7 @@ function d9Act(a, el) { if ((a === 'd9-cel2-sel' || a === 'd9-cel2-use') && cel2
 /* ======================= DROP 10 · Rodix Social 2.0: fotos dos posts, perfil e publicações ======================= */
 function d10Auto(text, o) {
   let m; const t = text || '';
-  if (o && o.hate) { try { const S = soc(); if (S.memeWk !== absWk() && rnd() < .4) { S.memeWk = absWk(); return { k: 'meme' }; } } catch (e) { } return null; }
+  if (o && o.hate) { if (G.mgr) return null; try { const S = soc(); if (S.memeWk !== absWk() && rnd() < .4) { S.memeWk = absWk(); return { k: 'meme' }; } } catch (e) { } return null; }
   if ((m = /^(\d+) gols contra o (.+?)!/.exec(t))) return { k: 'goal', n: +m[1], b: m[2] };
   if ((m = /^Golaço contra o (.+?)!/.exec(t))) return { k: 'goal', n: 1, b: m[1] };
   if (/^Assistência de/.test(t)) return { k: 'assist' };
@@ -9181,7 +9199,7 @@ function totwDraw(ctx, I) {
 }
 /* recordes com marcos: artilheiro e jogos na história do clube, seleção e recorde mundial de gols numa temporada */
 function recBase(cid) { G.crec = G.crec || {}; if (!G.crec[cid]) { const L = hofClub(cid).filter(h => !h.me); G.crec[cid] = { g: Math.max(...L.map(h => h.g)), ap: Math.max(...L.map(h => h.ap)) }; } return G.crec[cid]; }
-function recCheck(st, intl) {
+function recCheck(st, intl) { if (G.mgr) return;
   if (!G.user || G.mgr) return; const u = G.user, p = up(), say = (t, post) => { addNews(t, 'good'); try { socPost('cro', post || t, { mul: 3 }); } catch (e) { } try { if (u.d2) d2Queue({ k: 'mile', what: 'rec', t }); } catch (e) { } };
   u.recs = u.recs || {};
   if (intl) { const N = NATIONS[p.nat]; if (!N) return; const rg = Math.round(20 + N.str * .55), rc = Math.round(90 + N.str * .5);
@@ -9668,7 +9686,6 @@ function d11Tmp() {
   ${d11Ft('club', '', 'Clube', `<div class="row" style="gap:10px">${badge(c, 40)}<span class="ft-t">${esc(c.name)}</span></div><small>Elenco, títulos e dados do clube.</small>`, 'Ver clube')}
   ${(() => { const L = M.trophies || [], g = {}; L.forEach(x => g[x.t] = (g[x.t] || 0) + 1); const top = Object.entries(g).sort((x, y) => y[1] - x[1]).slice(0, 3); return d11Ft('tro', L.length ? 'fhero' : '', 'Sala de troféus', `<div class="row" style="gap:6px;align-items:flex-end">${top.map(([t, n]) => `<span style="display:inline-flex;flex-direction:column;align-items:center">${trophySvg('#ffd23f', '#c99a1c', 40, t)}<small>${n > 1 ? '×' + n : ''}</small></span>`).join('') || trophySvg('#888', '#666', 40, 'x')}</div><span class="ft-t">${L.length} ${L.length === 1 ? 'título' : 'títulos'}</span><small>As taças que você ganhou como técnico, por clube.</small>`, 'Ver taças'); })()}
   ${d11Ft('bd', '', 'Sua carreira', hist, 'Histórico')}
-  ${d11Ft('hofc', '', 'Hall da Fama do clube', `<div class="row" style="gap:8px">🏛️<span class="ft-t">${esc(tr('Ídolos'))}</span></div><small>${tr('Os maiores da história de cada clube.')}</small>`, 'Ver ídolos')}
   ${d11Ft('nw', '', 'Notícias', `<span class="ft-t">Últimas do mundo</span><small>Resultados, mercado e bastidores.</small>`, 'Ler')}
   </div>`;
 }
@@ -11564,7 +11581,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 237. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 238. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -13118,20 +13135,20 @@ function clubProfile(cid, tab) {
   const tt = Object.entries(c.tt || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]); const champs = []; for (const id in (G.champions || {})) (G.champions[id] || []).forEach(x => { if (x.c === cid) champs.push({ s: x.s, n: compName(id) }); });
   const top = sq.slice().sort((a, b) => ((b.s && b.s.g) || 0) - ((a.s && a.s.g) || 0))[0], best = sq.slice().sort((a, b) => b.ovr - a.ovr)[0], age = sq.length ? (sq.reduce((x, p) => x + p.age, 0) / sq.length).toFixed(1).replace('.', ',') : '—';
   const rv = (typeof SOC_DERBY !== 'undefined' ? SOC_DERBY : []).filter(d => d.includes(c.name)).map(d => d[0] === c.name ? d[1] : d[0]);
-  const tabs = [['geral', T('Visão geral')], ['elenco', T('Elenco')], ['titulos', T('Títulos')], ['idolos', T('Ídolos')]].map(([k, n]) => `<button type="button" data-act="cp-tab" data-k="${k}" data-id="${cid}" aria-pressed="${CPTAB === k}">${n}</button>`).join('');
+  const tabs = [['geral', T('Visão geral')], ['elenco', T('Elenco')]].map(([k, n]) => `<button type="button" data-act="cp-tab" data-k="${k}" data-id="${cid}" aria-pressed="${CPTAB === k}">${n}</button>`).join('');
   let body = '';
   if (CPTAB === 'elenco') body = `<div class="cp-sq">${sq.map(p => `<div class="cp-p"><span class="chip" style="padding:1px 6px">${p.pos}</span><span class="cp-n">${esc(fullName(p))}<small>${p.age} ${T('anos')}${p.nat && NATIONS[p.nat] ? ' · ' + esc(NATIONS[p.nat].n) : ''}</small></span><span class="cp-s">${(p.s && p.s.ap) || 0}J ${(p.s && p.s.g) || 0}G</span><b>${p.ovr}</b></div>`).join('')}</div>`;
   else if (CPTAB === 'titulos') body = (tt.length ? `<div class="cp-tt">${tt.map(([id, n]) => `<div><b>${n}×</b><span>${esc(compName(id))}</span></div>`).join('')}</div>` : `<p class="mut" style="margin:0">${T('Nenhum título conquistado nesta carreira ainda.')}</p>`) + (champs.length ? `<span class="lbl" style="margin-top:10px;display:block">${T('Conquistas por temporada')}</span>${champs.slice(0, 12).map(x => `<div class="ft-l"><span>${esc(String(x.s))}</span><b>${esc(x.n)}</b></div>`).join('')}` : '');
   else if (CPTAB === 'idolos') { let H = []; try { H = hofClub(cid); } catch (e) { } body = H.slice(0, 5).map((h, i) => `<div class="cp-p"><b style="color:#ffd23f">${i + 1}</b><span class="cp-n">${esc(h.n)}<small>${esc(tr(POSN[h.pos] || h.pos || ''))} · ${esc(h.y || '')}</small></span><span class="cp-s">${h.ap} ${T('jogos')} · ${h.g} ${T('gols')}</span><b>${h.t || 0}🏆</b></div>`).join('') || `<p class="mut">—</p>`; }
-  else body = `<dl class="kv"><dt>${T('Liga')}</dt><dd>${esc(def.n || '')}${st && st.started ? ' · ' + st.pos + 'º' : ''}</dd>${st && st.started ? `<dt>${T('Campanha')}</dt><dd>${st.r.w}V ${st.r.d}E ${st.r.l}D · ${st.r.pts} pts</dd>` : ''}<dt>${T('Força do elenco')}</dt><dd>${Math.round(clubAvg(cid))}</dd><dt>${T('Reputação')}</dt><dd>${c.rep || '—'}/100</dd><dt>${T('Jogadores')}</dt><dd>${sq.length} · ${T('idade média')} ${age}</dd>${best ? `<dt>${T('Destaque')}</dt><dd>${esc(fullName(best))} (${best.ovr})</dd>` : ''}${top && top.s && top.s.g ? `<dt>${T('Artilheiro')}</dt><dd>${esc(fullName(top))} · ${top.s.g} ${T('gols')}</dd>` : ''}${rv.length ? `<dt>${T('Rivais')}</dt><dd>${rv.map(esc).join(', ')}</dd>` : ''}<dt>${T('Títulos nesta carreira')}</dt><dd>${tt.reduce((x, y) => x + y[1], 0)}</dd></dl>`;
+  else body = `<dl class="kv"><dt>${T('Liga')}</dt><dd>${esc(def.n || '')}${st && st.started ? ' · ' + st.pos + 'º' : ''}</dd>${st && st.started ? `<dt>${T('Campanha')}</dt><dd>${st.r.w}V ${st.r.d}E ${st.r.l}D · ${st.r.pts} pts</dd>` : ''}<dt>${T('Força do elenco')}</dt><dd>${Math.round(clubAvg(cid))}</dd><dt>${T('Reputação')}</dt><dd>${c.rep || '—'}/100</dd><dt>${T('Jogadores')}</dt><dd>${sq.length} · ${T('idade média')} ${age}</dd>${best ? `<dt>${T('Destaque')}</dt><dd>${esc(fullName(best))} (${best.ovr})</dd>` : ''}${top && top.s && top.s.g ? `<dt>${T('Artilheiro')}</dt><dd>${esc(fullName(top))} · ${top.s.g} ${T('gols')}</dd>` : ''}${rv.length ? `<dt>${T('Rivais')}</dt><dd>${rv.map(esc).join(', ')}</dd>` : ''}</dl>`;
   modal(`<div class="cp"><div class="row" style="gap:12px;align-items:center">${badge0(c, 56)}<div style="flex:1;min-width:0"><h2 style="margin:0">${esc(c.name)}</h2><div class="mut" style="font-size:13px">${esc((NATIONS[def.co] || { n: '' }).n)} · ${esc(def.n || '')}${def.tier ? ' · ' + def.tier + 'ª ' + T('divisão') : ''}</div>${typeof CLUBBIO !== 'undefined' && CLUBBIO[c.name] ? `<div class="fine" style="margin-top:4px">${esc(CLUBBIO[c.name])}</div>` : ''}</div><button class="btn sm ghost" data-act="close-modal">✕</button></div>
   <div class="seg cp-tabs">${tabs}</div><div class="cp-body">${body}</div></div>`);
   try { $('#modal-box').classList.add('wide'); } catch (e) { }
 }
 document.addEventListener('click', e => {
-  try { if (!G || curScreen === 's-match' || !e.target.closest) return; const zone = e.target.closest('#view, #modal'); if (!zone) return;
+  try { if (!G || curScreen === 's-match' || !e.target.closest) return; const zone = e.target.closest('#view, #modal'); if (!zone) return; if (e.target.closest('table, .tblw, .ft-r, .ft-l')) return;
     if (e.target.closest('#modal .cp')) { const b = e.target.closest('[data-cid]'); if (!b) return; }
-    let el = e.target, hit = null; for (let i = 0; i < 4 && el && el !== zone; i++, el = el.parentElement) { if (el.matches('button, a, input, select, label, [data-act], [data-m], [data-tab]') && !el.matches('[data-cid]')) return; if (el.matches('[data-cid]')) { hit = el; break; } const q = el.querySelectorAll('[data-cid]'); if (q.length === 1) { hit = q[0]; break; } if (q.length > 1) break; }
+    let el = e.target, hit = null; for (let i = 0; i < 2 && el && el !== zone; i++, el = el.parentElement) { if (el.matches('button, a, input, select, label, [data-act], [data-m], [data-tab]') && !el.matches('[data-cid]')) return; if (el.matches('[data-cid]')) { hit = el; break; } const q = el.querySelectorAll('[data-cid]'); if (q.length === 1) { hit = q[0]; break; } if (q.length > 1) break; }
     if (!hit) return; const cid = hit.getAttribute('data-cid'); if (!club(cid)) return; e.preventDefault(); e.stopPropagation(); CPTAB = 'geral'; clubProfile(cid);
   } catch (err) { }
 }, true);

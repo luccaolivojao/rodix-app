@@ -62,6 +62,12 @@ if MODE=='go':
             L('SUB_STATE',st)
     subs=api('GET',f'/v1/apps/{APP}/reviewSubmissions?limit=10')['data']
     if not cur:
+        vs2=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
+        ed=next((v for v in vs2 if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED','METADATA_REJECTED','WAITING_FOR_REVIEW')),None)
+        if ed:
+            L('RENAME',ed['attributes']['versionString'],'->',VS,ed['attributes']['appStoreState'])
+            cur=api('PATCH',f"/v1/appStoreVersions/{ed['id']}",{'data':{'type':'appStoreVersions','id':ed['id'],'attributes':{'versionString':VS}}})['data']
+    if not cur:
         cur=api('POST','/v1/appStoreVersions',{'data':{'type':'appStoreVersions','attributes':{'platform':'IOS','versionString':VS,'releaseType':'AFTER_APPROVAL'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']
     vid=cur['id']; L('USING_VERSION',vid)
     if nb['attributes'].get('usesNonExemptEncryption') is None:

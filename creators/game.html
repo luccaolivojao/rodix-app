@@ -500,30 +500,24 @@ main#view{min-width:0;padding-bottom:40px}
 .tile.big>i{width:80px;background:#e9b81f;color:#1c1500}
 .tile.big b{font-size:38px}
 .tile .tbadge{position:absolute;top:8px;right:10px;background:#d63c3c;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px}
-/* ===== nova Loja (sh2) ===== */
-.sh2{display:flex;flex-direction:column;gap:14px}
-.sh2-hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 20px;border-radius:14px;background:radial-gradient(120% 160% at 0% 0%,rgba(255,210,63,.28),transparent 55%),linear-gradient(135deg,#241b06,#0f1217 70%);border:1px solid rgba(255,210,63,.35)}
-.sh2-hero::after{content:"";position:absolute;right:-30px;top:-30px;width:170px;height:170px;border-radius:50%;border:26px solid rgba(255,210,63,.07);pointer-events:none}
-.sh2-bal{display:flex;align-items:center;gap:14px}.sh2-bal .cn{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#ffe58a,#c99a1c 70%);color:#5a4100;box-shadow:0 0 0 4px rgba(255,210,63,.18),0 8px 22px rgba(0,0,0,.45)}.sh2-bal .cn svg{width:34px;height:34px;color:#5a4100}
-.sh2-bal b{display:block;font:900 44px/1 var(--display);color:#ffd23f;letter-spacing:.01em}.sh2-bal small{display:block;margin-top:3px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
-.sh2-inv{display:flex;gap:8px;flex-wrap:wrap}.sh2-inv span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:14px}.sh2-inv svg{color:#ffd23f}
-.sh2-earn{margin:0;font-size:12.5px;color:rgba(255,255,255,.55)}
-.sh2-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 2px -4px}.sh2-h b{font:800 22px var(--display);letter-spacing:.03em;text-transform:uppercase}.sh2-h small{color:var(--mut,#9aa7b2);font-size:12.5px}
-.sh2-feat{position:relative;display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:18px;border-radius:14px;background:linear-gradient(120deg,rgba(76,195,138,.2),rgba(18,26,22,.9) 60%);border:1px solid rgba(76,195,138,.5)}
-.sh2-feat .rb{position:absolute;top:-10px;left:16px;padding:4px 12px;border-radius:999px;background:#ffd23f;color:#2a2000;font:900 12px var(--display);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.sh2-feat .tx{flex:1;min-width:190px}.sh2-feat .tx b{display:block;font:900 26px var(--display)}.sh2-feat .tx span{display:block;margin-top:4px;color:rgba(255,255,255,.72);font-size:14px}
-.sh2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
-.sh2-row{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2)}
-.sh2-ic{position:relative;flex:none;width:56px;height:56px;border-radius:15px;display:grid;place-items:center;color:#fff}.sh2-ic svg{width:30px;height:30px}
-.sh2-ic.kit{background:linear-gradient(145deg,#f06262,#b8323a)}.sh2-ic.turbo{background:linear-gradient(145deg,#4cc38a,#1f8f5c)}.sh2-ic.unl{background:linear-gradient(145deg,#6c8cff,#3a4fb8)}.sh2-ic.law{background:linear-gradient(145deg,#b58a4a,#6e4f1e)}.sh2-ic.coin{background:radial-gradient(circle at 50% 38%,#4a3708,#16120a);border:1px solid #8a6d12}
-.sh2-ic em{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:#fff;color:#1c2a22;font:800 12px var(--body);font-style:normal}
-.sh2-t{flex:1;min-width:0}.sh2-t b{display:block;font:800 18px var(--display);letter-spacing:.02em}.sh2-t span{display:block;margin-top:2px;font-size:12.5px;line-height:1.3;color:var(--mut,#9aa7b2)}.sh2-t i{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;background:rgba(255,210,63,.16);color:#ffd23f;font:800 11px var(--body);font-style:normal}
-.sh2-buy{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.sh2-buy .btn{min-width:92px}.sh2-buy small{font-size:11px;color:var(--mut,#9aa7b2)}
-.sh2 .btn.gold{background:linear-gradient(180deg,#ffe58a,#e0a91e);color:#2a2000;border-color:#ffd23f;font-weight:900}.sh2 .btn.gold svg{color:#2a2000}.sh2 .btn.gold:disabled{background:#2a2410;color:#8a7a3a;border-color:#4a3d12;opacity:1}.sh2 .btn.gold:disabled svg{color:#8a7a3a}
-.sh2-packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}.sh2-pack{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:12px;text-align:center;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2)}.sh2-pack.soon{opacity:.62}.sh2-pack b{font:900 22px var(--display);color:#ffd23f}.sh2-pack small{color:var(--mut,#9aa7b2);font-size:12px}
-.sh2-fine{margin:0;font-size:12px;color:var(--mut,#9aa7b2)}
-@media (max-width:480px){.sh2-hero{padding:14px}.sh2-bal b{font-size:36px}.sh2-bal .cn{width:50px;height:50px}.sh2-row{padding:10px}.sh2-ic{width:48px;height:48px}.sh2-t b{font-size:16px}}
-@media (orientation:landscape) and (max-height:430px){.sh2{gap:8px}.sh2-hero{padding:8px 12px}.sh2-bal b{font-size:28px}.sh2-bal .cn{width:38px;height:38px}.sh2-bal .cn svg{width:22px;height:22px}.sh2-grid{grid-template-columns:repeat(2,1fr)}.sh2-row{padding:7px;gap:8px}.sh2-ic{width:38px;height:38px;border-radius:10px}.sh2-ic svg{width:22px;height:22px}.sh2-t span{display:none}.sh2-t b{font-size:14px}.sh2-feat{padding:10px}.sh2-feat .tx b{font-size:18px}.sh2-h b{font-size:16px}}
+/* ===== Loja (sh2): mesma linguagem dos blocos do hub ===== */
+.sh2{display:flex;flex-direction:column;gap:16px}
+.sh2 .lbl{display:block;margin:6px 0 -6px}
+.sh2-wal{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
+.sh2-bal{display:flex;align-items:center;gap:14px}.sh2-bal>i{flex:none;display:grid;place-items:center;width:62px;height:62px;background:#ffd23f;color:#3a2c00;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}.sh2-bal>i svg{width:34px;height:34px;color:#3a2c00}
+.sh2-bal b{display:block;font:800 46px/1 var(--display);letter-spacing:.01em}.sh2-bal small{color:var(--mut);font-size:13px}
+.sh2-inv{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:14px}.sh2-inv b{color:var(--fg);font:800 20px var(--display);margin-right:4px}
+.sh2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.sh2 .tile.sh2t{cursor:default;min-height:78px;transform:none!important}.sh2 .tile.sh2t:hover,.sh2 .tile.sh2t:active{transform:none;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.sh2 .tile.sh2t>i{position:relative;background:var(--tc);color:#fff}.sh2 .tile.sh2t[style*="#f7b801"]>i{color:#2a2000}.sh2 .tile.sh2t>i em{position:absolute;right:6px;bottom:4px;font:800 13px var(--display);font-style:normal;color:#fff;text-shadow:none}
+.sh2 .tile.sh2t>span small{white-space:normal;overflow:visible;line-height:1.3}.sh2 .tile.sh2t>span b{font-size:20px;white-space:normal}
+.sh2 .tile.sh2t .sb{flex:none;align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding:0 14px 0 4px}.sh2 .tile.sh2t .sb small{margin:0;font-size:12px}
+.sh2 .btn svg{color:#ffd23f}.sh2 .btn.pri svg{color:inherit}
+.sh2-top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}.sh2-top b{display:block;font:800 26px var(--display);text-transform:uppercase;letter-spacing:.03em}.sh2-top small{display:block;color:var(--mut);font-size:13.5px;margin-top:3px}
+.sh2-save{display:inline-block;margin-top:5px;font-weight:700;font-size:12.5px;color:var(--ok,#3fc27a)}
+.sh2-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}.sh2-pack{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}.sh2-pack.soon{opacity:.6}.sh2-pack b{font:800 28px/1 var(--display)}.sh2-pack small{color:var(--mut);font-size:12.5px}
+.sh2-fine{margin:0;font-size:12px;color:var(--mut)}
+@media (orientation:landscape) and (max-height:430px){.sh2{gap:8px}.sh2-bal b{font-size:30px}.sh2-bal>i{width:42px;height:42px}.sh2-bal>i svg{width:24px;height:24px}.sh2-grid{grid-template-columns:repeat(2,1fr);gap:8px}.sh2 .tile.sh2t{min-height:56px}.sh2 .tile.sh2t>span small{display:none}.sh2 .tile.sh2t>i{width:50px}}
 .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
 .shopcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:12px;padding:16px 12px 14px}
 .shopcard b{font-family:var(--display);font-size:20px;letter-spacing:.02em} .shopcard .mut{font-size:13px;flex:1}
@@ -1837,7 +1831,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=256;
+const RX_BUILD=257;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -10840,31 +10834,32 @@ shopBody = function (career) {
     ${nat ? `<p class="fine" style="margin:0">${tr('Pagamento seguro pela loja do seu aparelho. Os desbloqueios valem para sempre na sua conta da loja.')}</p>` : ''}</div>`;
   const m = '<div class="card stack shopsec">'; const f = h.indexOf(m), i = f >= 0 ? h.indexOf(m, f + 1) : -1; if (i < 0) { const j = h.lastIndexOf('</div>'); return h.slice(0, j) + sec + h.slice(j); } return h.slice(0, i) + sec + h.slice(i);
 };
-/* ---------- nova Loja: vitrine com carteira, destaque, categorias e extras ---------- */
+/* ---------- Loja: usa os mesmos blocos do hub (card e tile) ---------- */
 shopBody = function (career) {
   const w = wal(), coins = coinsOf(), p = career && G && G.user && !G.mgr ? up() : null, nat = !!iapPlugin();
-  const sv = id => { const it = SHOP_ITEMS[id], one = SHOP_ITEMS[id.replace('10', '1')]; return one ? one.price * 10 - it.price : 0; };
-  const pct = id => { const it = SHOP_ITEMS[id], one = SHOP_ITEMS[id.replace('10', '1')]; return one ? Math.round(sv(id) / (one.price * 10) * 100) : 0; };
-  const owned = it => it.kind === 'kit' ? (w.kits || 0) : it.kind === 'turbo' ? (w.turbos || 0) : 0;
-  const row = id => { const it = SHOP_ITEMS[id], can = coins >= it.price, miss = it.price - coins;
-    return `<div class="sh2-row"><i class="sh2-ic ${it.kind}">${ico(it.ic, 30)}${it.q > 1 ? `<em>${it.q}</em>` : ''}</i><div class="sh2-t"><b>${tr(it.n)}</b><span>${tr(it.d)}</span>${it.q > 1 ? `<i>−${pct(id)}% · ${tr('Economiza')} ${sv(id)}</i>` : ''}</div><div class="sh2-buy"><button class="btn gold sm" data-act="shop-buy" data-id="${id}"${can ? '' : ' disabled'}>${coinIco(16)} ${it.price}</button>${can ? '' : `<small>${tr('Faltam')} ${miss}</small>`}</div></div>`; };
+  const one = id => SHOP_ITEMS[id.replace('10', '1')], sv = id => one(id).price * 10 - SHOP_ITEMS[id].price;
+  const TCL = { kit: '#ff6b6b', turbo: '#3fc27a', unl: '#4cc9f0', law: '#f7b801' };
+  const tile = (id, btn, sub) => { const it = SHOP_ITEMS[id];
+    return `<div class="tile sh2t" style="--tc:${TCL[it.kind] || '#3fc27a'}"><i>${ico(it.ic, 28)}</i><span><b>${tr(it.n)}</b><small>${tr(it.d)}</small>${sub || ''}</span><div class="sb">${btn}</div></div>`; };
+  const buy = id => { const it = SHOP_ITEMS[id], can = coins >= it.price;
+    return tile(id, `<button class="btn pri sm" data-act="shop-buy" data-id="${id}"${can ? '' : ' disabled'}>${coinIco(16)} ${it.price}</button>${can ? '' : `<small>${tr('Faltam')} ${it.price - coins}</small>`}`, ''); };
   const extra = id => { const it = SHOP_ITEMS[id], own = it.kind === 'unl' && d16Has(id.slice(1)), live = nat && IAP.prices[it.pid];
-    const btn = own ? `<button class="btn sm" disabled>${tr('Liberado')}</button>` : (CREATOR && it.kind === 'law') ? `<button class="btn gold sm" data-act="d16-lawfree">${tr('Grátis')}</button>` : `<button class="btn sm${live ? ' gold' : ''}" data-act="iap-buy" data-id="${it.pid}"${live || (nat && IAP.tried) ? '' : ' disabled'}>${live || (nat && IAP.tried ? tr('Tentar de novo') : it.pr)}</button>`;
-    return `<div class="sh2-row"><i class="sh2-ic ${it.kind}">${ico(it.ic, 30)}</i><div class="sh2-t"><b>${tr(it.n)}</b><span>${tr(it.d)}</span>${own ? `<i>${tr('Liberado')}</i>` : ''}</div><div class="sh2-buy">${btn}</div></div>`; };
-  const feat = SHOP_ITEMS.turbo10, fcan = coins >= feat.price;
-  const packs = COIN_PACKS.map(([n, pr, c, pid]) => { const live = nat && IAP.prices[pid]; return `<div class="sh2-pack${nat ? '' : ' soon'}"><i class="sh2-ic coin">${coinIco(30)}</i><b>${c.toLocaleString('pt-BR')}</b><small>${tr('Pacote')} ${tr(n)}</small><button class="btn sm${live ? ' gold' : ''}" data-act="iap-buy" data-id="${pid}"${live || (nat && IAP.tried) ? '' : ' disabled'}>${live || (nat && IAP.tried ? tr('Tentar de novo') : pr)}</button></div>`; }).join('');
+    const btn = own ? `<button class="btn sm" disabled>${tr('Liberado')}</button>` : (CREATOR && it.kind === 'law') ? `<button class="btn pri sm" data-act="d16-lawfree">${tr('Grátis')}</button>` : `<button class="btn sm${live ? ' pri' : ''}" data-act="iap-buy" data-id="${it.pid}"${live || (nat && IAP.tried) ? '' : ' disabled'}>${live || (nat && IAP.tried ? tr('Tentar de novo') : it.pr)}</button>`;
+    return tile(id, btn); };
+  const packs = COIN_PACKS.map(([n, pr, c, pid]) => { const live = nat && IAP.prices[pid]; return `<div class="card sh2-pack${nat ? '' : ' soon'}">${coinIco(30)}<b>${c.toLocaleString('pt-BR')}</b><small>${tr('Pacote')} ${tr(n)}</small><button class="btn sm${live ? ' pri' : ''}" data-act="iap-buy" data-id="${pid}"${live || (nat && IAP.tried) ? '' : ' disabled'}>${live || (nat && IAP.tried ? tr('Tentar de novo') : pr)}</button></div>`; }).join('');
   const useKit = p && p.inj > 0 && (w.kits || 0) > 0 ? `<button class="btn" data-act="kit-use">${ico('medkit', 16)} ${tr('Usar Kit Médico agora')} (${w.kits})</button>` : '';
   const useLaw = p && p.sus > 0 && (w.laws || 0) > 0 ? `<button class="btn" data-act="d16-law">${ico('gavel', 16)} ${tr('Usar Advogado agora')} (${w.laws})</button>` : '';
+  const ft = SHOP_ITEMS.turbo10, fcan = coins >= ft.price;
   return `<div class="sh2">
-    <div class="sh2-hero"><div class="sh2-bal"><span class="cn">${coinIco(34)}</span><div><b>${coins.toLocaleString('pt-BR')}</b><small>Rodix Coins</small></div></div>
-      <div class="sh2-inv"><span>${ico('medkit', 15)} ${w.kits || 0} ${tr('kits')}</span><span>${ico('bolt', 15)} ${w.turbos || 0} ${tr('turbos')}</span><span>${ico('gavel', 15)} ${w.laws || 0} ${tr('advogados')}</span></div>
-      <p class="sh2-earn" style="flex-basis:100%">${tr('Você ganha 5 Rodix Coins por temporada com pelo menos 10 jogos (+3 se for campeão).')}</p></div>
-    <div class="sh2-feat"><span class="rb">${tr('Melhor custo')}</span><i class="sh2-ic turbo" style="width:68px;height:68px">${ico('bolt', 38)}<em>10</em></i><div class="tx"><b>${tr(feat.n)}</b><span>${tr(feat.d)}</span></div><div class="sh2-buy"><button class="btn gold" data-act="shop-buy" data-id="turbo10"${fcan ? '' : ' disabled'}>${coinIco(18)} ${feat.price}</button>${fcan ? '' : `<small>${tr('Faltam')} ${feat.price - coins}</small>`}</div></div>
-    <div class="sh2-h"><b>${tr('Recuperação')}</b><small>${tr('Volte a jogar mais rápido')}</small></div><div class="sh2-grid">${['kit1', 'kit10'].map(row).join('')}</div>${useKit}
-    <div class="sh2-h"><b>${tr('Treino')}</b><small>${tr('Evolua mais, sem risco de lesão')}</small></div><div class="sh2-grid">${['turbo1', 'turbo10'].map(row).join('')}</div>
-    <div class="sh2-h"><b>${tr('Extras')}</b><small>${nat || CREATOR ? '' : tr('Só no app')}</small></div><div class="sh2-grid">${['ubudget', 'uclub', 'law1'].map(extra).join('')}</div>${useLaw}
-    ${nat ? `<div class="row" style="gap:8px"><button class="btn ghost sm" data-act="d16-restore">${tr('Restaurar compras')}</button></div><p class="sh2-fine">${tr('Pagamento seguro pela loja do seu aparelho. Os desbloqueios valem para sempre na sua conta da loja.')}</p>` : ''}
-    ${HIDE_PACKS ? '' : `<div class="sh2-h"><b>${tr('Pacotes de Coins')}</b><small>${nat ? '' : tr('Só no app')}</small></div><div class="sh2-packs">${packs}</div><p class="sh2-fine">${nat ? tr('Pagamento seguro pela loja do seu aparelho. Compras não são reembolsáveis pelo jogo.') : tr('As compras com dinheiro real estão disponíveis no app para Android e iOS.')}</p>`}
+    <div class="card sh2-wal"><div class="sh2-bal"><i>${coinIco(34)}</i><div><b>${coins.toLocaleString('pt-BR')}</b><small>Rodix Coins</small></div></div>
+      <div class="sh2-inv"><span><b>${w.kits || 0}</b>${tr('kits')}</span><span><b>${w.turbos || 0}</b>${tr('turbos')}</span><span><b>${w.laws || 0}</b>${tr('advogados')}</span></div></div>
+    <p class="sh2-fine" style="margin-top:-6px">${tr('Você ganha 5 Rodix Coins por temporada com pelo menos 10 jogos (+3 se for campeão).')}</p>
+    <div class="card next sh2-top"><div><span class="lbl">${tr('Melhor custo')}</span><b>${tr(ft.n)}</b><small>${tr(ft.d)}</small></div><div class="sb"><button class="btn pri" data-act="shop-buy" data-id="turbo10"${fcan ? '' : ' disabled'}>${coinIco(18)} ${ft.price}</button>${fcan ? '' : `<small style="display:block;text-align:right;color:var(--mut);margin-top:4px">${tr('Faltam')} ${ft.price - coins}</small>`}</div></div>
+    <span class="lbl">${tr('Recuperação')}</span><div class="sh2-grid">${['kit1', 'kit10'].map(buy).join('')}</div>${useKit}
+    <span class="lbl">${tr('Treino')}</span><div class="sh2-grid">${['turbo1', 'turbo10'].map(buy).join('')}</div>
+    <span class="lbl">${tr('Extras')}${nat || CREATOR ? '' : ' · ' + tr('Só no app')}</span><div class="sh2-grid">${['ubudget', 'uclub', 'law1'].map(extra).join('')}</div>${useLaw}
+    ${nat ? `<div class="row"><button class="btn ghost sm" data-act="d16-restore">${tr('Restaurar compras')}</button></div><p class="sh2-fine">${tr('Pagamento seguro pela loja do seu aparelho. Os desbloqueios valem para sempre na sua conta da loja.')}</p>` : ''}
+    ${HIDE_PACKS ? '' : `<span class="lbl">${tr('Pacotes de Coins')}${nat ? '' : ' · ' + tr('Só no app')}</span><div class="sh2-packs">${packs}</div><p class="sh2-fine">${nat ? tr('Pagamento seguro pela loja do seu aparelho. Compras não são reembolsáveis pelo jogo.') : tr('As compras com dinheiro real estão disponíveis no app para Android e iOS.')}</p>`}
     <p class="sh2-fine">${tr('Apoiar o jogo')} · ${tr('Em breve')}: ${tr('Uma compra única para apoiar o desenvolvimento, com extras visuais exclusivos. O jogo não tem anúncios.')}</p></div>`;
 };
 /* editar orçamento: liberado pela loja (grátis na Edição Creators) */
@@ -11780,7 +11775,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 256. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 257. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

@@ -8,23 +8,25 @@ on:
       notes:
         description: 'Novidades (pt-BR)'
         default: 'Melhorias e correções.'
+permissions:
+  id-token: write
+  contents: read
 jobs:
   upload:
     runs-on: ubuntu-latest
     steps:
-      - name: Conferir credencial
-        env: { SA: '${{ secrets.PLAY_SA_JSON }}' }
-        run: '[ -n "$SA" ] || { echo "Falta o segredo PLAY_SA_JSON (conta de serviço do Play Console)."; exit 1; }'
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/149573326747/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: rodix-play-publisher@rodix-football.iam.gserviceaccount.com
       - name: Baixar AAB mais recente
         env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download aab-latest -R ${{ github.repository }} -p '*.aab' -O app-release.aab
+      - name: Enviar ao Google Play
+        env:
+          TRACK: ${{ github.event.inputs.track }}
+          NOTES: ${{ github.event.inputs.notes }}
         run: |
-          gh release download aab-latest -R ${{ github.repository }} -p '*.aab' -O app-release.aab
-          mkdir -p notes && printf '%s' "${{ github.event.inputs.notes }}" > notes/whatsnew-pt-BR
-      - uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SA_JSON }}
-          packageName: com.rodix.football
-          releaseFiles: app-release.aab
-          track: ${{ github.event.inputs.track }}
-          status: completed
-          whatsNewDirectory: notes
+          pip install -q google-api-python-client google-auth
+          python scripts/play_upload.py

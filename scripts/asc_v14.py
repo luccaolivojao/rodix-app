@@ -40,8 +40,8 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.12'; MINB=93  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
-WN='Novidades:\n• Eventos de janeiro: a cada poucos dias uma novidade libera sozinha no jogo (Rodix Social novo, com perfis, arquivo de postagens, caixinha de perguntas e 25 fotos novas, sorteio da Copa do Mundo, cabelos novos, criação de clubes, Galeria, Controles e Ajustes reformulados, nova tela de dribles e mais de 800 animações novas na partida).\n• Estaduais e copas regionais jogáveis, com fase de grupos.\n• Recopa Sul-Americana: campeão da Libertadores x campeão da Sul-Americana.\n• Pré-Libertadores: 5º e 6º do Brasileirão disputam vaga na fase de grupos.\n• Taças novas para cada campeonato.\n• Nova tela do jogador, novo pós-partida e VAR nos gols dos adversários.\n• Faltas cobráveis até o meio-campo.\n• Correções e melhorias.'
+VS='1.3.13'; MINB=94  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
+WN='Novidades:\n• Modo técnico: finanças do clube, propostas recebidas por seus jogadores, convite para treinar seleções e novas cenas de contratação.\n• Cenas de contratação em 4 níveis, do reforço comum à contratação do século.\n• Simule até um jogo do calendário ou a temporada inteira.\n• Capitão do time, Seleção da rodada e recordes da carreira.\n• Chute colocado e chute forte.\n• Cláusulas no contrato: bônus por gol e cláusula de liberação.\n• Opção para desativar entrevistas nos Ajustes.\n• Correções e melhorias.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)
@@ -78,7 +78,7 @@ if MODE=='go':
     else: sid=api('POST','/v1/reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']['id']
     it=api('POST','/v1/reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems','relationships':{'reviewSubmission':{'data':{'type':'reviewSubmissions','id':sid}},'appStoreVersion':{'data':{'type':'appStoreVersions','id':vid}}}}})
     L('ITEM','ok' if it else 'fail')
-    RN='Código de criador (Ajustes > Dados > Código de criador, só no iPhone): RODIXCREATOR. Ele libera antes da data as novidades gratuitas dos eventos de janeiro e um selo Creator no perfil do Rodix Social. Não dá moedas nem libera nada que seja vendido no app. / Creator code (Settings > Data > Creator code, iPhone only): RODIXCREATOR. It unlocks the free January event features early and a Creator badge. It grants no coins and unlocks no paid content.'
+    RN='Nenhum código especial é necessário para testar o app. / No special code is needed to review the app.'
     try:
         rd=api('GET',f'/v1/appStoreVersions/{vid}/appStoreReviewDetail',ok=(200,),quiet=True)
         if rd and rd.get('data'): r=api('PATCH',f"/v1/appStoreReviewDetails/{rd['data']['id']}",{'data':{'type':'appStoreReviewDetails','id':rd['data']['id'],'attributes':{'notes':RN}}})

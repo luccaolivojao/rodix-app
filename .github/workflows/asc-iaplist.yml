@@ -1,0 +1,21 @@
+name: ASC IAP list (read-only)
+on:
+  workflow_dispatch:
+
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Run
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -u scripts/asc_iaplist.py > /tmp/iap_log.txt 2>&1 || true; echo END >> /tmp/iap_log.txt
+          gh release delete asc-iaplist -y --cleanup-tag 2>/dev/null || true
+          gh release create asc-iaplist --title asc-iaplist --notes-file /tmp/iap_log.txt

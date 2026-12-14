@@ -1845,7 +1845,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=260;
+const RX_BUILD=261;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -9750,7 +9750,10 @@ function d11Pic(x) {
   const P = { fan: ['fans', 'banner', 'kid', 'heart'], cro: ['train', 'rumor', 'derby'], rod: ['trophy', 'train'], spo: ['shirt', 'rumor'], mkt: ['rumor', 'shirt'], me: ['thanks', 'train'], fam: ['family', 'heart'], med: ['train'] }[x.k] || ['train'];
   return { k: P[(x.id || 0) % P.length] };
 }
-function d11Split(t) { const m = /^(.+?[.!?…])(?<!\b[A-ZÀ-Ý]\.)\s+(.+)$/.exec(t || ''); return m && m[1].length > 18 ? [m[1], m[2]] : [t || '', '']; }
+/* quebras de frase sem lookbehind de regex (o Safari do iOS 15, como no iPhone 6s, nao entende lookbehind e o jogo inteiro deixava de carregar) */
+function sentBreaks(t) { const out = [], re = /[.!?…]\s+/g; let m; t = t || ''; while ((m = re.exec(t))) { const i = m.index; if (t[i] === '.' && i >= 1 && /[A-ZÀ-Ý]/.test(t[i - 1]) && (i < 2 || !/[A-Za-zÀ-ÿ0-9_]/.test(t[i - 2]))) continue; out.push([i + 1, i + m[0].length]); } return out; }
+function sentSplit(t) { const b = sentBreaks(t), r = []; let a = 0; for (const [e, n] of b) { r.push(t.slice(a, e)); a = n; } r.push(t.slice(a)); return r; }
+function d11Split(t) { t = t || ''; const f = t.split('\n')[0], bk = sentBreaks(f).filter(x => x[0] >= 2 && x[1] < f.length), m = bk.length ? [null, t.slice(0, bk[0][0]), t.slice(bk[0][1])] : null; return m && m[1].length > 18 ? [m[1], m[2]] : [t || '', '']; }
 function d11News() {
   const D = d2(); D.feed.forEach(x => d2Seen(x.img)); const f = D.nf || 'all'; const F = D11_NF.find(x => x[0] === f) || D11_NF[0];
   const L = D.feed.filter(x => !F[2] || F[2].includes(x.k));
@@ -11793,7 +11796,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 260. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 261. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -13630,7 +13633,7 @@ const I18N = (() => {
       }
       if (r === undefined && (d || 0) < 4) {
         for (const p of c.pats) {
-          const m = p.re.exec(core); if (!m) continue; if (m.slice(1).some(g => g && /[.!?…](?<!\b[A-ZÀ-Ý]\.)\s/.test(g))) continue;
+          const m = p.re.exec(core); if (!m) continue; if (m.slice(1).some(g => g && sentBreaks(g).length > 0)) continue;
           r = p.tpl.replace(/\{(\d+)\}/g, (_, i) => { const gi = p.idx.indexOf(+i); let g = gi >= 0 ? m[gi + 1] : ''; if (g == null) g = ''; g = tx(l, g, (d || 0) + 1); if (l === 'en') g = g.replace(/(\d),(\d)/g, '$1.$2'); return g; }).trim();
           break;
         }
@@ -13643,7 +13646,7 @@ const I18N = (() => {
       if (r === undefined) {
         r = core;
         if (core.includes(': ') && (d || 0) < 3) r = core.split(': ').map(x => tx(l, x, (d || 0) + 1)).join(': ');
-        else if (/[.!?…]\s/.test(core) && (d || 0) < 3) r = core.split(/(?<=[.!?…])(?<!\b[A-ZÀ-Ý]\.)\s+/).map(x => tx(l, x, (d || 0) + 1)).join(' ');
+        else if (/[.!?…]\s/.test(core) && (d || 0) < 3) r = sentSplit(core).map(x => tx(l, x, (d || 0) + 1)).join(' ');
         else if (core.includes(' · ') && (d || 0) < 3) r = core.split(' · ').map(x => tx(l, x, (d || 0) + 1)).join(' · ');
         else {
           const m = /^(.*\D) (\d+(?:[.,]\d+)?[%×]?)$/.exec(core);

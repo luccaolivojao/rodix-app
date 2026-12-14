@@ -40,8 +40,8 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.13'; MINB=94  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
-WN='Novidades:\n• Modo técnico: finanças do clube, propostas recebidas por seus jogadores, convite para treinar seleções e novas cenas de contratação.\n• Cenas de contratação em 4 níveis, do reforço comum à contratação do século.\n• Simule até um jogo do calendário ou a temporada inteira.\n• Capitão do time, Seleção da rodada e recordes da carreira.\n• Chute colocado e chute forte.\n• Cláusulas no contrato: bônus por gol e cláusula de liberação.\n• Opção para desativar entrevistas nos Ajustes.\n• Correções e melhorias.'
+VS='1.3.14'; MINB=95  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
+WN='Novidades:\n• Modo técnico: finanças do clube, propostas recebidas por seus jogadores, convite para treinar seleções e novas cenas de contratação.\n• Cenas de contratação em 4 níveis, do reforço comum à contratação do século.\n• Simule até um jogo do calendário ou a temporada inteira.\n• Capitão do time, Seleção da rodada e recordes da carreira.\n• Chute colocado e chute forte.\n• Cláusulas no contrato: bônus por gol e cláusula de liberação.\n• Opção para desativar entrevistas nos Ajustes.\n• Modo leve para celulares mais fracos.\n• Corrigido um travamento ao receber a Placa de Ouro do Rodix Social.\n• Correções e melhorias.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)

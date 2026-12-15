@@ -1857,7 +1857,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=266;
+const RX_BUILD=267;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -11878,7 +11878,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 266. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 267. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -13274,7 +13274,7 @@ function kbRelease(kind, held) {
   if (u.pos === 'GOL' && E.awaitDive > 0 && !E.diveDone) { const d = kbDir(); userSwipe([0, d ? d[1] : 0], 0.85); return; }
   if (b.owner !== u) {
     if (kind === 'shot' && !E.frozen) { if (acroTry(u)) return; E.acroQ = E.t + 0.7; }
-    if (kind === 'pass' && !E.frozen) { const o = b.owner; if (o && o.team !== u.team && Math.hypot(o.x - u.x, o.y - u.y) < 9) userSlide(); else if (!o && Math.hypot(b.x - u.x, b.y - u.y) < 6) userSlide(); else if (o && o !== u && o.team === u.team && u.pos !== 'GOL') { E.askT = E.t; try { if (FX2()) fxRing(u.x, u.y, 0.25, '#2fd6a0'); sfx('click'); } catch (e) { } } }
+    if (kind === 'pass' && !E.frozen) { const o = b.owner; if (o && o.team !== u.team && Math.hypot(o.x - u.x, o.y - u.y) < 9) userSlide(); else if (!o && Math.hypot(b.x - u.x, b.y - u.y) < 6) userSlide(); }
     return;
   }
   if (E.frozen && (E.type === 'pen' || E.type === 'fk')) {
@@ -13334,7 +13334,7 @@ let padShown = false, sprintBtn = false;
 function padSync() {
   { const tk = document.querySelector('.tb.trk'); if (tk) { const on = curScreen === 's-match' && E && E.ball && E.ball.owner === E.user && trkAllowed(); const v = on ? '' : '.35'; if (tk.style.opacity !== v) tk.style.opacity = v; } }
   if (curScreen === 's-match') { const t = padOn() ? 'Botões: ligados' : 'Botões: desligados'; const b = $('#b-pad'); if (b.textContent !== t) b.textContent = t; }
-  { const pb = document.querySelector('.tb.pass'); if (pb) { const lbl = (curScreen === 's-match' && window.d14Lbl && d14Lbl()) || (E && E.ball && E.ball.owner && E.ball.owner.team !== 0 && curScreen === 's-match' ? 'CARRINHO' : (E && E.user && E.ball && E.ball.owner && E.ball.owner !== E.user && E.ball.owner.team === E.user.team && curScreen === 's-match' && E.user.pos !== 'GOL' ? 'PEDIR PASSE' : 'PASSE')); if (pb.dataset.l !== lbl) { pb.dataset.l = lbl; pb.textContent = tr(lbl); pb.setAttribute('aria-label', tr(lbl === 'PASSE' ? 'Passe' : lbl === 'CARRINHO' ? 'Carrinho' : lbl === 'PEDIR PASSE' ? 'Pedir passe' : 'Mergulho')); } } }
+  { const pb = document.querySelector('.tb.pass'); if (pb) { const lbl = (curScreen === 's-match' && window.d14Lbl && d14Lbl()) || (E && E.ball && E.ball.owner && E.ball.owner.team !== 0 && curScreen === 's-match' ? 'CARRINHO' : (E && false ? 'PEDIR PASSE' : 'PASSE')); if (pb.dataset.l !== lbl) { pb.dataset.l = lbl; pb.textContent = tr(lbl); pb.setAttribute('aria-label', tr(lbl === 'PASSE' ? 'Passe' : lbl === 'CARRINHO' ? 'Carrinho' : lbl === 'PEDIR PASSE' ? 'Pedir passe' : 'Mergulho')); } } }
   const want = curScreen === 's-match' && padOn() && !!MU && MU.phase === 'moment' && !!E && !E.over;
   if (want === padShown) return; padShown = want;
   $('#tpad').hidden = !want; $('#s-match').classList.toggle('touch-on', want); applyPadCfg();

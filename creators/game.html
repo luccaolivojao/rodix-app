@@ -26,18 +26,14 @@
 #modal-box.g2box{max-width:min(940px,100%);gap:10px}
 .g2-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.g2-top h2{margin:0;font-size:28px;line-height:1}.g2-top .lbl{display:block;margin-bottom:2px}.g2-x{min-width:0;padding:4px 12px}
 .g2-tot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.g2-tot div{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:10px;padding:7px 8px;text-align:center}.g2-tot b{display:block;font:800 22px var(--display);color:#ffd23f;line-height:1.05}.g2-tot small{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-.pr2-sub{margin:0;flex:none}.pr2-hero,.pr2-grid,.pr2-c,#modal-box .g2-seg{flex:none}.pr2-art svg{height:100%}.pr2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.pr2-c,.pr2-hero{position:relative;display:flex;gap:12px;align-items:stretch;text-align:left;color:inherit;font:inherit;cursor:pointer;padding:0;border:0;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);transition:filter .12s,transform .12s}
-.pr2-c:hover,.pr2-hero:hover{filter:brightness(1.12);transform:translateY(-1px)}.pr2-c:active,.pr2-hero:active{transform:none}
-.pr2-art{position:relative;flex:none;width:104px;overflow:hidden;background:#14442f}.pr2-art svg{display:block;width:100%;height:100%;min-height:92px}
-.pr2-art em{position:absolute;right:4px;bottom:4px;font:800 11px/1 var(--display,sans-serif);font-style:normal;background:rgba(0,0,0,.65);color:#fff;padding:3px 5px;border-radius:3px}.pr2-art em.gold{background:#ffd23f;color:#1a1400}
-.pr2-tx{flex:1;min-width:0;padding:10px 26px 10px 0;display:flex;flex-direction:column;gap:3px}.pr2-tx b{font-family:var(--display,sans-serif);font-size:19px;line-height:1.1}.pr2-tx small{color:var(--mut);font-size:12px;line-height:1.3}
-.pr2-mt{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:4px;font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.pr2-lv{display:inline-flex;gap:3px}.pr2-lv i{width:12px;height:6px;background:#2d3a35;transform:skewX(-14deg)}.pr2-lv i.on{background:#ffd23f}
-.pr2-go{position:absolute;right:10px;top:10px;font-size:11px;color:#ffd23f;opacity:.85}
-.pr2-hero{background:linear-gradient(90deg,rgba(255,210,63,.14),rgba(255,210,63,.03));box-shadow:inset 0 0 0 1px rgba(255,210,63,.4)}.pr2-hero .pr2-art{width:132px}.pr2-hero .pr2-tx b{font-size:24px}
-@media (max-width:520px){.pr2-grid{grid-template-columns:1fr}.pr2-art{width:88px}.pr2-hero .pr2-art{width:96px}}
-body.lite .pr2-c,body.lite .pr2-hero{clip-path:none;transition:none}
+.pr3-h{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;letter-spacing:.12em}.pr3-h::after{content:'';flex:1;height:1px;background:var(--line2)}.pr3-h small{order:2;font-size:11px;opacity:.7;letter-spacing:.04em}.pr3-h::before{content:'';width:10px;height:10px;background:var(--acc);transform:skewX(-14deg)}
+.pr3-h[data-c=set]::before,.pr3-g[data-c=set]{--acc:#4aa3ff}.pr3-h[data-c=def]::before,.pr3-g[data-c=def]{--acc:#2fd6a0}.pr3-h[data-c=team]::before,.pr3-g[data-c=team]{--acc:#ff9a3c}.pr3-h[data-c=gk]::before,.pr3-g[data-c=gk]{--acc:#b88cff}.pr3-g[data-c] .tile>i{color:#10161a}.pr3-g .tile:hover>i{filter:brightness(1.1)}
+.pr3-top{position:sticky;top:-26px;z-index:3;margin:-26px -20px 0;padding:26px 20px 8px;background:var(--panel);display:flex;flex-direction:column;gap:8px;flex:none}.pr3-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.pr3-nav button{flex:none;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:inherit;font:800 13px/1 inherit;padding:10px 14px;cursor:pointer;transform:skewX(-8deg)}.pr3-nav button:hover,.pr3-nav button:focus-visible{background:var(--acc);color:#0b1210;border-color:var(--acc)}
+.pr3-h{scroll-margin-top:116px}.pr3-last{flex:none;width:100%;min-height:64px;margin-top:4px;box-shadow:0 0 0 2px #ffd23f}.pr3-g .tile{min-height:68px}.pr3-g .tile:active{transform:scale(.99)}
+@media (max-width:640px){.pr3-g .tile{min-height:72px}.pr3-top{margin:-26px -20px 0;padding:26px 20px 8px}.pr3-nav button{padding:12px 15px}}
+.pr3-prog{position:relative;height:6px;background:rgba(255,255,255,.09);margin-top:-2px;transform:skewX(-14deg)}.pr3-prog i{position:absolute;left:0;top:0;bottom:0;background:#ffd23f;transition:width .4s}.pr3-prog b{position:absolute;right:0;top:-18px;font-size:11px;opacity:.7;transform:skewX(14deg)}
+.pr3-b.gold{color:#ffd23f}.pr3-b{background:rgba(0,0,0,.18);padding:5px 8px;align-self:center;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}.pr3-g .tile{transition:transform .12s,filter .12s}.pr3-g .tile:hover{transform:translateX(3px)}body.lite .pr3-g .tile,body.lite .pr3-prog i{transition:none}
+.pr3-one{grid-template-columns:1fr!important}.pr3-guide{box-shadow:0 0 0 2px #ffd23f}.pr3-h{flex:none;margin-top:8px}.pr3-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}.pr3-g .tile{flex:none;min-height:64px}.pr3-g .tile small{display:block;white-space:normal;line-height:1.25}.pr3-b{align-self:center;margin-right:12px;font:900 17px/1 var(--display,sans-serif);font-style:normal;opacity:.9}@media (max-width:640px){.pr3-g{grid-template-columns:1fr}}
 .g2-tabs,.g2-seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.g2-tabs button,.g2-seg button{flex:none;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:inherit;border-radius:10px;padding:6px 12px;text-align:left;cursor:pointer;font:inherit}.g2-tabs button b{display:block;font-size:13px}.g2-tabs button small{font-size:11px;color:var(--mut)}.g2-tabs button.on,.g2-seg button.on{background:var(--acc);border-color:var(--acc);color:#0b1210}.g2-tabs button.on small{color:#0b1210;opacity:.75}.g2-seg button{font-weight:800}
 .g2-body{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:start}
 .g2-card{position:relative;border-radius:14px;padding:14px 12px 12px;text-align:center;background:linear-gradient(160deg,var(--c1),#0b1210 78%);border:1px solid rgba(255,255,255,.12);overflow:hidden}.g2-card:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 18px,rgba(255,255,255,.04) 18px 36px);pointer-events:none}
@@ -1869,7 +1865,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=275;
+const RX_BUILD=276;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -11876,42 +11872,10 @@ function finishDrill() {
 let PRAC2 = 'all';
 const PRAC_CAT = [['all', 'Todos'], ['atk', 'Ataque'], ['set', 'Bola parada'], ['def', 'Defesa'], ['team', 'Equipe'], ['gk', 'Goleiro']];
 const PRAC_MAP = { fin: ['atk', 2], x1: ['atk', 3], race: ['atk', 2], aer: ['atk', 3], fk: ['set', 3], pen: ['set', 1], def: ['def', 2], col: ['team', 2], rondo: ['team', 2], gkpen: ['gk', 2], gkref: ['gk', 3], gkair: ['gk', 3], gkdist: ['gk', 2] };
-function pracArt(k) {
-  const ln = 'stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"', dot = (x, y, c, r) => `<circle cx="${x}" cy="${y}" r="${r || 3.4}" fill="${c}"/>`, W = '#f4f4f4', R = '#ff5a4d', Y = '#ffd23f', B = '#4aa3ff';
-  let a = `<rect width="120" height="76" fill="#14442f"/><rect x="0" y="0" width="120" height="38" fill="#175436"/><path d="M0 76H120M60 76V60" ${ln}/><rect x="30" y="0" width="60" height="26" ${ln}/><rect x="46" y="0" width="28" height="10" ${ln}/><path d="M48 26a12 12 0 0 0 24 0" ${ln}/><rect x="49" y="-3" width="22" height="5" fill="none" stroke="#fff" stroke-width="1.6"/>`;
-  const arrow = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${Y}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>`;
-  if (k === 'fin') a += dot(60, 62, W) + dot(34, 50, W, 2.4) + dot(86, 50, W, 2.4) + arrow(60, 60, 60, 6) + dot(60, 5, B);
-  else if (k === 'fk') a += dot(60, 56, W) + [48, 55, 62, 69].map(x => dot(x, 33, R, 2.8)).join('') + `<path d="M60 54C74 30 82 14 66 6" stroke="${Y}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>`;
-  else if (k === 'pen') a += dot(60, 19, W, 2.6) + dot(60, 6, B) + arrow(60, 17, 74, 5);
-  else if (k === 'gkpen') a += dot(60, 6, B, 4) + dot(60, 19, W, 2.6) + `<path d="M60 17L78 5" stroke="${R}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  else if (k === 'def') a += [38, 60, 82].map(x => dot(x, 56, R)).join('') + [48, 72].map(x => dot(x, 30, B)).join('') + arrow(60, 52, 60, 34);
-  else if (k === 'col') a += dot(30, 58, B) + dot(60, 46, B) + dot(90, 58, B) + dot(60, 24, R, 3) + arrow(32, 56, 58, 47) + arrow(62, 44, 62, 8);
-  else if (k === 'rondo') a += `<circle cx="60" cy="40" r="22" ${ln}/>` + [[60, 18], [82, 40], [60, 62], [38, 40]].map(([x, y]) => dot(x, y, B)).join('') + dot(60, 40, R, 3);
-  else if (k === 'x1') a += dot(60, 64, W) + dot(60, 38, R) + arrow(60, 62, 76, 40) + arrow(76, 38, 62, 8) + dot(60, 5, B);
-  else if (k === 'race') a += dot(40, 66, W) + dot(66, 30, R) + dot(60, 40, '#fff', 2.2) + arrow(42, 64, 58, 42) + arrow(62, 38, 60, 8);
-  else if (k === 'aer') a += dot(26, 42, W) + `<path d="M28 40C44 14 52 10 60 14" stroke="${Y}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>` + dot(60, 16, B) + dot(54, 20, R, 3);
-  else if (k === 'gkref') a += dot(60, 7, B, 4) + dot(60, 40, W, 2.6) + `<path d="M60 38L84 6" stroke="${R}" stroke-width="1.6" stroke-dasharray="3 3"/>` + dot(84, 6, Y, 2.6);
-  else if (k === 'gkair') a += dot(60, 8, B, 4) + dot(110, 40, W, 2.6) + `<path d="M108 38C92 6 74 8 62 14" stroke="${R}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>`;
-  else if (k === 'gkdist') a += dot(60, 8, B, 4) + dot(24, 44, B, 3) + dot(96, 44, B, 3) + dot(60, 56, R, 3) + arrow(60, 12, 26, 42);
-  else if (k === 'guide') a += dot(60, 56, B) + dot(60, 34, W, 2.4) + arrow(60, 52, 60, 12);
-  return `<svg viewBox="0 0 120 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${a}</svg>`;
-}
 function pracBest() { return (CFG.pbest = CFG.pbest || {}); }
 function openPractice() {
-  const T = x => tr(x), PB = pracBest();
-  const all = Object.entries(Object.assign({}, DRILLS, D14K)).filter(([k]) => PRAC_MAP[k]);
-  const list = all.filter(([k]) => PRAC2 === 'all' || PRAC_MAP[k][0] === PRAC2);
-  const tab = ([k, l]) => `<button class="${PRAC2 === k ? 'on' : ''}" data-act="prac-tab" data-k="${k}">${T(l)}</button>`;
-  const card = ([k, d]) => { const lv = PRAC_MAP[k][1], b = PB[k]; return `<button class="pr2-c" data-act="prac" data-k="${k}"><div class="pr2-art">${pracArt(k)}${b != null ? `<em class="${b >= 80 ? 'gold' : ''}">${b}%</em>` : ''}</div><div class="pr2-tx"><b>${T(d.n)}</b><small>${T(d.d)}</small><div class="pr2-mt"><span>${d.reps} ${T('tentativas')}</span><span class="pr2-lv" title="${T('Dificuldade')}">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span></div></div><span class="pr2-go">▶</span></button>`; };
-  const done = Object.keys(PB).length;
-  modal(`<div class="g2-top"><div><span class="lbl">${T('Treino livre')}</span><h2>${T('Praticar')}</h2></div><button class="btn sm ghost g2-x" data-act="close-modal" aria-label="${T('Fechar')}">✕</button></div>
-    <p class="mut pr2-sub">${T('Jogador de overall 72. Não altera nenhuma carreira. Bom para pegar a mão nos controles.')} ${done ? `<b>${done}/${all.length}</b> ${T('treinos já feitos')}.` : ''}</p>
-    <button class="pr2-hero" data-act="prac" data-k="guide"><div class="pr2-art">${pracArt('guide')}</div><div class="pr2-tx"><span class="lbl">${T('Comece por aqui')}</span><b>${T('Treino guiado')}</b><small>${T('Aprenda a mover, passar, chutar e desarmar em poucos minutos.')}</small></div><span class="pr2-go">▶</span></button>
-    <div class="g2-seg">${PRAC_CAT.map(tab).join('')}</div>
-    <div class="pr2-grid">${list.map(card).join('')}</div>`);
-  $('#modal-box').classList.add('wide', 'g2box');
+  modal(`<h2>Praticar</h2><p class="mut">Treino livre com um jogador de overall 72. Não altera suas carreiras. Bom para pegar a mão nos controles.</p><div class="stack">${Object.entries(DRILLS).map(([k, d]) => `<button class="tile" data-act="prac" data-k="${k}"><i>${ico(d.ico, 28)}</i><span><b>${d.n}</b><small>${d.d}</small></span></button>`).join('')}</div><button class="btn ghost" data-act="close-modal">Fechar</button>`);
 }
-
 { const _fdB = finishDrill; finishDrill = function () { const Dr = MU && MU.drill; const r = _fdB.apply(this, arguments); try { if (Dr && !Dr.career && Dr.n && PRAC_MAP[Dr.kind]) { const pc = Math.round(clamp(Dr.score / Dr.n, 0, 1) * 100), B = pracBest(); if (B[Dr.kind] == null || pc > B[Dr.kind]) { B[Dr.kind] = pc; saveCfg(); } } } catch (e) { } return r; }; }
 async function openGallery() {
   if (rxEvOn('galctl')) return galV2();
@@ -11928,7 +11892,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 275. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 276. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -13149,8 +13113,8 @@ async function act(a, el) {
     case 'mgr-cupsim': mgCupSim(false); break;
     case 'profiles': openProfiles(); break;
     case 'practice': closeModal(); openPractice(); break;
-    case 'prac-tab': PRAC2 = el.dataset.k; openPractice(); break;
-    case 'prac': closeModal(); startDrill(el.dataset.k, false); break;
+    case 'prac-go': { const t = document.getElementById('pr3-' + el.dataset.c); if (t) t.scrollIntoView({ behavior: perfLow() ? 'auto' : 'smooth', block: 'start' }); break; }
+    case 'prac': if (el.dataset.k !== 'guide') { CFG.plast = el.dataset.k; saveCfg(); } closeModal(); startDrill(el.dataset.k, false); break;
     case 'gallery': openGallery(); break;
     case 'pad-edit': openPadEdit(); break;
     case 'controls': openControls(); break;

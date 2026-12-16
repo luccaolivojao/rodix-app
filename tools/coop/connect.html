@@ -1,0 +1,250 @@
+<style>
+#cn{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#060b09;color:#e9efe9;font-family:inherit}
+#cn[hidden]{display:none}
+#cn .cn-top{display:flex;align-items:center;gap:18px;padding:14px 22px 0;flex:none}
+#cn .cn-logo{font:900 22px/1 var(--display,sans-serif);letter-spacing:.04em;white-space:nowrap}#cn .cn-logo b{color:#ffd23f}
+#cn .cn-me{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;white-space:nowrap}
+#cn .cn-dot{width:10px;height:10px;border-radius:50%;background:#59606a;flex:none}#cn .cn-dot.on{background:#2fd67a;box-shadow:0 0 8px #2fd67a}#cn .cn-dot.live{background:#ff5a4d;box-shadow:0 0 8px #ff5a4d}
+#cn .cn-tabs{display:flex;gap:2px;padding:14px 22px 0;flex:none;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.1)}
+#cn .cn-tabs button{position:relative;background:none;border:0;color:#9aa6a0;font:800 15px/1 inherit;padding:12px 16px;cursor:pointer;white-space:nowrap}
+#cn .cn-tabs button.on{color:#fff}#cn .cn-tabs button.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:3px;background:#ffd23f}
+#cn .cn-tabs button i{font-style:normal;background:#ff5a4d;color:#fff;border-radius:9px;font-size:11px;padding:2px 6px;margin-left:6px}
+#cn .cn-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0}
+#cn .cn-list{overflow:auto;padding:16px 22px;display:flex;flex-direction:column;gap:6px}
+#cn .cn-side{border-left:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);padding:20px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#cn .cn-h{font:800 12px/1 inherit;letter-spacing:.12em;text-transform:uppercase;color:#8d9a93;margin:10px 0 2px}
+#cn .cn-row{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:11px 14px;border:0;background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+#cn .cn-row:hover,#cn .cn-row:focus-visible{background:rgba(255,255,255,.1)}#cn .cn-row.sel{background:#ffd23f;color:#111;box-shadow:none}#cn .cn-row.sel small{color:#3b3500}
+#cn .cn-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 17px var(--display,sans-serif);background:linear-gradient(160deg,#3fc27a,#1f6f43);color:#fff}
+#cn .cn-row b{display:block;font-size:16px}#cn .cn-row small{display:block;color:#9aa6a0;font-size:12px;margin-top:1px}#cn .cn-row .cn-r{margin-left:auto;font-size:12px;font-weight:800;color:#ffd23f}#cn .cn-row.sel .cn-r{color:#111}
+#cn .cn-empty{color:#8d9a93;padding:26px 4px;line-height:1.5}
+#cn .cn-side h3{margin:0;font:900 26px/1.1 var(--display,sans-serif)}#cn .cn-side p{margin:0;color:#9aa6a0;font-size:13px;line-height:1.4}
+#cn .cn-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#cn .cn-stats div{background:rgba(255,255,255,.06);padding:8px 4px;text-align:center}#cn .cn-stats b{display:block;font:900 20px var(--display,sans-serif)}#cn .cn-stats span{font-size:10px;color:#8d9a93;text-transform:uppercase;letter-spacing:.06em}
+#cn .cn-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;background:rgba(255,255,255,.08);color:#fff;font:800 14px inherit;cursor:pointer;text-align:left}
+#cn .cn-btn:hover{background:rgba(255,255,255,.16)}#cn .cn-btn.pri{background:#ffd23f;color:#111}#cn .cn-btn.pri:hover{background:#ffe06b}#cn .cn-btn.red{color:#ff8a80}#cn .cn-btn[disabled]{opacity:.4;cursor:default}
+#cn .cn-foot{display:flex;align-items:center;gap:18px;padding:12px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);flex:none;flex-wrap:wrap}
+#cn .cn-foot button{background:none;border:0;color:#cfd8d2;font:800 13px inherit;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 0}
+#cn .cn-foot kbd{background:#2a332e;border-radius:4px;padding:3px 7px;font:700 11px inherit}
+#cn input.cn-in{width:100%;padding:12px 14px;border:0;background:rgba(255,255,255,.09);color:#fff;font:800 18px inherit;letter-spacing:.12em;text-transform:uppercase;outline:2px solid transparent}#cn input.cn-in:focus{outline-color:#ffd23f}
+#cn .cn-score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;background:rgba(0,0,0,.35);padding:16px 8px}#cn .cn-score b{font:900 34px var(--display,sans-serif)}#cn .cn-score small{display:block;color:#9aa6a0;font-size:12px}#cn .cn-score em{font-style:normal;color:#ff5a4d;font-weight:800;font-size:12px;display:block}
+#cn .cn-msg{min-height:18px;font-size:13px;color:#ffd23f}
+#cn-tile .cn-badge{margin-left:auto;align-self:center;margin-right:12px;background:#2fd67a;color:#06210f;font:900 12px/1 inherit;padding:4px 7px;border-radius:9px}
+@media (max-width:760px){#cn .cn-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#cn .cn-side{border-left:0;border-top:1px solid rgba(255,255,255,.1);max-height:46vh}#cn .cn-top{padding:10px 14px 0}#cn .cn-tabs{padding:8px 14px 0}#cn .cn-list{padding:10px 14px}#cn .cn-me span.cn-nm{display:none}}
+body.lite #cn .cn-row{clip-path:none}
+</style>
+<script>
+/* ===== Rodix Connect (Edição Creators): amigos, online, assistir e carreira — Firebase em ligas/_connect ===== */
+const CN = (function () {
+  const FBC = (typeof window !== 'undefined' && window.RODIX_FB) || null, FBV = '10.12.2';
+  const BASE = 'ligas/_connect', LS = k => 'rodix_cn_' + k;
+  const S = { open: false, tab: 'fr', sel: null, q: '', msg: '', p: {}, on: {}, live: {}, fr: {}, rq: {}, ib: {}, inv: false, id: null, code: null, ready: false, err: '', viewing: null };
+  const $c = s => document.querySelector(s);
+  const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lsg = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const lss = (k, v) => { try { localStorage.setItem(LS(k), v); } catch (e) { } };
+  let DB = null, unsubs = [], beatT = 0, pubT = 0, lastLive = '';
+  const ID = (() => { let v = lsg('id', ''); if (!v) { v = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3); lss('id', v); } return v; })();
+  S.id = ID;
+  const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const codeOf = () => { let c = lsg('code', ''); if (!c) { for (let i = 0; i < 6; i++) c += CH[Math.floor(Math.random() * CH.length)]; lss('code', c); } return c; };
+  S.code = codeOf();
+  const nameNow = () => { const c = lsg('name', ''); if (c) return c; try { if (typeof G !== 'undefined' && G && G.user) return (G.mgr && G.mgr.name ? 'Téc. ' + G.mgr.name : fullName(up())); } catch (e) { } return lsg('lastname', 'Jogador'); };
+  const ini = n => (String(n || '?').trim()[0] || '?').toUpperCase();
+
+  /* ---------- banco ---------- */
+  function loadJs(u) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('rede')); document.head.appendChild(s); }); }
+  async function dbInit() {
+    if (DB) return DB;
+    if (window.__FBMOCK) { DB = mockDB(window.__FBMOCK); return DB; }
+    if (!FBC) throw new Error('Sem configuração do Firebase.');
+    const base = 'https://www.gstatic.com/firebasejs/' + FBV + '/';
+    if (typeof firebase === 'undefined') { await loadJs(base + 'firebase-app-compat.js'); await loadJs(base + 'firebase-auth-compat.js'); await loadJs(base + 'firebase-database-compat.js'); }
+    if (!firebase.apps.length) firebase.initializeApp(FBC);
+    if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
+    const db = firebase.database(), R = p => db.ref(p);
+    DB = {
+      get: async p => (await R(p).get()).val(), set: (p, v) => R(p).set(v), del: p => R(p).remove(), push: (p, v) => R(p).push(v),
+      on: (p, cb) => { const q = R(p), hnd = q.on('value', sn => cb(sn.val()), () => { }); return () => q.off('value', hnd); },
+      gone: p => R(p).onDisconnect().remove(),
+    };
+    return DB;
+  }
+  function mockDB(url) {
+    const call = (op, b) => fetch(url + '/' + op, { method: 'POST', body: JSON.stringify(b) }).then(r => r.json());
+    return {
+      get: p => call('get', { p }).then(r => r.val), set: (p, v) => call('set', { p, v }), del: p => call('set', { p, v: null }), push: (p, v) => call('push', { p, v }),
+      on: (p, cb) => { let k = '@', stop = false; const tick = async () => { if (stop) return; try { const r = await call('get', { p }); const j = JSON.stringify(r.val); if (j !== k) { k = j; cb(r.val); } } catch (e) { } setTimeout(tick, 250); }; tick(); return () => { stop = true; }; },
+      gone: p => Promise.resolve(),
+    };
+  }
+
+  /* ---------- perfil e atividade ---------- */
+  function career() {
+    try {
+      const u = G.user, p = up(), c = u.career || {}, club = typeof userClub === 'function' ? userClub() : null;
+      return { pos: p.pos, ovr: p.ovr, age: p.age, club: club ? club.name : (G.mgr && G.clubs[G.mgr.club] ? G.clubs[G.mgr.club].name : ''), ap: c.ap | 0, g: c.g | 0, a: c.a | 0, mvp: (c.mvp | 0) || (c.motm | 0), tr: (u.trophies && u.trophies.length) | 0, mgr: G.mgr ? 1 : 0 };
+    } catch (e) { return null; }
+  }
+  function liveNow() {
+    try {
+      if (typeof curScreen !== 'undefined' && curScreen === 's-match' && typeof MU !== 'undefined' && MU && MU.MC && !MU.drill && !MU.post) {
+        const MC = MU.MC, t = MC.teams || [], nm = i => (t[i] && (t[i].name || t[i].n)) || (i ? 'Visitante' : 'Casa');
+        return { h: nm(0), a: nm(1), sh: MC.score ? MC.score[0] : 0, sa: MC.score ? MC.score[1] : 0, m: MC.min | 0, t: Date.now() };
+      }
+    } catch (e) { }
+    return null;
+  }
+  function act() { const lv = liveNow(); if (lv) return 'match'; try { if (typeof COOP !== 'undefined' && COOP.C && COOP.C.role === 'host' && COOP.C.code) return 'room'; } catch (e) { } return 'menu'; }
+  function roomCode() { try { return COOP.C.role === 'host' ? COOP.C.code : ''; } catch (e) { return ''; } }
+  async function publish(force) {
+    if (!DB) return; const inv = lsg('inv', '0') === '1';
+    try {
+      const nm = nameNow(); lss('lastname', nm);
+      const lv = inv ? null : liveNow(), pr = { n: nm, c: S.code, k: career(), a: act(), r: roomCode(), t: Date.now() };
+      const key = JSON.stringify([pr.n, pr.k, pr.a, pr.r]);
+      if (force || key !== S._pk || Date.now() - (S._pt || 0) > 60000) { S._pk = key; S._pt = Date.now(); await DB.set(BASE + '/p/' + ID, pr); }
+      const lk = lv ? JSON.stringify([lv.sh, lv.sa, lv.m, lv.h, lv.a]) : '';
+      if (lk !== lastLive) { lastLive = lk; if (lv) { await DB.set(BASE + '/live/' + ID, lv); DB.gone(BASE + '/live/' + ID); } else await DB.del(BASE + '/live/' + ID); }
+    } catch (e) { }
+  }
+  async function beat() {
+    if (!DB) return; const inv = lsg('inv', '0') === '1';
+    try { if (inv) await DB.del(BASE + '/on/' + ID); else { await DB.set(BASE + '/on/' + ID, Date.now()); DB.gone(BASE + '/on/' + ID); } } catch (e) { }
+  }
+
+  /* ---------- ligação ---------- */
+  async function start() {
+    if (S.ready) return true;
+    try {
+      await dbInit(); S.err = '';
+      await DB.set(BASE + '/c/' + S.code, ID);
+      await publish(true); await beat();
+      const sub = (p, key, cb) => unsubs.push(DB.on(BASE + '/' + p, v => { S[key] = v || {}; if (cb) cb(); render(); }));
+      sub('on', 'on'); sub('live', 'live'); sub('fr/' + ID, 'fr', watchFriends); sub('rq/' + ID, 'rq'); sub('ib/' + ID, 'ib');
+      beatT = setInterval(() => { beat(); publish(false); render(true); }, 6000);
+      pubT = setInterval(() => publish(false), 2500);
+      S.ready = true; return true;
+    } catch (e) { S.err = 'Não consegui conectar. Confira a internet. (' + (e && e.message ? e.message : 'erro') + ')'; return false; }
+  }
+  const subP = {};
+  function watchFriends() { Object.keys(S.fr).forEach(f => { if (subP[f]) return; subP[f] = DB.on(BASE + '/p/' + f, v => { S.p[f] = v || null; render(); }); }); Object.keys(subP).forEach(f => { if (!S.fr[f]) { try { subP[f](); } catch (e) { } delete subP[f]; delete S.p[f]; } }); }
+  const isOn = id => { const t = +S.on[id]; return !!t && Date.now() - t < 20000 || id === ID; };
+  const isLive = id => !!S.live[id] && isOn(id);
+  const actTxt = id => { const p = S.p[id], lv = S.live[id]; if (!isOn(id)) return 'Offline'; if (lv) return 'Em partida · ' + (lv.h || '') + ' ' + lv.sh + '–' + lv.sa + ' ' + (lv.a || '') + ' · ' + lv.m + "'"; if (p && p.a === 'room') return 'Em uma sala co-op'; return 'Online · no menu'; };
+
+  /* ---------- ações ---------- */
+  async function search() {
+    const c = (S.q || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) { S.msg = 'Digite o código completo do amigo (6 caracteres).'; render(); return; }
+    if (c === S.code) { S.msg = 'Esse é o seu próprio código.'; render(); return; }
+    S.msg = 'Procurando…'; render();
+    try {
+      const id = await DB.get(BASE + '/c/' + c); if (!id) { S.msg = 'Nenhum jogador com esse código.'; render(); return; }
+      if (S.fr[id]) { S.msg = 'Vocês já são amigos.'; render(); return; }
+      await DB.set(BASE + '/rq/' + id + '/' + ID, { n: nameNow(), c: S.code, t: Date.now() });
+      S.msg = 'Pedido enviado! Quando aceitar, ele aparece em Amigos.';
+    } catch (e) { S.msg = 'Falha ao enviar. Tente de novo.'; }
+    render();
+  }
+  async function accept(id) { try { const r = S.rq[id]; await DB.set(BASE + '/fr/' + ID + '/' + id, { n: r ? r.n : '', t: Date.now() }); await DB.set(BASE + '/fr/' + id + '/' + ID, { n: nameNow(), t: Date.now() }); await DB.del(BASE + '/rq/' + ID + '/' + id); S.sel = id; S.tab = 'fr'; } catch (e) { S.msg = 'Falha ao aceitar.'; } render(); }
+  async function decline(id) { try { await DB.del(BASE + '/rq/' + ID + '/' + id); } catch (e) { } S.sel = null; render(); }
+  async function removeFr(id) { try { await DB.del(BASE + '/fr/' + ID + '/' + id); await DB.del(BASE + '/fr/' + id + '/' + ID); } catch (e) { } S.sel = null; render(); }
+  async function invite(id) {
+    const r = roomCode(); if (!r) { S.msg = 'Crie uma sala no Co-op primeiro para convidar.'; render(); return; }
+    try { await DB.push(BASE + '/ib/' + id, { k: 'inv', from: ID, n: nameNow(), r, t: Date.now() }); S.msg = 'Convite enviado para ' + ((S.p[id] && S.p[id].n) || 'o amigo') + '.'; } catch (e) { S.msg = 'Falha ao convidar.'; }
+    render();
+  }
+  async function dismissIb(k) { try { await DB.del(BASE + '/ib/' + ID + '/' + k); } catch (e) { } render(); }
+  function joinRoom(code) { close(); try { COOP.guestJoin(code); } catch (e) { toast('Não consegui entrar na sala.'); } }
+  let unView = null;
+  function watch(id) { S.viewing = id; if (unView) unView(); unView = DB.on(BASE + '/live/' + id, v => { S.live[id] = v || null; render(); }); render(); }
+  function unwatch() { S.viewing = null; if (unView) { unView(); unView = null; } render(); }
+
+  /* ---------- tela ---------- */
+  const TABS = [['fr', 'Amigos'], ['lv', 'Ao vivo'], ['ib', 'Caixa de entrada'], ['add', 'Buscar jogador']];
+  const frList = () => Object.keys(S.fr).sort((a, b) => (isLive(b) - isLive(a)) || (isOn(b) - isOn(a)) || String((S.p[a] || {}).n || '').localeCompare(String((S.p[b] || {}).n || '')));
+  const nmOf = id => (S.p[id] && S.p[id].n) || (S.fr[id] && S.fr[id].n) || 'Jogador';
+  function row(id, extra) { const on = isOn(id), lv = isLive(id); return `<button type="button" class="cn-row ${S.sel === id ? 'sel' : ''}" data-cn="sel" data-id="${id}"><span class="cn-av">${h(ini(nmOf(id)))}</span><span><b>${h(nmOf(id))}</b><small>${h(actTxt(id))}</small></span><span class="cn-r">${lv ? '● AO VIVO' : (extra || '')}</span></button>`; }
+  function sidePanel() {
+    if (S.viewing) {
+      const id = S.viewing, lv = S.live[id], nm = nmOf(id);
+      return `<h3>${h(nm)}</h3>${lv ? `<div class="cn-score"><div><b>${lv.sh}</b><small>${h(lv.h)}</small></div><div><em>● AO VIVO</em><small>${lv.m}'</small></div><div><b>${lv.sa}</b><small>${h(lv.a)}</small></div></div><p>Placar atualizado em tempo real enquanto ele joga.</p>` : '<p>A partida terminou ou ele saiu. Volte quando estiver ao vivo de novo.</p>'}<button class="cn-btn" data-cn="unwatch">◀ Voltar</button>`;
+    }
+    if (S.tab === 'add') return `<h3>Adicionar amigo</h3><p>Peça o código do amigo (fica no rodapé da tela dele) e digite aqui.</p><input class="cn-in" id="cn-q" maxlength="8" placeholder="CÓDIGO" value="${h(S.q)}" autocomplete="off"><button class="cn-btn pri" data-cn="search">Enviar pedido</button><div class="cn-msg">${h(S.msg)}</div>`;
+    const id = S.sel; if (!id || (S.tab === 'fr' || S.tab === 'lv') && !S.fr[id]) return `<h3>Rodix Connect</h3><p>Escolha um amigo na lista para ver a carreira dele, assistir à partida ou convidar para jogar.</p><div class="cn-msg">${h(S.msg)}</div>`;
+    const p = S.p[id] || {}, k = p.k, on = isOn(id), lv = isLive(id);
+    const st = k ? `<div class="cn-stats"><div><b>${k.ovr || '-'}</b><span>Overall</span></div><div><b>${k.ap}</b><span>Jogos</span></div><div><b>${k.g}</b><span>Gols</span></div><div><b>${k.a}</b><span>Assist.</span></div></div><p>${h(k.mgr ? 'Técnico' : (typeof POSN !== 'undefined' && POSN[k.pos]) || k.pos || '')}${k.club ? ' · ' + h(k.club) : ''}${k.tr ? ' · ' + k.tr + ' troféu(s)' : ''}${k.mvp ? ' · ' + k.mvp + ' craque(s) da partida' : ''}</p>` : '<p>Ainda sem carreira publicada.</p>';
+    return `<h3>${h(nmOf(id))}</h3><p><span class="cn-dot ${lv ? 'live' : on ? 'on' : ''}" style="display:inline-block;margin-right:6px"></span>${h(actTxt(id))}</p>${st}
+      ${lv ? `<button class="cn-btn pri" data-cn="watch" data-id="${id}">▶ Assistir ao vivo</button>` : ''}
+      ${on && p.r ? `<button class="cn-btn pri" data-cn="join" data-id="${p.r}">⚽ Entrar na sala (${h(p.r)})</button>` : ''}
+      <button class="cn-btn" data-cn="invite" data-id="${id}" ${on ? '' : 'disabled'}>✉ Convidar para minha sala</button>
+      <button class="cn-btn red" data-cn="remove" data-id="${id}">✕ Remover amigo</button><div class="cn-msg">${h(S.msg)}</div>`;
+  }
+  function listHtml() {
+    if (S.err) return `<div class="cn-empty">${h(S.err)}<br><br><button class="cn-btn pri" data-cn="retry" style="width:auto">Tentar de novo</button></div>`;
+    if (!S.ready) return '<div class="cn-empty">Conectando…</div>';
+    if (S.tab === 'fr') { const L = frList(); if (!L.length) return '<div class="cn-empty">Você ainda não tem amigos aqui. Vá em <b>Buscar jogador</b> e digite o código de alguém.</div>'; const on = L.filter(isOn), off = L.filter(x => !isOn(x)); return (on.length ? `<div class="cn-h">Online (${on.length})</div>` + on.map(i => row(i)).join('') : '') + (off.length ? `<div class="cn-h">Offline (${off.length})</div>` + off.map(i => row(i)).join('') : ''); }
+    if (S.tab === 'lv') { const L = frList().filter(isLive); return L.length ? L.map(i => row(i)).join('') : '<div class="cn-empty">Nenhum amigo está jogando agora.</div>'; }
+    if (S.tab === 'ib') {
+      const rq = Object.keys(S.rq), ib = Object.entries(S.ib);
+      if (!rq.length && !ib.length) return '<div class="cn-empty">Nada novo por aqui.</div>';
+      return (rq.length ? '<div class="cn-h">Pedidos de amizade</div>' + rq.map(i => `<div class="cn-row" style="cursor:default"><span class="cn-av">${h(ini(S.rq[i].n))}</span><span><b>${h(S.rq[i].n)}</b><small>quer ser seu amigo</small></span><span class="cn-r" style="display:flex;gap:6px"><button class="cn-btn pri" style="width:auto;padding:8px 12px" data-cn="accept" data-id="${i}">Aceitar</button><button class="cn-btn" style="width:auto;padding:8px 12px" data-cn="decline" data-id="${i}">Recusar</button></span></div>`).join('') : '') + (ib.length ? '<div class="cn-h">Convites para jogar</div>' + ib.map(([k, m]) => `<div class="cn-row" style="cursor:default"><span class="cn-av">${h(ini(m.n))}</span><span><b>${h(m.n)}</b><small>convidou você para a sala ${h(m.r)}</small></span><span class="cn-r" style="display:flex;gap:6px"><button class="cn-btn pri" style="width:auto;padding:8px 12px" data-cn="join" data-id="${h(m.r)}" data-k="${k}">Entrar</button><button class="cn-btn" style="width:auto;padding:8px 12px" data-cn="dis" data-id="${k}">Dispensar</button></span></div>`).join('') : '');
+    }
+    return '<div class="cn-empty">Seu código de amigo é <b style="color:#ffd23f;letter-spacing:.14em">' + h(S.code) + '</b>. Passe para quem você quer adicionar.</div>';
+  }
+  function render(soft) {
+    if (!S.open) return; const el = $c('#cn'); if (!el) return;
+    if (soft && S.tab === 'add' && document.activeElement && document.activeElement.id === 'cn-q') return;
+    const nIb = Object.keys(S.rq).length + Object.keys(S.ib).length, inv = lsg('inv', '0') === '1', me = nameNow();
+    el.innerHTML = `<div class="cn-top"><div class="cn-logo">RODIX <b>connect</b></div><div class="cn-me"><span class="cn-nm">${h(me)}</span><span class="cn-dot ${inv ? '' : 'on'}"></span></div></div>
+      <div class="cn-tabs">${TABS.map(t => `<button type="button" class="${S.tab === t[0] ? 'on' : ''}" data-cn="tab" data-id="${t[0]}">${t[1]}${t[0] === 'ib' && nIb ? `<i>${nIb}</i>` : ''}</button>`).join('')}</div>
+      <div class="cn-body"><div class="cn-list">${listHtml()}</div><div class="cn-side">${sidePanel()}</div></div>
+      <div class="cn-foot"><button type="button" data-cn="close"><kbd>Esc</kbd> Fechar</button><button type="button" data-cn="copy">Meu código: <b style="color:#ffd23f;letter-spacing:.12em">${h(S.code)}</b> (copiar)</button><button type="button" data-cn="inv">${inv ? '◌ Aparecer online' : '● Ficar invisível'}</button><button type="button" data-cn="name">Mudar meu nome</button></div>`;
+    const q = $c('#cn-q'); if (q && !q._b) { q._b = 1; q.addEventListener('input', () => { S.q = q.value; }); q.addEventListener('keydown', e => { if (e.key === 'Enter') search(); e.stopPropagation(); }); }
+  }
+  function open(tab) {
+    let el = $c('#cn'); if (!el) { el = document.createElement('div'); el.id = 'cn'; document.body.appendChild(el); el.addEventListener('click', onClick); }
+    el.hidden = false; S.open = true; if (tab) S.tab = tab; S.msg = ''; render();
+    start().then(ok => { if (!ok) render(); else { publish(true); render(); } });
+  }
+  function close() { S.open = false; const el = $c('#cn'); if (el) el.hidden = true; S.viewing = null; if (unView) { unView(); unView = null; } badge(); }
+  function onClick(e) {
+    const b = e.target.closest('[data-cn]'); if (!b) return; const a = b.dataset.cn, id = b.dataset.id;
+    if (a === 'tab') { S.tab = id; S.sel = null; S.msg = ''; S.viewing = null; render(); }
+    else if (a === 'sel') { S.sel = id; S.msg = ''; render(); }
+    else if (a === 'close') close();
+    else if (a === 'search') search();
+    else if (a === 'accept') accept(id); else if (a === 'decline') decline(id);
+    else if (a === 'remove') removeFr(id); else if (a === 'invite') invite(id);
+    else if (a === 'join') { if (b.dataset.k) dismissIb(b.dataset.k); joinRoom(id); }
+    else if (a === 'dis') dismissIb(id);
+    else if (a === 'watch') watch(id); else if (a === 'unwatch') unwatch();
+    else if (a === 'retry') { S.err = ''; render(); start().then(() => render()); }
+    else if (a === 'copy') { try { navigator.clipboard.writeText(S.code); S.msg = 'Código copiado.'; } catch (e2) { S.msg = 'Código: ' + S.code; } render(); }
+    else if (a === 'inv') { lss('inv', lsg('inv', '0') === '1' ? '0' : '1'); beat(); publish(true); render(); }
+    else if (a === 'name') { const n = (typeof prompt === 'function' ? null : null); S.tab = 'add'; S.sel = null; S.msg = ''; renameBox(); }
+  }
+  function renameBox() {
+    const side = $c('#cn .cn-side'); if (!side) return;
+    side.innerHTML = `<h3>Seu nome</h3><p>É o nome que seus amigos veem.</p><input class="cn-in" id="cn-n" maxlength="18" value="${h(nameNow())}" style="text-transform:none;letter-spacing:0"><button class="cn-btn pri" id="cn-ns">Salvar</button>`;
+    const i = $c('#cn-n'), ok = () => { lss('name', i.value.trim().slice(0, 18)); publish(true); render(); }; $c('#cn-ns').onclick = ok; i.onkeydown = e => { if (e.key === 'Enter') ok(); e.stopPropagation(); }; i.focus();
+  }
+  document.addEventListener('keydown', e => { if (S.open && e.key === 'Escape') { e.preventDefault(); close(); } }, true);
+
+  /* ---------- botão no menu e convites ---------- */
+  function badge() {
+    const t = $c('#cn-tile'); if (!t) return; let b = t.querySelector('.cn-badge'); const n = Object.keys(S.fr).filter(isOn).length, k = Object.keys(S.rq).length + Object.keys(S.ib).length;
+    const txt = k ? k + ' novo(s)' : (S.ready && n ? n + ' online' : ''); if (!txt) { if (b) b.remove(); return; } if (!b) { b = document.createElement('em'); b.className = 'cn-badge'; b.style.fontStyle = 'normal'; t.appendChild(b); } b.textContent = txt;
+  }
+  function menu() {
+    const g = $c('#s-menu .tilegrid3'); if (!g || $c('#cn-tile')) return;
+    const b = document.createElement('button'); b.className = 'tile'; b.id = 'cn-tile'; b.type = 'button';
+    b.innerHTML = '<i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9-.3 5 1.8 5 4.8"/></svg></i><span><b>Amigos</b><small>Online · Assistir · Carreira</small></span>';
+    b.addEventListener('click', () => open()); g.appendChild(b);
+  }
+  setInterval(menu, 1500); menu();
+  /* pano de fundo discreto: só liga a presença quando o jogador abre o Amigos ao menos uma vez */
+  if (lsg('on', '0') === '1') start().then(() => badge());
+  const _open = open; open = function (t) { lss('on', '1'); _open(t); };
+  return { S, open, close, start, _test: { render, publish, accept, search, isOn } };
+})();
+</script>

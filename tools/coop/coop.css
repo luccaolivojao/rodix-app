@@ -1,0 +1,26 @@
+body.coopguest #b-speed,body.coopguest #b-pause,body.coopguest #b-skip,body.coopguest #b-simrest,body.coopguest #b-subs{display:none!important}
+
+/* co-op online: sala, tutorial e reações */
+.cx .cxhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.cx .cxhead h2{margin:0}
+.cxcode{text-align:center;padding:10px;border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 18%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);margin-bottom:10px}
+.cxcode span{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}.cxcode b{display:block;font:800 54px var(--display);letter-spacing:.2em;color:var(--acc);margin:2px 0 6px}
+.cxpeople{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.cxp{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);text-align:center;animation:cxIn .35s ease both}
+.cxp b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cxp small{font-size:11px;color:var(--mut)}.cxp.host{border-color:var(--acc)}.cxp.empty{opacity:.55;border-style:dashed}
+.cxav{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#3fc27a,#1f6f43);color:#fff;font:800 20px var(--display)}.cxav.h{background:linear-gradient(160deg,#ffd23f,#ff9a3d);color:#1a1300}.cxav.e{background:none;border:2px dashed var(--line);color:var(--mut)}
+@keyframes cxIn{from{opacity:0;transform:translateY(8px)}}
+.cxseg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.cxseg button{flex:1 1 auto;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:inherit;font:inherit;font-size:13px;cursor:pointer}.cxseg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink,#111);border-color:var(--acc);font-weight:800}
+.cxok{text-align:center;font-weight:700;margin:4px 0 8px}
+.cxchoose{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.cxbig{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:inherit;font:inherit;text-align:left;cursor:pointer}.cxbig b{font-size:17px}.cxbig small{color:var(--mut)}
+button.cxbig:hover{border-color:var(--acc)}.cxin{font:800 30px var(--display);letter-spacing:.2em;text-align:center;text-transform:uppercase;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.cxtut{text-align:center}.cxtico{font-size:64px;line-height:1.1;margin:8px 0;animation:cxIn .35s ease}.cxtut h2{margin:4px 0}.cxtut p{max-width:460px;margin:6px auto 12px;line-height:1.45}
+.cxdots{display:flex;justify-content:center;gap:6px;margin-bottom:12px}.cxdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.cxdots i.on{background:var(--acc);width:20px;border-radius:4px}
+#cxemob{position:fixed;left:10px;bottom:84px;z-index:62;display:flex;align-items:center;gap:6px}#cxemob[hidden]{display:none}
+#cxemob>button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(7,13,26,.8);font-size:22px;cursor:pointer}
+.cxemop{display:flex;gap:4px;padding:4px;border-radius:22px;background:rgba(7,13,26,.85)}.cxemop[hidden]{display:none}.cxemop button{width:36px;height:36px;border:0;background:none;font-size:22px;cursor:pointer}
+#cxemos{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:63;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.cxemo{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;background:rgba(7,13,26,.85);color:#fff;animation:cxEmo 2.6s ease forwards}.cxemo span{font-size:26px}.cxemo small{font-weight:800;font-size:12px}
+@keyframes cxEmo{0%{opacity:0;transform:translateY(10px) scale(.8)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@media (max-width:520px){.cxchoose{grid-template-columns:1fr}}
+#coop-tile.coopbig{position:relative;background:linear-gradient(90deg,#0f3d2a,#14532d);color:#fff;border-color:#22c55e}#coop-tile.coopbig .coopico{color:#4ade80;display:grid;place-items:center}#coop-tile.coopbig small{color:#bbf7d0}@media (orientation:portrait){#coop-tile.coopbig b{font-size:.78em}}#coop-tile .coopdot{position:absolute;right:12px;top:10px;font:800 10px/1 system-ui,sans-serif;letter-spacing:.1em;color:#052e16;background:#4ade80;padding:3px 6px;font-style:normal;animation:coopPing 2s infinite}@keyframes coopPing{50%{opacity:.55}}

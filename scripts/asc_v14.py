@@ -40,7 +40,7 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.17'; MINB=105  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
+VS='1.3.17'; MINB=107  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
 WN='Novidades:\n• Correção: o jogo voltou a abrir normalmente em iPhones com iOS 15, como o iPhone 6s.\n• Modo técnico: finanças do clube, propostas recebidas por seus jogadores, convite para treinar seleções e novas cenas de contratação.\n• Cenas de contratação em 4 níveis, do reforço comum à contratação do século.\n• Capitão do time, Seleção da rodada e recordes da carreira.\n• Chute colocado e chute forte.\n• Cláusulas no contrato: bônus por gol e cláusula de liberação.\n• Opção para desativar entrevistas nos Ajustes.\n• Nova tela da loja, mais clara e rápida.\n• Modo leve para celulares mais fracos.\n• Corrigido um travamento ao receber a Placa de Ouro do Rodix Social.\n• Craque da Partida: o melhor jogador de cada jogo é destacado e vai para a sua carreira.\n• Modo técnico: opção nos Ajustes para contratar só na janela de transferências.\n• Competições: atalhos para as competições em que o seu clube joga.\n• Rodix Social: curtidas mais realistas nos posts das outras contas.\n• Correções e melhorias.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))

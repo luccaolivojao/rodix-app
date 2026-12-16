@@ -4579,9 +4579,55 @@ function drawFig(ctx, x, y, S, o) {
   if (o.acc === 5 && !o.back && !o.gk) { const ex = (o.fx || 0) * hr * 0.25; ctx.strokeStyle = '#d9a521'; ctx.lineWidth = Math.max(1, hr * 0.12); ctx.fillStyle = 'rgba(255,214,90,.35)'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(ex + sx * hr * 0.38, hy - hr * 0.08, hr * 0.3, 0, 7); ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(ex - hr * 0.08, hy - hr * 0.1); ctx.lineTo(ex + hr * 0.08, hy - hr * 0.1); ctx.stroke(); ctx.fillStyle = '#ffd23f'; for (const sx of [-1, 1]) { const x0 = ex + sx * hr * 0.78, y0 = hy - hr * 0.42; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr = k % 2 ? hr * 0.08 : hr * 0.2; ctx.lineTo(x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr); } ctx.fill(); } }
   ctx.restore();
 }
+/* ---------- rosto novo: barbas e bigodes (14/01), bocas e sobrancelhas (06/01) ---------- */
+function beardX(ctx, o, hy, hr, ex) {
+  const cx = ex * 0.6, k = o.beard, my = hy + hr * 0.42, el = (x, y, rx, ry, rot) => { rot = rot || 0; ctx.moveTo(x + rx * Math.cos(rot), y + rx * Math.sin(rot)); ctx.ellipse(x, y, rx, ry, rot, 0, 7); };
+  const full = (rad, low) => { const a0 = Math.PI * 0.05, a1 = Math.PI * 0.95, ax = ex * 0.3, ay = hy + hr * 0.1; ctx.arc(ax, ay, hr * rad, a0, a1); ctx.quadraticCurveTo(ax, hy + hr * low, ax + hr * rad * Math.cos(a0), ay + hr * rad * Math.sin(a0)); };
+  ctx.fillStyle = o.hairC; ctx.globalAlpha = k === 10 ? 0.35 : 0.95; ctx.beginPath();
+  if (k === 6) full(0.95, 1.5); else if (k === 7) full(0.88, 0.95);
+  else if (k === 8) el(cx, hy + hr * 0.95, hr * 0.14, hr * 0.3);
+  else if (k === 9) { el(cx, hy + hr * 0.7, hr * 0.24, hr * 0.15); el(cx - hr * 0.1, hy + hr * 0.98, hr * 0.1, hr * 0.28); el(cx + hr * 0.1, hy + hr * 0.98, hr * 0.1, hr * 0.28); }
+  else if (k === 10) full(0.9, 0.55);
+  else if (k === 11) el(cx, hy + hr * 0.8, hr * 0.34, hr * 0.2);
+  else if (k === 12) { for (const sd of [-1, 1]) { ctx.rect(cx + sd * hr * 0.6 - hr * 0.07, hy - hr * 0.1, hr * 0.14, hr * 0.62); } }
+  else if (k === 13) { full(0.95, 1.5); ctx.fillStyle = o.hairC; el(cx, my, hr * 0.3, hr * 0.07); }
+  else if (k === 14) el(cx, my, hr * 0.26, hr * 0.035);
+  else if (k === 15) el(cx, my, hr * 0.32, hr * 0.1);
+  else if (k === 16) { el(cx, my, hr * 0.3, hr * 0.07); el(cx - hr * 0.36, my - hr * 0.06, hr * 0.1, hr * 0.03, -0.8); el(cx + hr * 0.36, my - hr * 0.06, hr * 0.1, hr * 0.03, 0.8); }
+  else if (k === 17) { el(cx, my, hr * 0.28, hr * 0.06); el(cx - hr * 0.36, my - hr * 0.07, hr * 0.07, hr * 0.07); el(cx + hr * 0.36, my - hr * 0.07, hr * 0.07, hr * 0.07); }
+  else if (k === 18) { el(cx, my, hr * 0.4, hr * 0.07); el(cx - hr * 0.36, my + hr * 0.1, hr * 0.05, hr * 0.12); el(cx + hr * 0.36, my + hr * 0.1, hr * 0.05, hr * 0.12); }
+  else if (k === 19) { el(cx, my, hr * 0.28, hr * 0.045); el(cx, hy + hr * 0.72, hr * 0.05, hr * 0.07); }
+  ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#1a1a1a';
+}
+function browX(ctx, o, x, sd, by, hr) {
+  const k = o.brow; ctx.lineCap = 'round'; ctx.strokeStyle = o.hairC; ctx.lineWidth = Math.max(1, hr * 0.07); ctx.beginPath();
+  const L = hr * 0.16, ix = x - sd * L, ox = x + sd * L;
+  if (k === 4) { ctx.lineWidth = Math.max(1, hr * 0.11); ctx.moveTo(x - L * 1.1, by); ctx.lineTo(x + L * 1.1, by); }
+  else if (k === 5) { ctx.moveTo(ix, by + hr * 0.06); ctx.lineTo(ox, by - hr * 0.04); }
+  else if (k === 6) { if (sd === 1) { ctx.moveTo(x - L, by); ctx.quadraticCurveTo(x, by - hr * 0.22, x + L, by - hr * 0.02); } else { ctx.moveTo(x - L, by + hr * 0.02); ctx.lineTo(x + L, by + hr * 0.02); } }
+  else if (k === 7) { ctx.moveTo(ix, by - hr * 0.05); ctx.lineTo(ox, by + hr * 0.04); }
+  else if (k === 8) { ctx.lineWidth = Math.max(1, hr * 0.04); ctx.moveTo(x - L, by - hr * 0.05); ctx.quadraticCurveTo(x, by - hr * 0.16, x + L, by - hr * 0.06); }
+  else if (k === 9) { ctx.lineWidth = Math.max(1, hr * 0.09); ctx.moveTo(ox, by + hr * 0.01); ctx.lineTo(x - sd * hr * 0.34, by); }
+  else if (k === 10) { ctx.lineWidth = Math.max(1, hr * 0.08); ctx.moveTo(x - L, by); ctx.lineTo(x - hr * 0.02, by); ctx.moveTo(x + hr * 0.04, by); ctx.lineTo(x + L, by); }
+  else if (k === 11) { ctx.lineWidth = Math.max(1, hr * 0.12); ctx.moveTo(x - L, by + hr * 0.03); ctx.quadraticCurveTo(x, by - hr * 0.12, x + L, by + hr * 0.03); }
+  ctx.stroke(); ctx.strokeStyle = '#1a1a1a';
+}
+function mouthX(ctx, o, mx, my, hr) {
+  const k = o.mouth; ctx.lineWidth = Math.max(1, hr * 0.06); ctx.lineCap = 'round'; ctx.strokeStyle = '#3a1a14'; ctx.beginPath();
+  if (k === 4) { ctx.moveTo(mx - hr * 0.16, my); ctx.quadraticCurveTo(mx + hr * 0.02, my + hr * 0.04, mx + hr * 0.18, my - hr * 0.08); ctx.stroke(); }
+  else if (k === 5) { ctx.arc(mx, my - hr * 0.1, hr * 0.22, Math.PI * 0.12, Math.PI * 0.88); ctx.closePath(); ctx.fillStyle = '#f6f6f2'; ctx.fill(); ctx.stroke(); }
+  else if (k === 6) { ctx.ellipse(mx, my, hr * 0.07, hr * 0.1, 0, 0, 7); ctx.fillStyle = '#3a1a14'; ctx.fill(); }
+  else if (k === 7) { ctx.moveTo(mx - hr * 0.14, my); ctx.lineTo(mx + hr * 0.14, my); ctx.stroke(); ctx.beginPath(); ctx.ellipse(mx + hr * 0.03, my + hr * 0.08, hr * 0.07, hr * 0.09, 0, 0, 7); ctx.fillStyle = '#e8707a'; ctx.fill(); }
+  else if (k === 8) { ctx.rect(mx - hr * 0.17, my - hr * 0.04, hr * 0.34, hr * 0.09); ctx.fillStyle = '#f6f6f2'; ctx.fill(); ctx.stroke(); }
+  else if (k === 9) { ctx.arc(mx, my + hr * 0.1, hr * 0.12, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); }
+  else if (k === 10) { ctx.moveTo(mx - hr * 0.15, my); ctx.lineTo(mx + hr * 0.15, my); ctx.stroke(); ctx.fillStyle = '#f6f6f2'; ctx.fillRect(mx - hr * 0.05, my, hr * 0.1, hr * 0.05); }
+  else if (k === 11) { ctx.ellipse(mx, my + hr * 0.02, hr * 0.17, hr * 0.17, 0, 0, 7); ctx.fillStyle = '#3a1a14'; ctx.fill(); ctx.fillStyle = '#f6f6f2'; ctx.fillRect(mx - hr * 0.13, my - hr * 0.14, hr * 0.26, hr * 0.06); }
+  ctx.strokeStyle = '#1a1a1a'; ctx.fillStyle = '#1a1a1a';
+}
 function drawFace(ctx, o, hy, hr) {
   const ex = (o.fx || 0) * hr * 0.25, big = hr > 9; ctx.fillStyle = '#1a1a1a'; ctx.strokeStyle = '#1a1a1a';
-  if (o.beard && big) { ctx.fillStyle = o.hairC; ctx.globalAlpha = o.beard === 2 ? 0.55 : 0.95; ctx.beginPath();
+  if (o.beard >= 6 && big) beardX(ctx, o, hy, hr, ex);
+  if (o.beard && big && o.beard < 6) { ctx.fillStyle = o.hairC; ctx.globalAlpha = o.beard === 2 ? 0.55 : 0.95; ctx.beginPath();
     if (o.beard === 1) { ctx.ellipse(ex * 0.6, hy + hr * 0.78, hr * 0.18, hr * 0.17, 0, 0, 7); ctx.moveTo(ex * 0.6 + hr * 0.06, hy + hr * 0.62); ctx.rect(ex * 0.6 - hr * 0.06, hy + hr * 0.6, hr * 0.12, hr * 0.12); }
     else if (o.beard === 5) { ctx.ellipse(ex * 0.6, hy + hr * 0.42, hr * 0.3, hr * 0.07, 0, 0, 7); ctx.moveTo(ex * 0.6 + hr * 0.3, hy + hr * 0.45); ctx.ellipse(ex * 0.6 - hr * 0.26, hy + hr * 0.6, hr * 0.06, hr * 0.17, 0, 0, 7); ctx.moveTo(ex * 0.6 + hr * 0.32, hy + hr * 0.6); ctx.ellipse(ex * 0.6 + hr * 0.26, hy + hr * 0.6, hr * 0.06, hr * 0.17, 0, 0, 7); ctx.moveTo(ex * 0.6 + hr * 0.2, hy + hr * 0.8); ctx.ellipse(ex * 0.6, hy + hr * 0.8, hr * 0.2, hr * 0.15, 0, 0, 7); }
     else if (o.beard === 3) ctx.ellipse(ex * 0.6, hy + hr * 0.42, hr * 0.3, hr * 0.07, 0, 0, 7);
@@ -4591,16 +4637,18 @@ function drawFace(ctx, o, hy, hr) {
   for (const sd of [-1, 1]) { const x = sd * hr * 0.32 + ex, y = hy + hr * 0.08; ctx.beginPath();
     if (o.eyes === 2 && big) ctx.ellipse(x, y, er * 1.15, er * 0.55, 0, 0, 7); else ctx.arc(x, y, er, 0, 7); ctx.fill();
     if ((o.eyes === 3 || o.eyes === 1) && big) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + er * 0.35, y - er * 0.35, er * 0.38, 0, 7); ctx.fill(); ctx.fillStyle = '#1a1a1a'; }
-    if (o.brow && big) { ctx.lineWidth = Math.max(1, hr * (o.brow === 2 ? 0.1 : 0.055)); ctx.lineCap = 'round'; ctx.strokeStyle = o.hairC; ctx.beginPath(); const by = y - hr * 0.24;
+    if (o.brow >= 4 && big) browX(ctx, o, x, sd, y - hr * 0.24, hr); else if (o.brow && big) { ctx.lineWidth = Math.max(1, hr * (o.brow === 2 ? 0.1 : 0.055)); ctx.lineCap = 'round'; ctx.strokeStyle = o.hairC; ctx.beginPath(); const by = y - hr * 0.24;
       if (o.brow === 3) { ctx.moveTo(x - sd * hr * 0.15, by + hr * 0.04); ctx.quadraticCurveTo(x, by - hr * 0.1, x + sd * hr * 0.16, by + hr * 0.02); } else { ctx.moveTo(x - hr * 0.15, by); ctx.lineTo(x + hr * 0.15, by - sd * hr * 0.02); }
       ctx.stroke(); ctx.strokeStyle = '#1a1a1a'; } }
-  if (o.mouth && big) { const mx = ex * 0.8, my = hy + hr * 0.5; ctx.lineWidth = Math.max(1, hr * 0.06); ctx.lineCap = 'round'; ctx.strokeStyle = '#3a1a14'; ctx.beginPath();
+  if (o.mouth >= 4 && big) mouthX(ctx, o, ex * 0.8, hy + hr * 0.5, hr); else if (o.mouth && big) { const mx = ex * 0.8, my = hy + hr * 0.5; ctx.lineWidth = Math.max(1, hr * 0.06); ctx.lineCap = 'round'; ctx.strokeStyle = '#3a1a14'; ctx.beginPath();
     if (o.mouth === 1) ctx.arc(mx, my - hr * 0.12, hr * 0.2, Math.PI * 0.2, Math.PI * 0.8); else if (o.mouth === 2) { ctx.moveTo(mx - hr * 0.16, my); ctx.lineTo(mx + hr * 0.16, my); } else { ctx.fillStyle = '#3a1a14'; ctx.ellipse(mx, my, hr * 0.13, hr * 0.1, 0, 0, 7); ctx.fill(); }
     if (o.mouth !== 3) ctx.stroke(); }
 }
 const BOOTC = [null, '#141414', '#f2f2f2', '#d9a521', '#ff4fa3', '#2b7fff', '#c8102e', '#c9ced8'];
 const LOOK_OPTS = [['brow', 'Sobrancelhas', ['Nenhuma', 'Finas', 'Grossas', 'Arqueadas']], ['eyes', 'Olhos', ['Normais', 'Grandes', 'Atentos', 'Com brilho']], ['mouth', 'Boca', ['Nenhuma', 'Sorriso', 'Séria', 'Aberta']], ['beard', 'Barba', ['Sem barba', 'Cavanhaque', 'Barba rala', 'Bigode', 'Barba cheia', 'Cavanhaque com bigode']], ['acc', 'Acessórios', ['Nenhum', 'Faixa no cabelo', 'Munhequeiras', 'Faixa e munhequeiras', 'Gorro de Natal', 'Óculos de Réveillon', 'Luvas', 'Munhequeiras e luvas']], ['sockS', 'Meias', ['Altas', 'Abaixadas', 'Com fita', 'Natalinas']], ['boot', 'Chuteira', ['Padrão', 'Preta', 'Branca', 'Dourada', 'Rosa', 'Azul', 'Natalina', 'Prateada']]];
-function lookOptsHtml(lk, attr) { return LOOK_OPTS.map(([k, n, ops]) => `<span class="lbl">${n}</span><div class="seg" style="flex-wrap:wrap">${ops.map((t, i) => `<button type="button" ${attr(k, i)} aria-pressed="${(lk[k] | 0) === i}">${t}</button>`).join('')}</div>`).join(''); }
+const LOOK_X = { brow: ['face06', ['Retas e grossas', 'Franzidas', 'Uma levantada', 'Tristes', 'Altas e finas', 'Unidas', 'Com corte', 'Espessas arqueadas']], mouth: ['face06', ['Sorriso de lado', 'Sorriso com dentes', 'Surpresa', 'Língua de fora', 'Dentes cerrados', 'Beicinho', 'Mordendo o lábio', 'Gritando']], beard: ['beard14', ['Barba de lenhador', 'Barba curta', 'Cavanhaque longo', 'Barba dividida', 'Barba por fazer', 'Pera larga', 'Costeletas', 'Barba cheia longa', 'Bigode fino', 'Bigode grosso', 'Bigode de pontas', 'Bigode de guidão', 'Bigode caído', 'Bigode com mosca']] };
+function lookOptsNow() { return LOOK_OPTS.map(([k, n, ops]) => { const x = LOOK_X[k]; return (x && typeof rxEvOn === 'function' && rxEvOn(x[0])) ? [k, n, ops.concat(x[1])] : [k, n, ops]; }); }
+function lookOptsHtml(lk, attr) { return lookOptsNow().map(([k, n, ops]) => `<span class="lbl">${n}</span><div class="seg" style="flex-wrap:wrap">${ops.map((t, i) => `<button type="button" ${attr(k, i)} aria-pressed="${(lk[k] | 0) === i}">${t}</button>`).join('')}</div>`).join(''); }
 function figOpts(look, kit, extra) { return Object.assign({ rs: 0, pg: (look.acc | 0) === 6 || (look.acc | 0) === 7, shirt: kit.c1, shorts: shade(kit.c2 === '#ffffff' ? kit.c1 : kit.c2, -0.15), sock: kit.c1, trim: contrast(kit.c1) === '#111' ? shade(kit.c1, -0.55) : '#ffffff', skin: SKINS[look.skin] || SKINS[2], hair: look.hair, hairC: HAIRC[look.hairC] || HAIRC[0], brow: look.brow | 0, eyes: look.eyes | 0, mouth: look.mouth | 0, beard: look.beard | 0, acc: xmasOk('acc', look.acc | 0) ? look.acc | 0 : 0, sockS: xmasOk('sockS', look.sockS | 0) ? look.sockS | 0 : 0, boot: look.boot && xmasOk('boot', look.boot) ? BOOTC[look.boot] : null, bootX: look.boot === 6 && xmasOk('boot', 6), bootS: look.boot === 7 && xmasOk('boot', 7) }, (look.sockS === 3 && xmasOk('sockS', 3)) ? { sock: '#c8102e' } : {}, extra || {}); }
 function drawAvatar(cv, look, kit, num, full) {
   const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
@@ -4772,6 +4820,8 @@ const RXEV = [
   { k: 'clubmk', d: '2027-01-16', t: 'Criação de clubes', it: ['No modo técnico, crie o seu clube com nome, cores e escudo', 'Importe o seu próprio escudo ou use um escudo genérico', 'Com o Editor de Clube você tem opções avançadas'] },
   { k: 'galctl', d: '2027-01-19', t: 'Nova Galeria, Controles e Ajustes', it: ['Galeria com sala de troféus, prêmios, placas e números de todas as carreiras', 'Controles com prévia ao vivo dos botões, teclado e toque', 'Ajustes organizados por seção: Geral, Partidas, Carreira e Dados'] },
   { k: 'anim22', d: '2027-01-22', t: 'Animações novas na partida', it: ['Mais de 800 animações: chutes, passes, cruzamentos, cabeçadas, domínios, divididas e goleiros', 'Reações dos jogadores: vibram, lamentam, reclamam com o árbitro, pedem a bola e incentivam o time', 'Cada jogador tem o seu jeito de bater na bola'] },
+  { k: 'face06', d: '2027-01-06', t: 'Novas bocas e sobrancelhas', it: ['8 bocas novas: sorriso de lado, com dentes, surpresa, língua de fora, dentes cerrados, beicinho, mordendo o lábio e gritando', '8 sobrancelhas novas: retas e grossas, franzidas, uma levantada, tristes, altas e finas, unidas, com corte e espessas arqueadas', 'Escolha no Meu jogador e na Barbearia'] },
+  { k: 'beard14', d: '2027-01-14', t: 'Novas barbas e bigodes', it: ['8 barbas novas, de lenhador à pera larga e costeletas', '6 bigodes novos: fino, grosso, de pontas, de guidão, caído e com mosca', 'Escolha no Meu jogador e na Barbearia'] },
   { k: 'drb2', d: '2027-01-19', t: 'Nova tela de dribles', it: ['Veja cada drible feito pelo seu jogador, como na partida', 'Escolha os 4 dribles em uso com um toque', 'Libere os novos com Coins'] },
 ];
 function rxEvT(d, endOfDay) { return Date.parse(d + (endOfDay ? 'T23:59:59-03:00' : 'T00:00:00-03:00')); }
@@ -10757,7 +10807,7 @@ function coachWear(o, c, k) { c = c || {}; const c1 = c.c1 || '#2a2f3a', c2 = c.
   return Object.assign(o, { shirt: c1, shorts: '#1d1f27', sock: '#141414', trim: c2, suit: false, num: null }); }
 function coachFig(c) { return coachWear(cnMe(c), c, (G.mgr && G.mgr.out) | 0); }
 function coachEdit(after) { coachLookFix(); const p = up(), M = G.mgr, c = club(M.club); const lk = Object.assign({}, p.look || lookOf(p), { out: M.out | 0 }); lookEditor(lk, { coach: true, kit: { c1: c.c1, c2: c.c2 }, num: null, name: M.name, sub: tr('Técnico') + ' · ' + c.name, done: () => { p.look = Object.assign({}, lk); delete p.look.out; M.out = lk.out | 0; M.lookOk = 1; saveGame(true); try { renderHub(); } catch (e) { } toast(tr('Visual do técnico salvo')); if (after) setTimeout(after, 200); }, cancel: after ? () => setTimeout(after, 200) : undefined }); }
-function lkNames(k) { if (k === 'out') return COACH_OUT; if (k === 'skin') return SKINS.map((x, i) => 'Tom ' + (i + 1)); if (k === 'hair') return hairList(); if (k === 'hairC') return HAIRC.map((x, i) => 'Cor ' + (i + 1)); const o = LOOK_OPTS.find(x => x[0] === k); return o ? o[2] : []; }
+function lkNames(k) { if (k === 'out') return COACH_OUT; if (k === 'skin') return SKINS.map((x, i) => 'Tom ' + (i + 1)); if (k === 'hair') return hairList(); if (k === 'hairC') return HAIRC.map((x, i) => 'Cor ' + (i + 1)); const o = lookOptsNow().find(x => x[0] === k); return o ? o[2] : []; }
 let LKX = null;
 function lookEditor(lk, opt) {
   LKX = Object.assign({ lk, pg: {} }, opt); LKCATS.concat([['out']]).forEach(([k]) => { LKX.pg[k] = Math.floor((lk[k] | 0) / 4); });
@@ -11891,7 +11941,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 283). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 284). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

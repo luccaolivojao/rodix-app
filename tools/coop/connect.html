@@ -28,7 +28,9 @@
 #cn input.cn-in{width:100%;padding:12px 14px;border:0;background:rgba(255,255,255,.09);color:#fff;font:800 18px inherit;letter-spacing:.12em;text-transform:uppercase;outline:2px solid transparent}#cn input.cn-in:focus{outline-color:#ffd23f}
 #cn .cn-score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;background:rgba(0,0,0,.35);padding:16px 8px}#cn .cn-score b{font:900 34px var(--display,sans-serif)}#cn .cn-score small{display:block;color:#9aa6a0;font-size:12px}#cn .cn-score em{font-style:normal;color:#ff5a4d;font-weight:800;font-size:12px;display:block}
 #cn .cn-msg{min-height:18px;font-size:13px;color:#ffd23f}
-#cn-tile .cn-badge{margin-left:auto;align-self:center;margin-right:12px;background:#2fd67a;color:#06210f;font:900 12px/1 inherit;padding:4px 7px;border-radius:9px}
+#cn-tile.cn-corner{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));left:14px;display:flex;align-items:center;gap:8px;padding:9px 14px 9px 12px;border:0;background:rgba(8,14,11,.82);color:#e9efe9;font:900 14px/1 var(--display,sans-serif);letter-spacing:.05em;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 3px 0 0 #ffd23f;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}#cn-tile.cn-corner b{color:#ffd23f}#cn-tile.cn-corner:hover{background:rgba(24,34,28,.95)}
+#cn-tile .cn-badge{margin:0 0 0 2px;background:#2fd67a;color:#06210f;font:900 11px/1 inherit;padding:3px 6px;border-radius:8px;letter-spacing:0}
+
 @media (max-width:760px){#cn .cn-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#cn .cn-side{border-left:0;border-top:1px solid rgba(255,255,255,.1);max-height:46vh}#cn .cn-top{padding:10px 14px 0}#cn .cn-tabs{padding:8px 14px 0}#cn .cn-list{padding:10px 14px}#cn .cn-me span.cn-nm{display:none}}
 body.lite #cn .cn-row{clip-path:none}
 </style>
@@ -236,10 +238,10 @@ const CN = (function () {
     const txt = k ? k + ' novo(s)' : (S.ready && n ? n + ' online' : ''); if (!txt) { if (b) b.remove(); return; } if (!b) { b = document.createElement('em'); b.className = 'cn-badge'; b.style.fontStyle = 'normal'; t.appendChild(b); } b.textContent = txt;
   }
   function menu() {
-    const g = $c('#s-menu .tilegrid3'); if (!g || $c('#cn-tile')) return;
-    const b = document.createElement('button'); b.className = 'tile'; b.id = 'cn-tile'; b.type = 'button';
-    b.innerHTML = '<i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9-.3 5 1.8 5 4.8"/></svg></i><span><b>Amigos</b><small>Online · Assistir · Carreira</small></span>';
-    b.addEventListener('click', () => open()); g.appendChild(b);
+    const m = $c('#s-menu'); if (!m || $c('#cn-tile')) return;
+    const b = document.createElement('button'); b.className = 'cn-corner'; b.id = 'cn-tile'; b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9-.3 5 1.8 5 4.8"/></svg><span>RODIX <b>connect</b></span>';
+    b.addEventListener('click', () => open()); m.appendChild(b);
   }
   setInterval(menu, 1500); menu();
   /* pano de fundo discreto: só liga a presença quando o jogador abre o Amigos ao menos uma vez */

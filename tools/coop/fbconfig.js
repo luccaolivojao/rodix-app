@@ -1,0 +1,1 @@
+window.RODIX_FB = { apiKey: "AIzaSyBQx2m_Dh6B2AIlPRf4sb0TJVaFTJPjn_w", authDomain: "rodix-football-5790f.firebaseapp.com", databaseURL: "https://rodix-football-5790f-default-rtdb.firebaseio.com", projectId: "rodix-football-5790f", storageBucket: "rodix-football-5790f.firebasestorage.app", messagingSenderId: "652584200411", appId: "1:652584200411:web:a99d7093c5f4fb80d404fe" };

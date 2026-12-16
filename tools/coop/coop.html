@@ -391,9 +391,9 @@ const COOP = (function () {
   }, true);
   /* ---------- menu ---------- */
   function menu() {
-    const pm = $c('#s-menu [data-act="play-main"]'); if (!pm || $c('#coop-tile')) return;
-    const b = document.createElement('button'); b.className = 'tile big coopbig'; b.id = 'coop-tile'; b.dataset.act = 'coop-open';
-    b.innerHTML = '<i class="coopico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.7c2.6.1 4.4 1.9 5 4.8"/></svg></i><span><b>' + tr('Carreira online') + '</b><small>' + tr('Com amigos · jogador ou técnico') + '</small></span><em class="coopdot">ONLINE</em>'; pm.after(b); try { paintIcons(); } catch (e) {}
+    const pm = $c('#s-menu [data-act="quick-match"]'); if (!pm || $c('#coop-tile')) return;
+    const b = document.createElement('button'); b.className = 'tile'; b.id = 'coop-tile'; b.dataset.act = 'coop-open';
+    b.innerHTML = '<i class="coopico"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.7c2.6.1 4.4 1.9 5 4.8"/></svg></i><span><b>' + tr('Carreira coop') + '</b><small>' + tr('Online com amigos') + '</small></span>'; pm.after(b); try { paintIcons(); } catch (e) {}
   }
   menu();
   return { C, hostPre, hostPost, hostTick, guestLoop, hostStart, guestJoin, reset, _test: { setTransport(tr) { C.tr = tr; C.ready = true; }, recv: onMsg, role(r) { C.role = r; }, asGuest } };

@@ -15,7 +15,7 @@ c=s.replace(a,'const CREATOR = true; /* true = Edição Creators (build separado
 c=c.replace(f'Rodix Football · versão 1.3 (build {n})',f'Rodix Football · Edição Creators · build {n}')
 u=open('tools/updater.js').read(); assert c.count('</body>')==1
 co=open('tools/coop/coop.html').read(); cc=open('tools/coop/coop.css').read(); cn=open('tools/coop/connect.html').read(); fb='<script>\n'+open('tools/coop/fbconfig.js').read()+'\n</script>\n'
-c=c.replace('</body>','<style>\n'+cc+'</style>\n'+co+'\n'+cn+'\n</body>')
+c=c.replace('</body>','<style>\n'+cc+'</style>\n'+co+'\n'+fb+cn+'\n</body>')
 c=c.replace('</body>','<script>\n'+u+'\n</script>\n</body>')
 open('creators/game.html','w').write(c); open('creators/version.json','w').write('{"build":%s}\n'%n)
 PY

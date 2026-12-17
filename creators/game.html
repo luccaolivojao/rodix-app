@@ -1865,7 +1865,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=291;
+const RX_BUILD=292;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -4707,7 +4707,9 @@ function drawAvatar(cv, look, kit, num, full) {
 
 /* ---------- MENU ---------- */
 async function refreshSaves() {
-  const all = (await Store.all()).sort((a, b) => b.meta.saved - a.meta.saved);
+  let all = [];
+  try { all = await Promise.race([Store.all(), new Promise(r => setTimeout(() => r(null), 3000))]); if (!all) { all = Object.values(Store.mem); try { console.warn('Store.all demorou demais'); } catch (e) { } } } catch (e) { all = Object.values(Store.mem); }
+  all = (all || []).filter(x => x && x.meta).sort((a, b) => (b.meta.saved || 0) - (a.meta.saved || 0));
   $('#save-count').textContent = all.length ? all.length + ' carreira' + (all.length > 1 ? 's' : '') + ' salva' + (all.length > 1 ? 's' : '') : 'Nenhuma carreira';
   $('#play-sub').textContent = all.length ? 'Continuar: ' + all[0].meta.name + ' · ' + all[0].meta.club : 'Jogador ou técnico';
   return all;
@@ -8691,19 +8693,19 @@ function cnFilmDerby(o) {
 
 /* ---- marca histórica ---- */
 function cnFilmMile(o) {
-  const p = up(), name = shortName(p), c = userClub() || { c1: '#2a9d8f', c2: '#ffffff', name: 'Clube' }, me = cnMe(c), lab = o.what === 'g' ? o.n + ' GOLS' : o.n + ' JOGOS', pres = cnSuit(33, '#1b1d26');
-  const D = G.user.d2; if (D) D.fame = clamp((D.fame || 0) + 2, 0, 100); try { socPost('cro', `Marca histórica: ${name} chega a ${o.n} ${o.what === 'g' ? 'gols' : 'jogos'} na carreira.`, { mul: 2 }); } catch (e) { }
+  const p = up(), name = shortName(p), c = userClub() || { c1: '#2a9d8f', c2: '#ffffff', name: 'Clube' }, me = cnMe(c), rec = o.what === 'rec' || o.n == null, num = rec ? ((/(\d[\d.]*)/.exec(o.t || '') || [])[1] || '') : String(o.n), shirtN = rec ? String(p.num || 10) : String(o.n), plq = num || '★', lab = rec ? 'RECORDE' : o.what === 'g' ? o.n + ' GOLS' : o.n + ' JOGOS', pres = cnSuit(33, '#1b1d26');
+  const D = G.user.d2; if (D) D.fame = clamp((D.fame || 0) + 2, 0, 100); if (!rec) try { socPost('cro', `Marca histórica: ${name} chega a ${o.n} ${o.what === 'g' ? 'gols' : 'jogos'} na carreira.`, { mul: 2 }); } catch (e) { }
   return [
-    { d: 5, k: 'MARCA HISTÓRICA', sub: `${name} chega a ${o.n} ${o.what === 'g' ? 'gols' : 'jogos'} como profissional. O telão exibe um vídeo de homenagem.`, enter: () => { try { crowdStart(); sfx('fanfare'); } catch (e) { } }, draw: (ctx, t) => {
-      cnCam(ctx, 1.05, 640, 330); cnStad(ctx, t, c, { hype: .9, screen: ['MARCA HISTÓRICA', lab] }); cnFig(ctx, 640, 660, 180, Object.assign({}, me, { la: 2.6 + Math.sin(t * 4) * .2, ra: .3 })); cnFlashes(ctx, t, 12, 40, 110, 1240, 330, 2);
-      const n = Math.round(cnL(0, o.n, Math.min(1, t / 2.5))); cnTxt(ctx, String(n), 960, 480, 130, '#ffd23f'); 
+    { d: 5, k: rec ? 'RECORDE' : 'MARCA HISTÓRICA', sub: rec ? `${o.t || name + ' bate um recorde histórico!'} O telão exibe um vídeo de homenagem.` : `${name} chega a ${o.n} ${o.what === 'g' ? 'gols' : 'jogos'} como profissional. O telão exibe um vídeo de homenagem.`, enter: () => { try { crowdStart(); sfx('fanfare'); } catch (e) { } }, draw: (ctx, t) => {
+      cnCam(ctx, 1.05, 640, 330); cnStad(ctx, t, c, { hype: .9, screen: [rec ? 'RECORDE' : 'MARCA HISTÓRICA', rec ? (p.ln || name).toUpperCase().slice(0, 14) : lab] }); cnFig(ctx, 640, 660, 180, Object.assign({}, me, { la: 2.6 + Math.sin(t * 4) * .2, ra: .3 })); cnFlashes(ctx, t, 12, 40, 110, 1240, 330, 2);
+      if (!rec || num) { const tot = +String(rec ? num : o.n).replace(/\./g, '') || 0, n = Math.round(cnL(0, tot, Math.min(1, t / 2.5))); cnTxt(ctx, String(n), 960, 480, 130, '#ffd23f'); } 
     } },
-    { d: 5.2, k: 'HOMENAGEM', sub: `O presidente do ${c.name} entrega uma placa e uma camisa especial com o número ${o.n}.`, draw: (ctx, t) => {
+    { d: 5.2, k: 'HOMENAGEM', sub: `O presidente do ${c.name} entrega uma placa e uma camisa especial com o número ${shirtN}.`, draw: (ctx, t) => {
       cnCam(ctx, 1.15, 640, 430); cnStad(ctx, t, c, { hype: .7 }); cnFig(ctx, 520, 650, 175, Object.assign({}, me, { ra: 1.4, la: 1.2 })); cnFig(ctx, 780, 650, 170, Object.assign({}, pres, { flip: true, la: 1.3, ra: .3 }));
-      cnPlaque(ctx, 650, 470, .75, String(o.n), lab); ctx.fillStyle = c.c1; ctx.beginPath(); ctx.moveTo(300, 380); ctx.lineTo(330, 360); ctx.lineTo(390, 360); ctx.lineTo(420, 380); ctx.lineTo(445, 420); ctx.lineTo(420, 432); ctx.lineTo(408, 412); ctx.lineTo(408, 510); ctx.lineTo(312, 510); ctx.lineTo(312, 412); ctx.lineTo(300, 432); ctx.lineTo(275, 420); ctx.fill(); cnTxt(ctx, String(o.n), 360, 455, 46, cnInkC(c)); cnFlashes(ctx, t, 14, 200, 300, 1100, 640, 6);
+      cnPlaque(ctx, 650, 470, .75, plq, lab); ctx.fillStyle = c.c1; ctx.beginPath(); ctx.moveTo(300, 380); ctx.lineTo(330, 360); ctx.lineTo(390, 360); ctx.lineTo(420, 380); ctx.lineTo(445, 420); ctx.lineTo(420, 432); ctx.lineTo(408, 412); ctx.lineTo(408, 510); ctx.lineTo(312, 510); ctx.lineTo(312, 412); ctx.lineTo(300, 432); ctx.lineTo(275, 420); ctx.fill(); cnTxt(ctx, shirtN, 360, 455, 46, cnInkC(c)); cnFlashes(ctx, t, 14, 200, 300, 1100, 640, 6);
     } },
-    { hold: true, last: true, k: lab, sub: `${name}: "Cada um desses ${o.what === 'g' ? 'gols' : 'jogos'} tem um pouco da torcida."`, enter: S => cnBtns(S, [['Agradecer', S2 => S2.close()]]), draw: (ctx, t) => {
-      cnSky(ctx, '#0b0a12', '#2a2236', true, t); cnGlow(ctx, 640, 340, 460, 'rgba(255,210,80,.35)', 1); cnPlaque(ctx, 640, 330, 1.3, String(o.n), lab); cnTxt(ctx, fullName(p).toUpperCase(), 640, 560, 34, '#fff'); cnConf(ctx, t, c, 40);
+    { hold: true, last: true, k: lab, sub: rec ? `${name}: "Esse recorde também é da torcida."` : `${name}: "Cada um desses ${o.what === 'g' ? 'gols' : 'jogos'} tem um pouco da torcida."`, enter: S => cnBtns(S, [['Agradecer', S2 => S2.close()]]), draw: (ctx, t) => {
+      cnSky(ctx, '#0b0a12', '#2a2236', true, t); cnGlow(ctx, 640, 340, 460, 'rgba(255,210,80,.35)', 1); cnPlaque(ctx, 640, 330, 1.3, plq, lab); cnTxt(ctx, fullName(p).toUpperCase(), 640, 560, 34, '#fff'); cnConf(ctx, t, c, 40);
     } }
   ];
 }
@@ -11877,7 +11879,8 @@ function mcStatsHtml(MC) { try { const T = mcTs(MC); if (!T.fin) { T.fin = 1; fo
   const row = (l, a, b, pc) => { const tot = a + b || 1, wa = pc ? a : Math.round(a / tot * 100); return `<div class="mst"><b>${a}${pc ? '%' : ''}</b><span>${tr(l)}<i><u style="width:${wa}%"></u></i></span><b>${b}${pc ? '%' : ''}</b></div>`; };
   return `<div class="mstw"><span class="lbl">${tr('Estatísticas do jogo')}</span>${row('Posse de bola', T.pos, 100 - T.pos, 1)}${row('Finalizações', T.sh[0], T.sh[1])}${row('No alvo', T.sot[0], T.sot[1])}${row('Escanteios', T.cor[0], T.cor[1])}${row('Faltas', T.fo[0], T.fo[1])}${row('Cartões', cd[0], cd[1])}</div>`; } catch (e) { return ''; } }
 /* ---------- Craque da Partida: troféu e eleição ---------- */
-function crVariant(lg) { try { lg = lg || (userClub() || {}).lg || ''; if (/^BRA/.test(lg)) return 'bra'; if (/^ENG/.test(lg)) return 'eng'; if (/^ESP/.test(lg)) return 'esp'; } catch (e) { } return 'pitch'; }
+/* um único troféu de Craque da Partida para todos os campeonatos */
+function crVariant(lg) { return 'pitch'; }
 function crTrophy(w, plate, variant) {
   w = w || 64; variant = variant || crVariant(); const id = 'crg' + Math.floor(Math.random() * 1e6); const txt = esc(plate || tr('CRAQUE DA PARTIDA'));
   const base = `<polygon points="8,100 112,100 118,130 2,130" fill="url(#${id}b)"/><polygon points="8,100 112,100 111,104 9,104" fill="#4a505a"/>`;
@@ -12042,13 +12045,13 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 291. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 292. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
   modal(`<h2>Perfil · carreiras</h2><div class="stack">${all.map(s => `<div class="saveitem"><div style="min-width:0"><b>${esc(s.meta.name)}</b> <span class="mut">· slot ${s.slot}</span><div class="mut" style="font-size:13px">${esc(s.meta.club)} · ${esc(s.meta.season)} · sem. ${s.meta.week} · OVR ${s.meta.ovr}${s.meta.retired ? ' · aposentado' : ''}</div></div><div class="row"><button class="btn sm pri" data-act="load" data-slot="${s.slot}">Jogar</button><button class="btn sm ghost" data-act="del-save" data-slot="${s.slot}">Apagar</button></div></div>`).join('') || '<p class="mut">Nenhuma carreira salva ainda.</p>'}</div><div class="row"><button class="btn pri" data-act="new-career">Nova carreira</button><button class="btn ghost" data-act="close-modal">Fechar</button></div>`);
 }
-async function playMain() { const all = await refreshSaves(); const last = all[0];
+async function playMain() { let all = []; try { all = await refreshSaves(); } catch (e) { all = []; } const last = all[0];
   modal(`<h2>Jogar</h2><div class="stack">${last ? `<button class="card row" style="text-align:left;gap:12px" data-act="play-cont"><span class="chip">▶</span><span style="flex:1"><b>Continuar</b><small class="mut" style="display:block">${esc(last.meta.name)} · ${esc(last.meta.club)}</small></span></button>` : ''}
   <p class="mut" style="margin:6px 0 0">Nova carreira: o que você quer ser?</p>
   <button class="card row" style="text-align:left;gap:12px" data-act="play-new-pl"><span class="chip">⚽</span><span style="flex:1"><b>Jogador</b><small class="mut" style="display:block">Crie seu jogador e construa a carreira dentro de campo</small></span></button>
@@ -12613,7 +12616,7 @@ function tutStart(kind) {
 }
 function tutRender() {
   if (!TUT) return; const s = TUT.steps[TUT.i], hole = $('#tut .tut-hole'), box = $('#tut .tut-box');
-  const el = s.sel ? [...document.querySelectorAll(s.sel)].find(e => e.offsetParent || e.getClientRects().length) : null;
+  let el = null; try { el = s.sel ? [...document.querySelectorAll(s.sel)].find(e => e.offsetParent || e.getClientRects().length) : null; } catch (e) { el = null; }
   if (el) el.scrollIntoView({ block: 'nearest' });
   const r = el ? el.getBoundingClientRect() : null; const pad = 8;
   hole.classList.toggle('none', !r);

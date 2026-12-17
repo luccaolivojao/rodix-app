@@ -1865,7 +1865,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=292;
+const RX_BUILD=293;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -11881,27 +11881,28 @@ function mcStatsHtml(MC) { try { const T = mcTs(MC); if (!T.fin) { T.fin = 1; fo
 /* ---------- Craque da Partida: troféu e eleição ---------- */
 /* um único troféu de Craque da Partida para todos os campeonatos */
 function crVariant(lg) { return 'pitch'; }
-function crTrophy(w, plate, variant) {
-  w = w || 64; variant = variant || crVariant(); const id = 'crg' + Math.floor(Math.random() * 1e6); const txt = esc(plate || tr('CRAQUE DA PARTIDA'));
-  const base = `<polygon points="8,100 112,100 118,130 2,130" fill="url(#${id}b)"/><polygon points="8,100 112,100 111,104 9,104" fill="#4a505a"/>`;
-  const defs = `<defs><linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fae63"/><stop offset="1" stop-color="#127a3f"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f36"/><stop offset="1" stop-color="#0c0e11"/></linearGradient><linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a14"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#b98a1c"/></linearGradient></defs>`;
-  const plateG = (fill, tc) => `<rect x="13" y="108" width="94" height="17" rx="1.5" fill="${fill[0]}"/><rect x="15.5" y="110.5" width="89" height="12" rx="1" fill="${fill[1]}"/><text x="60" y="119.6" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="7.4" letter-spacing=".3" fill="${tc}">${txt}</text>`;
-  let body;
-  if (variant === 'bra') body = `${base}<polygon points="34,98 52,8 98,8 86,52 104,52 80,98" fill="#b8330a"/><polygon points="30,96 48,6 94,6 82,50 100,50 76,96" fill="#ff5a1f"/><polygon points="48,6 94,6 90,24 54,24" fill="#ff8a4d" opacity=".55"/>${plateG(['#ff5a1f', '#101216'], '#ffffff')}`;
-  else if (variant === 'eng') body = `${base}<rect x="40" y="12" width="40" height="88" rx="5" fill="#b7cf1c"/><rect x="40" y="12" width="40" height="88" rx="5" fill="#dcf53c" opacity=".85"/><rect x="40" y="76" width="40" height="24" fill="#3b1d70"/><circle cx="60" cy="36" r="11" fill="#3b1d70"/><path d="M53 36 l7 -9 l7 9 l-7 9z" fill="#dcf53c"/><rect x="46" y="14" width="5" height="60" fill="#fff" opacity=".35"/>${plateG(['#c9d0d8', '#3b1d70'], '#ffffff')}`;
-  else if (variant === 'esp') body = `${base}<path d="M44 12 H76 L82 34 V100 H38 V34Z" fill="#d12b1c"/><path d="M44 12 H76 L82 34 V100 H38 V34Z" fill="#f04a37" opacity=".6"/><rect x="38" y="62" width="44" height="12" fill="#2b2f36"/><rect x="38" y="66" width="44" height="3" fill="#8b929c"/><ellipse cx="60" cy="12" rx="16" ry="4" fill="#ff7a68"/>${plateG(['#c9d0d8', '#9c1d12'], '#ffffff')}`;
-  else body = `<g transform="rotate(-9 60 56)"><polygon points="22,14 100,6 106,92 28,100" fill="#0b4a28"/><polygon points="22,14 100,6 98,88 20,96" fill="url(#${id}a)"/><g fill="none" stroke="#ffd96a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><polygon points="26,18 96,11 94,84 24,91"/><line x1="25" y1="54.5" x2="95" y2="47.5"/><circle cx="60" cy="51" r="13"/><polyline points="46,16.5 74,13.7 73.5,31 46.5,33.7 46,16.5"/><polyline points="53,15.8 67,14.4 66.8,23 53.3,24.4 53,15.8"/><path d="M52.5,33.5 A9,9 0 0 0 67.5,32"/></g><circle cx="60" cy="51" r="2.4" fill="#ffd96a"/></g>${base}${plateG([`url(#${id}c)`, '#0f3d28'], '#ffe27a')}`;
-  return `<svg class="cr-trophy" width="${w}" height="${Math.round(w * 1.12)}" viewBox="0 0 120 134" aria-hidden="true">${defs}${body}</svg>`;
+/* troféu único de Craque da Partida: o "R" dourado da logo do Rodix com a bola, sobre uma base */
+const CR_R = 'M32 6H69Q87 6 87 25V43Q87 54 78 58L89 98H72L63 61H48V98H32ZM48 20V47H66Q71 47 71 42V25Q71 20 66 20Z';
+const CR_PENT = 'M0 -5.2L4.9 -1.6L3.1 4.2H-3.1L-4.9 -1.6Z';
+function crTrophy(w, plate) {
+  w = w || 64; const id = 'crg' + Math.floor(Math.random() * 1e6); const txt = esc(plate || tr('CRAQUE DA PARTIDA'));
+  return `<svg class="cr-trophy" width="${w}" height="${Math.round(w * 1.12)}" viewBox="0 0 120 134" aria-hidden="true"><defs><linearGradient id="${id}g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".55" stop-color="#f6c33a"/><stop offset="1" stop-color="#d9930f"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22304f"/><stop offset="1" stop-color="#0b1222"/></linearGradient><linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6d0e"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#b98a1c"/></linearGradient></defs>
+<polygon points="8,100 112,100 118,130 2,130" fill="url(#${id}b)"/><polygon points="8,100 112,100 111,104 9,104" fill="#33415f"/>
+<path d="${CR_R}" transform="translate(3.5 3)" fill="#8a5a06" fill-rule="evenodd"/><path d="${CR_R}" fill="url(#${id}g)" fill-rule="evenodd"/><path d="M32 6H69Q80 6 84 14L48 14V20H32Z" fill="#fff" opacity=".22"/>
+<circle cx="93" cy="86" r="12.5" fill="#0b1222" opacity=".35"/><circle cx="92" cy="85" r="12" fill="#fff"/><path d="${CR_PENT}" transform="translate(92 85.5)" fill="#111"/>
+<rect x="13" y="108" width="94" height="17" rx="1.5" fill="url(#${id}p)"/><rect x="15.5" y="110.5" width="89" height="12" rx="1" fill="#0b1222"/><text x="60" y="119.6" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="7.4" letter-spacing=".3" fill="#ffd23f">${txt}</text></svg>`;
 }
 /* troféu desenhado no canvas das cutscenes (x,y = centro da base) */
-function cnCrTrophy(ctx, x, y, k, variant) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); variant = variant || crVariant();
-  ctx.fillStyle = '#111418'; ctx.fillRect(-48, -16, 96, 20);
-  if (variant === 'bra') { ctx.fillStyle = '#ff5a1f'; ctx.beginPath(); ctx.moveTo(-26, -16); ctx.lineTo(-12, -112); ctx.lineTo(30, -112); ctx.lineTo(20, -66); ctx.lineTo(38, -66); ctx.lineTo(18, -16); ctx.fill(); }
-  else if (variant === 'eng') { ctx.fillStyle = '#dcf53c'; ctx.fillRect(-20, -112, 40, 96); ctx.fillStyle = '#3b1d70'; ctx.fillRect(-20, -38, 40, 22); ctx.beginPath(); ctx.arc(0, -84, 11, 0, 7); ctx.fill(); }
-  else if (variant === 'esp') { ctx.fillStyle = '#d12b1c'; ctx.beginPath(); ctx.moveTo(-16, -112); ctx.lineTo(16, -112); ctx.lineTo(22, -88); ctx.lineTo(22, -16); ctx.lineTo(-22, -16); ctx.lineTo(-22, -88); ctx.fill(); ctx.fillStyle = '#2b2f36'; ctx.fillRect(-22, -58, 44, 12); }
-  else { ctx.save(); ctx.rotate(-.16); ctx.fillStyle = '#1f9a52'; ctx.fillRect(-36, -118, 72, 100); ctx.strokeStyle = '#ffd96a'; ctx.lineWidth = 3; ctx.strokeRect(-31, -113, 62, 90); ctx.beginPath(); ctx.moveTo(-31, -68); ctx.lineTo(31, -68); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -68, 13, 0, 7); ctx.stroke(); ctx.restore(); }
-  ctx.fillStyle = '#ffd23f'; ctx.fillRect(-36, -10, 72, 10);
+function cnCrTrophy(ctx, x, y, k) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-60, -126);
+  const base = ctx.createLinearGradient(0, 100, 0, 130); base.addColorStop(0, '#22304f'); base.addColorStop(1, '#0b1222');
+  ctx.fillStyle = base; ctx.beginPath(); ctx.moveTo(8, 100); ctx.lineTo(112, 100); ctx.lineTo(118, 130); ctx.lineTo(2, 130); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd23f'; ctx.fillRect(24, 110, 72, 10);
+  let R = null; try { R = new Path2D(CR_R); } catch (e) { }
+  if (R) { ctx.save(); ctx.translate(3.5, 3); ctx.fillStyle = '#8a5a06'; ctx.fill(R, 'evenodd'); ctx.restore(); const g = ctx.createLinearGradient(30, 6, 70, 98); g.addColorStop(0, '#ffe58a'); g.addColorStop(.55, '#f6c33a'); g.addColorStop(1, '#d9930f'); ctx.fillStyle = g; ctx.fill(R, 'evenodd'); }
+  else { ctx.fillStyle = '#f6c33a'; ctx.fillRect(32, 6, 55, 92); }
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(92, 85, 12, 0, 7); ctx.fill();
+  ctx.fillStyle = '#111'; ctx.save(); ctx.translate(92, 85.5); ctx.beginPath(); [[0, -5.2], [4.9, -1.6], [3.1, 4.2], [-3.1, 4.2], [-4.9, -1.6]].forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); ctx.fill(); ctx.restore();
   ctx.restore();
 }
 /* quem foi o craque: mais gols; se o jogador foi bem (nota 8+) e quase empata, é ele */
@@ -12045,7 +12046,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 292. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 293. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

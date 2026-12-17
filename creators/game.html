@@ -1865,7 +1865,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=286;
+const RX_BUILD=287;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -4584,19 +4584,28 @@ function drawFig(ctx, x, y, S, o) {
 }
 /* ---------- acessórios novos (07/01): tiaras, faixas, touca, óculos esportivos, protetor de cabeça, curativo ---------- */
 function accX(ctx, o, hy, hr, after) {
-  const a = o.acc, ex = (o.fx || 0) * hr * 0.25, PI = Math.PI;
-  const band = (y, h, col) => { ctx.save(); ctx.beginPath(); ctx.arc(0, hy, hr * 1.03, 0, 7); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(-hr * 1.2, hy + y * hr, hr * 2.4, h * hr); ctx.restore(); };
-  ctx.save(); ctx.lineCap = 'round';
+  const a = o.acc, ex = (o.fx || 0) * hr * 0.25, PI = Math.PI, R = hr * (a === 12 || a === 14 ? 1.1 : 1.03);
+  const clipHead = () => { ctx.beginPath(); ctx.arc(0, hy, R, 0, 7); ctx.clip(); };
+  /* faixa curva que contorna a testa: y0 = borda de cima no meio, h = altura */
+  const strip = (y0, h, col) => { const t = hy + y0 * hr, b = t + h * hr, d = hr * 0.07; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-R, t - d); ctx.quadraticCurveTo(0, t + d, R, t - d); ctx.lineTo(R, b - d); ctx.quadraticCurveTo(0, b + d, -R, b - d); ctx.closePath(); ctx.fill(); };
+  const shade = () => { const g = ctx.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, 'rgba(0,0,0,.32)'); g.addColorStop(0.3, 'rgba(0,0,0,0)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.32)'); ctx.fillStyle = g; ctx.fillRect(-R, hy - R, 2 * R, 2 * R); };
+  const dome = (yb, col, clip) => { const b = hy + yb * hr; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-R, b - hr * 0.07); ctx.lineTo(-R, hy - R * 0.2); ctx.arc(0, hy, R, PI * 1.06, PI * 1.94); ctx.lineTo(R, b - hr * 0.07); ctx.quadraticCurveTo(0, b + hr * 0.07, -R, b - hr * 0.07); ctx.closePath(); if (clip) ctx.clip(); else ctx.fill(); };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (!after) {
-    if (a === 8) band(-0.66, 0.1, '#151515');
-    else if (a === 9) band(-0.66, 0.1, '#f4f4f4');
-    else if (a === 10) band(-0.7, 0.22, o.shirt);
-    else if (a === 11) { band(-0.7, 0.22, o.shirt); band(-0.7, 0.045, o.trim); band(-0.525, 0.045, o.trim); }
-    else if (a === 12) { ctx.fillStyle = '#1c1e24'; ctx.beginPath(); ctx.arc(0, hy - hr * 0.08, hr * 1.08, PI, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#2a2d35'; ctx.beginPath(); ctx.roundRect(-hr * 1.1, hy - hr * 0.6, hr * 2.2, hr * 0.26, hr * 0.1); ctx.fill(); }
-    else if (a === 14) { ctx.strokeStyle = '#2b2e36'; ctx.lineWidth = Math.max(1, hr * 0.16); ctx.beginPath(); ctx.arc(0, hy, hr * 1.0, PI * 1.08, PI * 1.92); ctx.stroke(); band(-0.78, 0.3, '#2b2e36'); ctx.fillStyle = 'rgba(255,255,255,.14)'; for (let k = -3; k <= 3; k++) ctx.fillRect(k * hr * 0.28 - hr * 0.02, hy - hr * 0.76, hr * 0.04, hr * 0.26); }
+    if (a >= 8 && a <= 11) { ctx.save(); clipHead();
+      if (a === 8) { strip(-0.58, 0.2, '#16171b'); strip(-0.58, 0.035, 'rgba(255,255,255,.22)'); }
+      else if (a === 9) strip(-0.58, 0.2, '#f2f2f2');
+      else if (a === 10) strip(-0.62, 0.26, o.shirt);
+      else { strip(-0.62, 0.26, o.shirt); strip(-0.58, 0.05, o.trim); strip(-0.43, 0.05, o.trim); }
+      ctx.save(); ctx.beginPath(); { const t = hy - 0.64 * hr, d = hr * 0.07; ctx.moveTo(-R, t - d); ctx.quadraticCurveTo(0, t + d, R, t - d); ctx.lineTo(R, t + 0.3 * hr - d); ctx.quadraticCurveTo(0, t + 0.3 * hr + d, -R, t + 0.3 * hr - d); ctx.closePath(); } ctx.clip(); shade(); ctx.restore();
+      ctx.restore(); }
+    else if (a === 12) { ctx.save(); clipHead(); dome(-0.14, '#23252c'); ctx.save(); dome(-0.14, 0, 1); shade(); ctx.restore(); ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = Math.max(1, hr * 0.05); for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * hr * 0.26, hy - R); ctx.quadraticCurveTo(k * hr * 0.3, hy - hr * 0.8, k * hr * 0.3, hy - hr * 0.5); ctx.stroke(); } strip(-0.42, 0.28, '#30333c'); ctx.fillStyle = 'rgba(255,255,255,.09)'; ctx.beginPath(); ctx.ellipse(-hr * 0.35, hy - hr * 0.78, hr * 0.28, hr * 0.12, -0.4, 0, 7); ctx.fill(); ctx.restore(); }
+    else if (a === 14) { ctx.save(); clipHead(); dome(-0.18, '#2a2d34'); ctx.save(); dome(-0.18, 0, 1); shade(); ctx.restore(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = Math.max(1, hr * 0.05); for (const k of [-0.45, 0, 0.45]) { ctx.beginPath(); ctx.moveTo(k * hr * 0.3, hy - R); ctx.quadraticCurveTo(k * hr * 1.2, hy - hr * 0.75, k * hr * 1.5, hy - hr * 0.42); ctx.stroke(); } strip(-0.42, 0.24, '#363a43'); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.ellipse(-hr * 0.3, hy - hr * 0.8, hr * 0.26, hr * 0.11, -0.4, 0, 7); ctx.fill(); ctx.restore(); }
   } else {
-    if (a === 13) { ctx.fillStyle = 'rgba(18,20,26,.92)'; ctx.beginPath(); ctx.roundRect(ex - hr * 0.68, hy - hr * 0.1, hr * 1.36, hr * 0.28, hr * 0.12); ctx.fill(); ctx.fillStyle = 'rgba(120,200,255,.55)'; ctx.fillRect(ex - hr * 0.52, hy - hr * 0.05, hr * 1.04, hr * 0.04); ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1, hr * 0.06); ctx.beginPath(); ctx.moveTo(ex - hr * 0.68, hy); ctx.lineTo(-hr * 1.0, hy - hr * 0.04); ctx.moveTo(ex + hr * 0.68, hy); ctx.lineTo(hr * 1.0, hy - hr * 0.04); ctx.stroke(); }
-    else if (a === 15) { ctx.fillStyle = '#efe0c4'; ctx.beginPath(); ctx.roundRect(ex - hr * 0.2, hy + hr * 0.2, hr * 0.4, hr * 0.09, hr * 0.04); ctx.fill(); }
+    if (a === 13) { const y = hy + hr * 0.08, w = hr * 0.82, t = y - hr * 0.2, b = y + hr * 0.2; ctx.strokeStyle = '#15161a'; ctx.lineWidth = Math.max(1, hr * 0.07); ctx.beginPath(); ctx.moveTo(-R * 0.98, y - hr * 0.1); ctx.lineTo(ex - w, y - hr * 0.06); ctx.moveTo(ex + w, y - hr * 0.06); ctx.lineTo(R * 0.98, y - hr * 0.1); ctx.stroke();
+      const g = ctx.createLinearGradient(0, t, 0, b); g.addColorStop(0, '#2a3b55'); g.addColorStop(1, '#0d1118'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex - w, t + hr * 0.02); ctx.quadraticCurveTo(ex, t - hr * 0.06, ex + w, t + hr * 0.02); ctx.quadraticCurveTo(ex + w * 1.02, b - hr * 0.06, ex + w * 0.72, b); ctx.quadraticCurveTo(ex + hr * 0.12, b + hr * 0.02, ex, b - hr * 0.07); ctx.quadraticCurveTo(ex - hr * 0.12, b + hr * 0.02, ex - w * 0.72, b); ctx.quadraticCurveTo(ex - w * 1.02, b - hr * 0.06, ex - w, t + hr * 0.02); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0c0f'; ctx.lineWidth = Math.max(1, hr * 0.04); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(ex - w * 0.45, t + hr * 0.1, w * 0.28, hr * 0.045, -0.15, 0, 7); ctx.fill(); }
+    else if (a === 15) { const y = hy + hr * 0.24; ctx.fillStyle = '#e9d3b0'; ctx.beginPath(); ctx.roundRect(ex - hr * 0.26, y - hr * 0.06, hr * 0.52, hr * 0.12, hr * 0.06); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.12)'; for (const sx of [-0.13, 0, 0.13]) { ctx.beginPath(); ctx.arc(ex + sx * hr, y, hr * 0.018, 0, 7); ctx.fill(); } }
   }
   ctx.restore();
 }
@@ -11986,7 +11995,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 286. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 287. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

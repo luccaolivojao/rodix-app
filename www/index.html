@@ -5361,8 +5361,11 @@ function socDerby(S, me, opp, gf, ga, r1, st) {
 }
 /* curtidas: posts de outras contas dependem do público delas, não dos seguidores do jogador */
 const SOC_AUD = { 'Torcida Organizada': 40000, 'Central do Mercado': 120000, 'Resenha da Rodada': 80000, 'Crônicas do Futebol': 60000, 'Rodix Social': 200000 };
+/* seguidores de clubes e jogadores (mesma conta do perfil) */
+function socFolOf(n) { try { const K = socAccKind(n), h = socHash(n); if (K.k === 'club' && G.clubs[K.cid]) return Math.round(Math.pow(Math.max(20, G.clubs[K.cid].rep || 40), 2.6) * 6 + h % 9000); if (K.k === 'player' && K.p) return Math.round(Math.pow(Math.max(50, K.p.ovr || 60) - 45, 3.1) * 40 + h % 5000); if (K.k === 'media' && K.key !== 'rod') return Math.round((600000 + h % 4200000) * .2); } catch (e) { } return 0; }
 function socLikeBase(a, S, hate) {
   if (a && a.me) return Math.max(20, S.fol * (hate ? 0.01 : 0.05));
+  const f = a && !SOC_AUD[a.n] ? socFolOf(a.n) : 0; if (f) return Math.max(40, f * (hate ? 0.0008 : 0.015));
   const aud = (a && SOC_AUD[a.n]) || 6000;
   return Math.max(40, aud * (hate ? 0.004 : 0.02) + S.fol * 0.004);
 }
@@ -5561,7 +5564,7 @@ function socCmHtml(x, c, i) { const me = !!c.me, rp = SOCX.rep && SOCX.rep[0] ==
   ${rp ? `<div class="sc-reps">${(hateC ? socTones().hate : socTones().def).map(([k, ic, n, L]) => `<button type="button" data-act="soc-crep-do" data-id="${x.id}" data-i="${i}" data-k="${k}" data-h="${hateC ? 1 : 0}"><b>${ic}</b> ${esc(tr(n))}${L.length ? `<small>${esc(L[0])}</small>` : ''}</button>`).join('')}</div>` : ''}</div></div>`; }
 function socPostHtml(x) {
   if (x.a && x.a.me && x.w2 !== absWk()) { const age = absWk() - (x.w0 == null ? (x.w0 = absWk()) : x.w0); if (age > 0 && age < 6) x.lk = Math.round(x.lk * (1 + .18 / age)); x.w2 = absWk(); }
-  if (x.a && !x.a.me && !x.fx1) { x.fx1 = 1; const fl = socLikeBase(x.a, soc(), !!x.hate) * .6; if ((x.lk || 0) < fl) x.lk = Math.round(fl * (1 + rnd() * .8)); }
+  if (x.a && !x.a.me && !x.fx2) { x.fx1 = x.fx2 = 1; const fl = socLikeBase(x.a, soc(), !!x.hate) * .6; if ((x.lk || 0) < fl) x.lk = Math.round(fl * (1 + rnd() * .8)); }
   x.cm.forEach(c => { if (c.lk == null) c.lk = ri(0, Math.max(3, Math.round(x.lk * .06))); });
   const open = SOCX.open[x.id], n = x.cm.length, shown = open ? x.cm : x.cm.slice(0, 2), tot = Math.round(x.lk * .08) + n;
   const cm = shown.map((c, i) => socCmHtml(x, c, i)).join('') + (n > 2 ? `<button type="button" class="sc-more" data-act="soc-cmore" data-id="${x.id}">${open ? tr('Mostrar menos') : tr('Ver todos os comentários') + ' (' + n + ')'}</button>` : '');
@@ -12198,7 +12201,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 300). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 301). Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -13192,7 +13195,7 @@ function socHash(s) { return Math.abs([...String(s || '')].reduce((a, ch) => (a 
 function socAllPosts() { const S = soc(); return S.posts.concat(S.arch || []); }
 function socAccKind(n) { if (!n) return { k: 'fan' }; const S = soc(); if (n === socMeName()) return { k: 'me' }; const key = Object.keys(SOC_ACC).find(k => SOC_ACC[k].n === n); if (key) return { k: 'media', key };
   const nm = String(n).replace(/ Oficial$/, ''), cid = Object.keys(G.clubs).find(i => G.clubs[i].name === nm); if (cid) return { k: 'club', cid };
-  const pl = Object.values(G.players || {}).find(p => p && !p.retired && (shortName(p) === n || p.name === n)); if (pl) return { k: 'player', p: pl }; return { k: 'fan' }; }
+  const pl = Object.values(G.players || {}).find(p => p && !p.retired && (shortName(p) === n || p.name === n || fullName(p) === n)); if (pl) return { k: 'player', p: pl }; return { k: 'fan' }; }
 function socFollows() { const S = soc(); return S.fw || (S.fw = []); }
 function socProfile(n) {
   if (!rxEvOn('soc2')) return; SOCPF.n = n; const S = soc(), K = socAccKind(n), h = socHash(n), T = s => tr(s);

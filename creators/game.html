@@ -1866,7 +1866,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=298;
+const RX_BUILD=299;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -4540,7 +4540,8 @@ const TAT_D = [
 ];
 const TAT_INK = [['Preta', '#1b2350', '#5b6bc4'], ['Vermelha', '#7d1a24', '#e0606c'], ['Verde', '#1d5a3a', '#5cc08a'], ['Roxa', '#4a2a6a', '#a77ad8']];
 const TATP = new Map();
-function tkOn() { return typeof rxEvOn === 'function' && rxEvOn('tat21'); }
+const TAT_ON = false; /* tatuagens guardadas para depois: mude para true e devolva o evento tat21 no RXEV */
+function tkOn() { return TAT_ON && typeof rxEvOn === 'function' && rxEvOn('tat21'); }
 function tkInk(skin, c) { const I = TAT_INK[c | 0] || TAT_INK[0], m = /^#([0-9a-f]{6})$/i.exec(skin || ''); if (!m) return I[1]; const v = parseInt(m[1], 16), l = ((v >> 16) & 255) * .3 + ((v >> 8) & 255) * .59 + (v & 255) * .11; return l < 95 ? I[2] : I[1]; }
 function tkDraw(ctx, d, size, ink) {
   const D = TAT_D[d | 0] || TAT_D[0], k = size / 100; ctx.save(); ctx.scale(k, k); ctx.translate(-50, -50); ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -4978,7 +4979,6 @@ const RXEV = [
   { k: 'face06', d: '2027-01-06', t: 'Novos olhos, bocas e sobrancelhas', it: ['8 olhos novos: pequenos, sonolentos, bravos, tristes, redondos, sorrindo, piscando e com cílios', '8 bocas novas: sorriso de lado, com dentes, surpresa, língua de fora, dentes cerrados, beicinho, mordendo o lábio e gritando', '8 sobrancelhas novas: retas e grossas, franzidas, uma levantada, tristes, altas e finas, unidas, com corte e espessas arqueadas', 'Escolha no Meu jogador e na Barbearia'] },
   { k: 'beard14', d: '2027-01-14', t: 'Novas barbas e bigodes', it: ['8 barbas novas, de lenhador à pera larga e costeletas', '6 bigodes novos: fino, grosso, de pontas, de guidão, caído e com mosca', 'Escolha no Meu jogador e na Barbearia'] },
   { k: 'gear07', d: '2027-01-07', t: 'Novas meias, chuteiras e acessórios', it: ['8 meias novas: pretas, brancas, com fita, listradas, amarelas e na cor do calção', '10 chuteiras novas: verde neon, laranja, amarela, vermelha, roxa, ciano, grafite, bronze, verde escuro e vinho', '6 acessórios novos: tiaras, faixas, touca térmica e curativo no nariz', 'Escolha no Meu jogador e na Barbearia'] },
-  { k: 'tat21', d: '2027-01-21', t: 'Tatuagens', it: ['13 desenhos: estrela, coração, coroa, raio, cruz, lágrima, bola, asa, flor, âncora, tribal, FÉ e 10', 'Coloque no rosto ou nos braços, mova, gire e mude o tamanho e a cor', 'Até 4 tatuagens por jogador, no Meu jogador'] },
   { k: 'drb2', d: '2027-01-19', t: 'Nova tela de dribles', it: ['Veja cada drible feito pelo seu jogador, como na partida', 'Escolha os 4 dribles em uso com um toque', 'Libere os novos com Coins'] },
 ];
 function rxEvT(d, endOfDay) { return Date.parse(d + (endOfDay ? 'T23:59:59-03:00' : 'T00:00:00-03:00')); }
@@ -12186,7 +12186,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 298. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 299. Escudos, Data Pack e nomes de jogadores por Champholics (uso autorizado no jogo). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Dados reais:</b> nomes de clubes, seleções e composição das ligas (base 2025/26 na Europa e 2026 no Brasil; Série C aproximada). Clubes de países sem liga simulada (Ajax, Boca Juniors etc.) aparecem só na Champions League e na Libertadores, com força estimada. Formatos simplificados: 32 clubes em 8 grupos e mata-mata com ida e volta; Copa do Mundo de 48 seleções a cada 4 anos (2030, 2034…), sem eliminatórias.<br><b style="color:var(--fg)">Fictício:</b> todos os atletas, atributos, distintivos e uniformes, gerados pelo jogo.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p class="mut">Ligas: Brasileirão A, B e C; Inglaterra (Premier League, Championship, League One); Espanha (La Liga, LaLiga Hypermotion, Primera Federación); Itália, Alemanha, França, Portugal, Holanda e Bélgica (1ª a 3ª divisão); Süper Lig, Liga Profesional (Argentina), MLS e Saudi Pro League. Copas: Champions League, Libertadores, Copa Sul-Americana, Champions da Ásia, Copa Concacaf, Copa Intercontinental, Mundial de Clubes e Copa do Mundo. Divisões de acesso com composição aproximada.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

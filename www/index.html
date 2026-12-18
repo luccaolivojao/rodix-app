@@ -1621,7 +1621,7 @@ const BUILTIN_PACKS = [];
 let PACKS = [], PACK_ON = '', PKLOGO = {};
 const REAL_PLAYERS = {};
 function realMerge(b) { const hit = new Set(); for (const c of b.clubs) { const k = c.match + '|' + c.lg; if (REAL_PLAYERS[k]) { c.players = REAL_PLAYERS[k]; hit.add(k); } } for (const k in REAL_PLAYERS) if (!hit.has(k)) { const [m, lg] = k.split('|'); b.clubs.push({ match: m, lg, players: REAL_PLAYERS[k] }); } }
-function packsLoad() { try { PACKS = JSON.parse(localStorage.getItem('rodix-packs') || '[]'); PACK_ON = localStorage.getItem('rodix-pack-on') || ''; } catch (e) { PACKS = []; PACK_ON = ''; } PACKS = PACKS.filter(p => !String(p.id).startsWith('bi-')); BUILTIN_PACKS.forEach(b => { try { if (!b.rm) { realMerge(b); b.rm = 1; } const c = packClean(b); c.id = 'bi-' + String(b.id || b.name).replace(/\W/g, ''); c.bi = 1; PACKS.unshift(c); } catch (e) { } }); if (!PACK_ON && BUILTIN_PACKS.length && localStorage.getItem('rodix-pack-on') === null) PACK_ON = PACKS[0].id; PKLOGO = {}; PACKS.forEach(p => p.clubs.forEach(c => { if (c.logo) PKLOGO[p.id + '|' + c.match + (c.lg ? '@' + c.lg : '')] = c.logo; })); }
+function packsLoad() { PACKS = []; PACK_ON = ''; return; try { PACKS = JSON.parse(localStorage.getItem('rodix-packs') || '[]'); PACK_ON = localStorage.getItem('rodix-pack-on') || ''; } catch (e) { PACKS = []; PACK_ON = ''; } PACKS = PACKS.filter(p => !String(p.id).startsWith('bi-')); BUILTIN_PACKS.forEach(b => { try { if (!b.rm) { realMerge(b); b.rm = 1; } const c = packClean(b); c.id = 'bi-' + String(b.id || b.name).replace(/\W/g, ''); c.bi = 1; PACKS.unshift(c); } catch (e) { } }); if (!PACK_ON && BUILTIN_PACKS.length && localStorage.getItem('rodix-pack-on') === null) PACK_ON = PACKS[0].id; PKLOGO = {}; PACKS.forEach(p => p.clubs.forEach(c => { if (c.logo) PKLOGO[p.id + '|' + c.match + (c.lg ? '@' + c.lg : '')] = c.logo; })); }
 function packsSave() { try { localStorage.setItem('rodix-packs', JSON.stringify(PACKS.filter(p => !p.bi))); localStorage.setItem('rodix-pack-on', PACK_ON); return true; } catch (e) { return false; } }
 function packClean(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.clubs) || !raw.clubs.length) throw new Error('Arquivo inválido: faltou a lista "clubs".');
@@ -1669,7 +1669,7 @@ function packTemplate() {
 }
 function dlText(name, txt) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 packsLoad();
-function packCard() {
+function packCard() { return '';
   const rows = PACKS.map(p => `<div class="row" style="align-items:center;gap:8px"><div style="flex:1"><b>${esc(p.name)}</b> <span class="mut">${p.clubs.length} clubes${p.author ? ' · ' + esc(p.author) : ''}</span></div><button class="btn ${PACK_ON === p.id ? 'pri' : ''}" data-act="pack-use" data-id="${p.id}">${PACK_ON === p.id ? 'Ativo' : 'Usar'}</button>${p.bi ? '' : `<button class="btn" data-act="pack-del" data-id="${p.id}">Remover</button>`}</div>`).join('') || '<p class="mut" style="margin:0">Nenhum pack instalado.</p>';
   return `<div class="card stack" data-st="d"><span class="lbl">Data Packs</span><p class="mut" style="margin:0">O jogo vem só com clubes, ligas e jogadores fictícios. Um Data Pack é um arquivo .json que troca nomes, escudos, cores e jogadores dos clubes pelos que você preferir; baixe a lista de todos os clubes para montar o seu. Você é responsável pelo conteúdo que importar. O pack ativo vale para <b>novas carreiras</b>.</p>${rows}<div class="row"><button class="btn" data-act="pack-import">Importar pack</button><button class="btn" data-act="pack-tpl">Baixar modelo</button><button class="btn" data-act="pack-tpl-all">Lista de todos os clubes</button>${PACK_ON ? '<button class="btn" data-act="pack-use" data-id="">Desativar</button>' : ''}</div><input type="file" id="pack-file" accept=".json,application/json" hidden></div>`;
 }
@@ -5023,7 +5023,7 @@ const RXEV = [
   { k: 'drb2', d: '2027-01-19', t: 'Nova tela de dribles', it: ['Veja cada drible feito pelo seu jogador, como na partida', 'Escolha os 4 dribles em uso com um toque', 'Libere os novos com Coins'] },
 ];
 function rxEvT(d, endOfDay) { return Date.parse(d + (endOfDay ? 'T23:59:59-03:00' : 'T00:00:00-03:00')); }
-function creCodeOn() { try { return !!(CFG && CFG.creCode && typeof CREATOR !== 'undefined' && CREATOR); } catch (e) { return false; } }
+function creCodeOn() { return false; try { return !!(CFG && CFG.creCode && typeof CREATOR !== 'undefined' && CREATOR); } catch (e) { return false; } }
 function rxEvOn(k) { const e = RXEV.find(x => x.k === k); if (!e) return false; if ((typeof CREATOR !== 'undefined' && CREATOR) || creCodeOn()) return true; const now = Date.now(); return now >= rxEvT(e.d) && (!e.end || now <= rxEvT(e.end, true)); }
 
 /* ---------- Sorteio da Copa das Nações (evento de 11/jan) ---------- */
@@ -12249,7 +12249,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 304). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos. Você pode importar um Data Pack próprio em Configurações.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.3 (build 305). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -13001,7 +13001,7 @@ function openExport() {
 { const _rs = renderSettings; renderSettings = function () { _rs(); try { creCard(); } catch (e) { } try { const r = $('#settings-root'); if (r) r.insertAdjacentHTML('beforeend', `<div class="card stack" data-st="d"><span class="lbl">${tr('Tutoriais')}</span><p class="mut" style="margin:0;font-size:13px">${tr('Mostra de novo os tutoriais da central, dos controles e do modo técnico, e o treino guiado no fim.')}</p><button class="btn sm" data-act="tut-reset">${tr('Rever tutoriais')}</button></div>`); } catch (e) { } try { if (rxEvOn('galctl')) stV2(); } catch (e) { } }; }
 /* código de criador: só no iPhone, campo visível; libera antes da data as novidades gratuitas dos eventos e o selo Creator. Não dá moedas nem conteúdo pago. */
 const CRE_CODES = ['RODIXCREATOR'];
-function creCard() { if (typeof CREATOR === 'undefined' || !CREATOR) return; const r = $('#settings-root'); if (!r) return; const on = !!CFG.creCode, T = s => tr(s);
+function creCard() { return; if (typeof CREATOR === 'undefined' || !CREATOR) return; const r = $('#settings-root'); if (!r) return; const on = !!CFG.creCode, T = s => tr(s);
   r.insertAdjacentHTML('beforeend', `<div class="card stack" data-st="d"><span class="lbl">${T('Código de criador')}</span><p class="mut" style="margin:0;font-size:13px">${T('Para criadores de conteúdo parceiros do Rodix. O código libera antes da data as novidades dos eventos e o selo Creator no Rodix Social. Não dá Coins nem libera itens pagos.')}</p>
     ${on ? `<div class="row" style="gap:10px;align-items:center"><span class="chip" style="background:#2ecc71;color:#111">✓ ${T('Criador ativado')}</span><button class="btn sm" data-act="cre-off">${T('Desativar')}</button></div>` : `<div class="row" style="gap:8px"><input id="cre-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${T('Digite o código')}" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn pri sm" data-act="cre-on">${T('Ativar')}</button></div>`}</div>`); }
 const G2 = { i: 0, all: [] };

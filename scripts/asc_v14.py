@@ -40,7 +40,7 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.19'; MINB=114  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
+VS='1.3.20'; MINB=116  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
 WN='Melhorias e correções.'
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))

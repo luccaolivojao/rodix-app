@@ -1550,6 +1550,7 @@ function apply2027() {
 function revert2027() { const O = LEAGUE_DEFS.__orig; if (!O) return; LEAGUE_DEFS.forEach((l, i) => { l.clubs = O[i].clubs; l.zones = O[i].zones; l.up = O[i].up; l.down = O[i].down; }); LEAGUE_DEFS.__y2027 = false; }
 const DATA_YEAR = () => CFG.data2027 ? 2027 : 2026;
 const LDEF = Object.fromEntries(LEAGUE_DEFS.map(l => [l.id, l]));
+{ const _i = LEAGUE_DEFS.findIndex(l => l.id === 'BRA5'); if (_i >= 0) LEAGUE_DEFS.splice(_i, 1); } /* Clubes Alternativos removida dos mundos novos; LDEF.BRA5 fica para saves antigos */
 const INTL_WEEKS = [8, 18, 28];
 const WINTER_WINDOW = [17, 20];
 
@@ -1875,7 +1876,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=305;
+const RX_BUILD=306;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -12250,7 +12251,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 305. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 306. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();

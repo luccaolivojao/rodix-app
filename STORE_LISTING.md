@@ -28,7 +28,7 @@ Curta: Construa sua lenda: transferências, Champions League e Copa do Mundo.
 Longa: Comece como uma promessa desconhecida e escreva sua própria carreira. Jogue partidas em tempo real, evolua seu jogador, mude de clube e dispute os maiores títulos: Champions League, Mundial de Clubes e Copa do Mundo, ou defenda a sua seleção. Funciona offline. Sem anúncios. Versão Alpha. Disponível em novembro de 2026.
 
 ## Formulários
-- Anúncios: não. Compras: não. Coleta de dados: nenhuma (progresso salvo só no aparelho).
+- Anúncios: não. Compras: não. Coleta de dados (1.4): conta opcional da Central da Comunidade (e-mail, apelido, conteúdo publicado). Ver docs/PRIVACIDADE_COMUNIDADE.md.
 - Classificação etária: pergunte-se no questionário; futebol sem violência/apostas = baixa.
 - Política de privacidade: precisa de uma URL pública (posso gerar a página).
 - Contato de suporte: e-mail seu.

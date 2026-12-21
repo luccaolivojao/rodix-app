@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Testa a Central da Comunidade no Chromium com um Firebase de mentira e confere cada escrita nas regras reais.
+Uso: npm i --no-save targaryen && python3 tools/test_community.py"""
+import os,json,time,threading,functools,http.server,subprocess,urllib.parse,copy,sys
+from playwright.sync_api import sync_playwright
+root=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(root)
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=root)); threading.Thread(target=srv.serve_forever,daemon=True).start()
+URL=f'http://127.0.0.1:{srv.server_port}/www/index.html'
+db={}; users={}; log=[]; fails=[]
+def check(n,c,extra=''):
+    print(('OK   ' if c else 'FALHA'),n,extra)
+    if not c: fails.append(n)
+def get(path):
+    v=db
+    for k in path.split('/'): v=v.get(k) if isinstance(v,dict) else None
+    return v
+def put(path,val):
+    ks=path.split('/'); v=db
+    for k in ks[:-1]: v=v.setdefault(k,{})
+    if val is None: v.pop(ks[-1],None)
+    else: v[ks[-1]]=val
+def resolve(path,val):
+    if isinstance(val,dict):
+        if '.sv' in val: return int(time.time()*1000) if val['.sv']=='timestamp' else (get(path) or 0)+val['.sv']['increment']
+        return {k:resolve(path+'/'+k,x) for k,x in val.items()}
+    return val
+def fb(route):
+    r=route.request; u=urllib.parse.urlparse(r.url); q=urllib.parse.parse_qs(u.query)
+    H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'}
+    if r.method=='OPTIONS': return route.fulfill(status=204,headers=H)
+    def out(o,s=200): route.fulfill(status=s,headers=H,content_type='application/json',body=json.dumps(o))
+    if 'securetoken' in u.netloc:
+        uid=urllib.parse.parse_qs(r.post_data)['refresh_token'][0]; return out({'id_token':uid,'refresh_token':uid,'expires_in':'3600'})
+    if 'identitytoolkit' in u.netloc:
+        op=u.path.split(':')[1]; b=json.loads(r.post_data or '{}')
+        if op=='signUp':
+            uid=(b.get('email') or 'anon%d'%len(users)).split('@')[0]
+            if uid in users: return out({'error':{'message':'EMAIL_EXISTS'}},400)
+            users[uid]={'email':b.get('email'),'pw':b.get('password'),'ok':False}; return out({'localId':uid,'idToken':uid,'refreshToken':uid,'email':b.get('email')})
+        if op=='signInWithPassword':
+            uid=b['email'].split('@')[0]
+            if users.get(uid,{}).get('pw')!=b['password']: return out({'error':{'message':'INVALID_LOGIN_CREDENTIALS'}},400)
+            return out({'localId':uid,'idToken':uid,'refreshToken':uid,'email':b['email']})
+        if op=='lookup': return out({'users':[{'emailVerified':users[b['idToken']]['ok']}]})
+        if op=='delete': users.pop(b['idToken']); return out({})
+        return out({})
+    path=u.path.strip('/')[:-5].strip('/'); who=q.get('auth',[None])[0]
+    if r.method=='GET': return out(get(path) if path else db)
+    body=json.loads(r.post_data); before=copy.deepcopy(db)
+    if any(k.split('/')[1] in ('dl','rate','report') and get(k) is not None for k in body): return out({'error':'Permission denied'},401)  # marca já existe
+    log.append({'uid':who,'verified':bool(users.get(who,{}).get('ok')),'data':before,'patch':body})
+    for k,v in {k:resolve(k,v) for k,v in body.items()}.items(): put(k,v)
+    out(body)
+def quiet(pg):
+    pg.evaluate("document.querySelectorAll('#dp-news').forEach(e=>e.remove());document.getElementById('modal').hidden=true")
+with sync_playwright() as p:
+    br=p.chromium.launch(); errs=[]
+    def newpg():
+        cx=br.new_context(viewport={'width':915,'height':412},locale='pt-BR'); 
+        for pat in ['**/*identitytoolkit.googleapis.com/**','**/*securetoken.googleapis.com/**','**/*firebaseio.com/**']: cx.route(pat,fb)
+        pg=cx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(5000); quiet(pg); return pg
+    a=newpg()
+    check('banner de primeiros criadores', 'PRIMEIROS CRIADORES' in a.inner_text('#dp-banner')); a.screenshot(path='/tmp/c_menu.png')
+    a.click('#dp-banner [data-dpc="open"]'); a.wait_for_timeout(600)
+    check('comunidade vazia', 'A comunidade começa com você' in a.inner_text('#dp-root') and a.locator('#dp-root [data-dpc="view"]').count()==0); a.screenshot(path='/tmp/c_empty.png')
+    # criar no editor e publicar
+    a.click('#dpc-list [data-dpc="create"]'); a.wait_for_timeout(800); quiet(a)
+    a.fill('#ed-name','Clube do Teste'); a.locator('#ed-name').dispatch_event('change')
+    a.click('[data-dp="ed-draft"]'); a.wait_for_timeout(800)
+    check('rascunho salvo sem ativar', a.evaluate("DP.list().length==1 && !DP.list()[0].on"))
+    a.click('[data-dp="ed-publish"]'); a.wait_for_timeout(800)
+    check('pede login para publicar', a.locator('#dpc-email').count()==1)
+    a.fill('#dpc-email','ana@x.com'); a.fill('#dpc-pass','segredo1'); a.click('[data-dpc="signup"]'); a.wait_for_timeout(300)
+    check('exige aceitar as regras', 'ana' not in users); a.click('#modal [data-dpc="close"]')
+    a.check('#dpc-terms'); a.click('[data-dpc="signup"]'); a.wait_for_timeout(900); a.click('#modal [data-dpc="close"]')
+    a.click('[data-dpc="verified"]'); a.wait_for_timeout(500); check('sem confirmar e-mail não passa', a.locator('#dpc-pack').count()==0); a.click('#modal [data-dpc="close"]')
+    users['ana']['ok']=True; a.click('[data-dpc="verified"]'); a.wait_for_timeout(900)
+    check('formulário de publicação', a.locator('#dpc-pack').count()==1)
+    a.fill('#dpc-nick','Ana'); a.fill('#dpc-name','Pacote da Ana'); a.fill('#dpc-desc','Clubes novos')
+    a.click('[data-dpc="publish"]'); a.wait_for_timeout(500); check('exige autorização', not get('dp/pub')); a.click('#modal [data-dpc="close"]')
+    a.check('#dpc-auth'); a.fill('#dpc-desc','veja www.site.com'); a.click('[data-dpc="publish"]'); a.wait_for_timeout(500); check('bloqueia link', not get('dp/pub')); a.click('#modal [data-dpc="close"]')
+    a.fill('#dpc-desc','porra'); a.click('[data-dpc="publish"]'); a.wait_for_timeout(500); check('bloqueia palavrão', not get('dp/pub')); a.click('#modal [data-dpc="close"]')
+    a.fill('#dpc-desc','Clubes novos'); a.set_input_files('#dpc-img','www/apple-touch-icon.png') if os.path.exists('www/apple-touch-icon.png') else None; a.wait_for_timeout(500)
+    a.screenshot(path='/tmp/c_form.png')
+    a.click('[data-dpc="publish"]'); a.wait_for_timeout(2000)
+    pubs=get('dp/pub') or {}; check('publicado', len(pubs)==1 and get('dp/meta/first') is True)
+    pid=list(pubs)[0]; quiet(a); a.screenshot(path='/tmp/c_view.png')
+    a.fill('body','') if False else None
+    a.click('[data-dpc="update"]'); a.wait_for_timeout(900); a.fill('#dpc-ver','2'); a.check('#dpc-auth'); a.click('[data-dpc="publish"]'); a.wait_for_timeout(2000); quiet(a)
+    check('atualização', get('dp/pub/'+pid+'/ver')=='2')
+    # outro jogador
+    b=newpg()
+    check('banner some depois da 1ª publicação', 'PRIMEIROS' not in b.inner_text('#dp-banner'))
+    b.click('#dp-banner [data-dpc="open"]'); b.wait_for_timeout(900)
+    check('lista mostra o pacote', 'Pacote da Ana' in b.inner_text('#dpc-list')); b.screenshot(path='/tmp/c_list.png')
+    b.fill('#dpc-q','nada disso'); check('busca filtra', 'Pacote da Ana' not in b.inner_text('#dpc-list')); b.fill('#dpc-q','ana')
+    b.click('[data-dpc="view"]'); b.wait_for_timeout(300); b.click('[data-dpc="get"]'); b.wait_for_timeout(1500); quiet(b)
+    check('baixou sem conta e contou', b.evaluate("DP.list().length==1 && !DP.list()[0].on") and get('dp/pub/'+pid+'/dl')==1)
+    b.click('[data-dpc="apply"]'); b.wait_for_timeout(1200); b.click('#modal [data-dp="install-on"]'); b.wait_for_timeout(1200)
+    check('aplicar ativa o pacote', b.evaluate("DP.list().some(p=>p.on)") and get('dp/pub/'+pid+'/dl')==1); quiet(b)
+    b.evaluate("DPC.open()"); b.wait_for_timeout(900); b.click('[data-dpc="view"]')
+    b.click('[data-dpc="star"][data-n="4"]'); b.fill('#dpc-email','bia@x.com'); b.fill('#dpc-pass','segredo2'); b.check('#dpc-terms'); b.click('[data-dpc="signup"]'); b.wait_for_timeout(900); quiet(b)
+    users['bia']['ok']=True; b.click('[data-dpc="verified"]'); b.wait_for_timeout(900)
+    b.click('[data-dpc="star"][data-n="4"]'); b.wait_for_timeout(900)
+    check('nota 4', get('dp/pub/'+pid+'/rsum')==4 and get('dp/pub/'+pid+'/rn')==1)
+    b.click('[data-dpc="report"]'); b.click('#modal [data-dpc="report-ok"] >> nth=0'); b.wait_for_timeout(900); quiet(b)
+    check('denúncia', get('dp/pub/'+pid+'/rep')==1)
+    put('dp/pub/'+pid+'/rep',3); b.evaluate("DPC.open()"); b.wait_for_timeout(900)
+    check('3 denúncias escondem', 'Pacote da Ana' not in b.inner_text('#dpc-list'))
+    # dona exclui a conta
+    a.evaluate("DPC.open()"); a.wait_for_timeout(900); a.click('[data-dpc="account"]'); a.click('[data-dpc="delacc"]'); a.click('#modal [data-dpc="delacc-ok"]'); a.wait_for_timeout(2000)
+    check('excluir conta apaga publicações', not get('dp/pub') and not get('dp/file') and 'ana' not in users)
+    # offline
+    c=br.new_context(viewport={'width':915,'height':412},locale='pt-BR'); c.route('**/*firebaseio.com/**',lambda r:r.abort()); o=c.new_page(); o.on('pageerror',lambda e:errs.append(str(e))); o.goto(URL); o.wait_for_timeout(5000); quiet(o)
+    o.click('#dp-banner [data-dpc="open"]'); o.wait_for_timeout(900); check('sem internet avisa e não quebra', 'Sem conexão' in o.inner_text('#dp-root'))
+    check('sem erros de página', not errs, errs[:3])
+json.dump(log,open('/tmp/patches.json','w'))
+js=r"""const T=require(process.cwd()+'/node_modules/targaryen'),rules=require(process.cwd()+'/firebase/database.rules.json'),log=require('/tmp/patches.json');let bad=0;
+for(const x of log){for(const k in x.patch){const v=x.patch[k];if(v&&v['.sv']&&v['.sv'].increment!==undefined){let d=x.data;for(const q of k.split('/'))d=d&&d[q];x.patch[k]=(d||0)+v['.sv'].increment}}
+const auth=x.uid?{uid:x.uid,token:{email_verified:x.verified}}:null;const r=T.database(rules,x.data,Date.now()).as(auth).update('/',x.patch);
+if(!r.allowed){bad++;console.log('recusado',x.uid,Object.keys(x.patch),r.info.slice(-1500))}}console.log(log.length,bad)"""
+r=subprocess.run(['node','-e',js],capture_output=True,text=True); n=r.stdout.strip().split('\n')[-1] if r.stdout.strip() else ''
+check('escritas do app aceitas pelas regras reais', n.endswith(' 0'), n if n.endswith(' 0') else r.stdout[-3000:]+r.stderr[-1500:])
+print('falhas:',fails); sys.exit(1 if fails else 0)

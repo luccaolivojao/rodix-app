@@ -1,0 +1,37 @@
+// Testa as regras sem servidor (simulador targaryen). Uso: npm i --no-save targaryen && node firebase/test_rules.js
+const T = require('targaryen'); const rules = require('./database.rules.json');
+const now = Date.now(), ts = { '.sv': 'timestamp' };
+const ana = { uid: 'ana', email_verified: true, token: { email_verified: true } }, bia = { uid: 'bia', token: { email_verified: true } }, anon = { uid: 'x', token: {} };
+ana.token = { email_verified: true };
+const pub = o => Object.assign({ uid: 'ana', nick: 'Ana', name: 'Pacote', desc: '', cat: 'times', ver: '1', size: 100, up: ts, ok: true, dl: 0, rsum: 0, rn: 0, rep: 0 }, o);
+let fails = 0; const has = { dp: { pub: { p1: pub({ up: now - 1000 }) }, file: { p1: 'abc' }, cover: {} } };
+const db = d => T.database(rules, d, now);
+function check(name, res, want) { const ok = res.allowed === want; if (!ok) fails++; console.log(ok ? 'OK   ' : 'FALHA', name); if (!ok) console.log(res.info); }
+const up = (d, a, patch) => db(d).as(a).update('/', patch);
+const create = (who, id, extra) => ({ ['dp/pub/' + id]: pub(Object.assign({ uid: who }, extra)), ['dp/file/' + id]: 'UEs=', ['dp/last/' + who]: ts });
+check('publicar com conta verificada', up({}, ana, create('ana', 'p1')), true);
+check('sem login não publica', up({}, null, create('ana', 'p1')), false);
+check('anônimo não publica', up({}, anon, create('x', 'p1')), false);
+check('não publica em nome de outro', up({}, bia, create('ana', 'p1')), false);
+check('não nasce com downloads falsos', up({}, ana, create('ana', 'p1', { dl: 500 })), false);
+check('campo desconhecido é recusado', up({}, ana, create('ana', 'p1', { hack: 1 })), false);
+check('duas publicações em menos de 10 min', up({ dp: { last: { ana: now - 1000 } } }, ana, create('ana', 'p2')), false);
+check('outro não altera a publicação', up(has, bia, { 'dp/pub/p1/name': 'xx' }), false);
+check('outro não troca o arquivo', up(has, bia, { 'dp/file/p1': 'zzz' }), false);
+check('outro não apaga', up(has, bia, { 'dp/pub/p1': null, 'dp/file/p1': null }), false);
+check('dono apaga', up(has, ana, { 'dp/pub/p1': null, 'dp/file/p1': null }), true);
+check('dono não infla a própria nota', up(has, ana, { 'dp/pub/p1/rsum': 50 }), false);
+check('download conta 1', up(has, anon, { 'dp/dl/p1/x': true, 'dp/pub/p1/dl': 1 }), true);
+check('download não conta 100', up(has, anon, { 'dp/dl/p1/x': true, 'dp/pub/p1/dl': 100 }), false);
+check('contador sem marca', up(has, anon, { 'dp/pub/p1/dl': 1 }), false);
+check('avaliar 5 estrelas', up(has, bia, { 'dp/rate/p1/bia': 5, 'dp/pub/p1/rsum': 5, 'dp/pub/p1/rn': 1 }), true);
+check('nota 50 recusada', up(has, bia, { 'dp/rate/p1/bia': 50, 'dp/pub/p1/rsum': 50, 'dp/pub/p1/rn': 1 }), false);
+check('autor não avalia o próprio', up(has, ana, { 'dp/rate/p1/ana': 5, 'dp/pub/p1/rsum': 5, 'dp/pub/p1/rn': 1 }), false);
+check('denúncia conta 1', up(has, bia, { 'dp/report/p1/bia': 'spam', 'dp/pub/p1/rep': 1 }), true);
+check('denúncia dupla', up({ dp: { pub: { p1: pub({ up: now, rep: 1 }) }, report: { p1: { bia: 'a' } } } }, bia, { 'dp/report/p1/bia': 'b', 'dp/pub/p1/rep': 2 }), false);
+check('baixar pacote normal', db(has).as(null).read('dp/file/p1'), true);
+const hid = { dp: { pub: { p1: pub({ up: now, rep: 3 }) }, file: { p1: 'abc' } } };
+check('3 denúncias ocultam o arquivo', db(hid).as(bia).read('dp/file/p1'), false);
+check('ligas não existem mais', db({}).as(anon).write('ligas/abc', { a: 1 }), false);
+check('raiz continua fechada', db(has).as(ana).read('/'), false);
+console.log('falhas:', fails); process.exit(fails ? 1 : 0);

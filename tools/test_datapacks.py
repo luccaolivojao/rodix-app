@@ -21,7 +21,7 @@ def check(n,c,extra=''):
     if not c: fails.append(n)
 PARSE="async b=>{try{const p=await DP.parse(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));return 'ok'}catch(e){return e.message}}"
 with sync_playwright() as p:
-    br=p.chromium.launch(); cx=br.new_context(viewport={'width':915,'height':412},locale='pt-BR'); pg=cx.new_page(); errs=[]
+    br=p.chromium.launch(); cx=br.new_context(viewport={'width':915,'height':412},locale='pt-BR'); cx.route('**/*firebaseio.com/**',lambda r:r.abort()); pg=cx.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.clock.set_fixed_time('2026-12-22T12:00:00') 
     pg.goto(URL); pg.wait_for_timeout(5000)
@@ -89,8 +89,8 @@ with sync_playwright() as p:
     with pg.expect_download() as d: pg.click('[data-dp="ed-export"]')
     zz=zipfile.ZipFile(d.value.path()); check('exportação gera zip íntegro', zz.testzip() is None and 'manifest.json' in zz.namelist(), str(zz.namelist()))
     pg.click('[data-dp="leave"]'); pg.click('[data-dp="tut"]')
-    for i in range(5): pg.click('#modal-box .btn.pri')
-    check('tutorial com 6 passos', '6/6' in pg.inner_text('#modal-box')); pg.click('#modal-box [data-dp="close"]')
+    for i in range(6): pg.click("#modal-box .btn.pri")
+    check('tutorial com 7 passos', '7/7' in pg.inner_text('#modal-box')); pg.click('#modal-box [data-dp="close"]')
     pg.click('#dp-root [data-dp="mine"]')
     with pg.expect_download() as d2: pg.locator('[data-dp="share"]').first.click()
     check('compartilhar gera o arquivo', d2.value.suggested_filename.endswith('.zip'))

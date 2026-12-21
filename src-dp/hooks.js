@@ -4,9 +4,9 @@
   paintIcons(document.getElementById('s-menu'));
   /* aviso no menu principal */
   const grid = document.querySelector('#s-menu .tilegrid3');
-  grid.insertAdjacentHTML('beforebegin', '<button type="button" id="dp-banner" class="btn dark" data-dp="open" translate="no" style="width:100%;margin:6px 0;white-space:normal;font-size:13px"></button>');
-  const banner = () => { document.getElementById('dp-banner').textContent = T('📢 Crie seu próprio DataPack! Personalize seus times e compartilhe com os amigos.'); };
-  const sl = setLang; setLang = function (...a) { sl.apply(this, a); banner(); }; banner();
+  grid.insertAdjacentHTML('beforebegin', '<div id="dp-banner" translate="no" style="margin:6px 0"></div>');
+  const sl = setLang; setLang = function (...a) { sl.apply(this, a); DPC.banner(); };
+  setTimeout(() => DPC.refreshBanner(), 0);
   /* o save e o texto exportado levam sempre os dados originais */
   const put = Store.put.bind(Store);
   Store.put = function (o) {

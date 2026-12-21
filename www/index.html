@@ -12258,7 +12258,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.4 (build 310). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · versão 1.4 (build 311). Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -14367,6 +14367,111 @@ const DPT = {
 'Toque em Compartilhar para enviar o arquivo por um app de mensagens.':['Tap Share to send the file through a messaging app.','Toca Compartir para enviar el archivo por una app de mensajes.','Touchez Partager pour envoyer le fichier par messagerie.','Tippe auf Teilen, um die Datei per Messenger zu senden.','Dosyayı bir mesajlaşma uygulamasıyla göndermek için Paylaş\'a dokunun.'],
 'Quem receber usa Importar DataPack, confere a prévia e ativa.':['The receiver uses Import DataPack, checks the preview and enables it.','Quien lo reciba usa Importar DataPack, revisa y activa.','Le destinataire importe, vérifie l\'aperçu et active.','Der Empfänger importiert, prüft die Vorschau und aktiviert.','Alan kişi içe aktarır, önizler ve etkinleştirir.'],
 'Novidades 1.4':['What\'s new 1.4','Novedades 1.4','Nouveautés 1.4','Neu in 1.4','1.4 yenilikleri'],
+'Central da Comunidade':['Community Hub','Centro de la comunidad','Espace communauté','Community-Zentrale','Topluluk Merkezi'],
+'SEJA UM DOS PRIMEIROS CRIADORES!':['BE ONE OF THE FIRST CREATORS!','¡SÉ UNO DE LOS PRIMEROS CREADORES!','SOIS PARMI LES PREMIERS CRÉATEURS !','SEI UNTER DEN ERSTEN ERSTELLERN!','İLK İÇERİK ÜRETİCİLERİNDEN OL!'],
+'Crie, personalize e compartilhe seus próprios DataPacks com a comunidade Rodix Football!':['Create, customise and share your own DataPacks with the Rodix Football community!','¡Crea, personaliza y comparte tus DataPacks con la comunidad de Rodix Football!','Créez, personnalisez et partagez vos DataPacks avec la communauté Rodix Football !','Erstelle, gestalte und teile deine DataPacks mit der Rodix-Football-Community!','Kendi DataPack\'lerini oluştur, özelleştir ve Rodix Football topluluğuyla paylaş!'],
+'Explorar comunidade':['Explore community','Explorar comunidad','Explorer la communauté','Community entdecken','Topluluğu keşfet'],
+'A comunidade começa com você!':['The community starts with you!','¡La comunidad empieza contigo!','La communauté commence avec vous !','Die Community beginnt mit dir!','Topluluk seninle başlıyor!'],
+'Seja o primeiro a publicar um DataPack no Rodix Football.':['Be the first to publish a DataPack in Rodix Football.','Sé el primero en publicar un DataPack en Rodix Football.','Soyez le premier à publier un DataPack dans Rodix Football.','Veröffentliche als Erster ein DataPack in Rodix Football.','Rodix Football\'da ilk DataPack\'i sen yayınla.'],
+'Criar agora':['Create now','Crear ahora','Créer maintenant','Jetzt erstellen','Şimdi oluştur'],
+'Destaques da semana':['Weekly highlights','Destacados de la semana','Sélection de la semaine','Highlights der Woche','Haftanın öne çıkanları'],
+'Mais baixados':['Most downloaded','Más descargados','Les plus téléchargés','Meist geladen','En çok indirilen'],
+'Mais recentes':['Newest','Más recientes','Les plus récents','Neueste','En yeni'],
+'Mais bem avaliados':['Top rated','Mejor valorados','Les mieux notés','Am besten bewertet','En yüksek puanlı'],
+'Todas as criações':['All creations','Todas las creaciones','Toutes les créations','Alle Werke','Tüm çalışmalar'],
+'Minhas publicações':['My publications','Mis publicaciones','Mes publications','Meine Veröffentlichungen','Yayınlarım'],
+'Pesquisar por nome ou código':['Search by name or code','Buscar por nombre o código','Chercher par nom ou code','Nach Name oder Code suchen','Ad veya kodla ara'],
+'Categoria':['Category','Categoría','Catégorie','Kategorie','Kategori'],
+'País':['Country','País','Pays','Land','Ülke'],
+'Campeonato':['Competition','Competición','Compétition','Wettbewerb','Turnuva'],
+'Todos':['All','Todos','Tous','Alle','Tümü'],
+'Completo':['Complete','Completo','Complet','Komplett','Tam paket'],
+'Clubes e escudos':['Clubs and badges','Clubes y escudos','Clubs et écussons','Klubs und Wappen','Kulüpler ve armalar'],
+'Elencos':['Squads','Plantillas','Effectifs','Kader','Kadrolar'],
+'Uniformes':['Kits','Uniformes','Maillots','Trikots','Formalar'],
+'Entrar':['Sign in','Entrar','Se connecter','Anmelden','Giriş yap'],
+'Minha conta':['My account','Mi cuenta','Mon compte','Mein Konto','Hesabım'],
+'Regras e privacidade':['Rules and privacy','Reglas y privacidad','Règles et confidentialité','Regeln und Datenschutz','Kurallar ve gizlilik'],
+'Atualizar':['Refresh','Actualizar','Actualiser','Aktualisieren','Yenile'],
+'Carregando…':['Loading…','Cargando…','Chargement…','Wird geladen…','Yükleniyor…'],
+'Sem conexão. O que está no aparelho continua funcionando.':['No connection. Everything on your device still works.','Sin conexión. Lo que está en el aparato sigue funcionando.','Pas de connexion. Ce qui est sur l\'appareil fonctionne toujours.','Keine Verbindung. Alles auf dem Gerät funktioniert weiter.','Bağlantı yok. Cihazdakiler çalışmaya devam eder.'],
+'Tentar de novo':['Try again','Reintentar','Réessayer','Erneut versuchen','Tekrar dene'],
+'Nada encontrado aqui.':['Nothing found here.','No hay nada aquí.','Rien trouvé ici.','Hier nichts gefunden.','Burada bir şey yok.'],
+'Sem avaliações':['No ratings yet','Sin valoraciones','Pas encore de notes','Noch keine Bewertungen','Henüz puan yok'],
+'Página do pacote':['Pack page','Página del paquete','Page du pack','Paketseite','Paket sayfası'],
+'downloads':['downloads','descargas','téléchargements','Downloads','indirme'],
+'Atualizado em':['Updated','Actualizado el','Mis à jour le','Aktualisiert am','Güncellendi'],
+'Compatível com Rodix Football 1.4':['Compatible with Rodix Football 1.4','Compatible con Rodix Football 1.4','Compatible avec Rodix Football 1.4','Kompatibel mit Rodix Football 1.4','Rodix Football 1.4 ile uyumlu'],
+'Oculto por denúncias. Só você vê.':['Hidden after reports. Only you can see it.','Oculto por denuncias. Solo tú lo ves.','Masqué après signalements. Vous seul le voyez.','Nach Meldungen verborgen. Nur du siehst es.','Şikâyetler nedeniyle gizli. Yalnızca sen görürsün.'],
+'Baixar gratuitamente':['Download free','Descargar gratis','Télécharger gratuitement','Kostenlos laden','Ücretsiz indir'],
+'Aplicar':['Apply','Aplicar','Appliquer','Anwenden','Uygula'],
+'Atualizar publicação':['Update publication','Actualizar publicación','Mettre à jour la publication','Veröffentlichung aktualisieren','Yayını güncelle'],
+'Excluir publicação':['Delete publication','Eliminar publicación','Supprimer la publication','Veröffentlichung löschen','Yayını sil'],
+'Denunciar':['Report','Denunciar','Signaler','Melden','Şikâyet et'],
+'Ocultar criador':['Hide creator','Ocultar creador','Masquer le créateur','Ersteller ausblenden','Üreticiyi gizle'],
+'Sua nota':['Your rating','Tu nota','Votre note','Deine Note','Puanın'],
+'E-mail':['Email','Correo','E-mail','E-Mail','E-posta'],
+'Senha':['Password','Contraseña','Mot de passe','Passwort','Şifre'],
+'Li e aceito as regras e a privacidade da comunidade (para criar conta).':['I accept the community rules and privacy terms (to create an account).','Acepto las reglas y la privacidad de la comunidad (para crear cuenta).','J\'accepte les règles et la confidentialité de la communauté (pour créer un compte).','Ich akzeptiere Regeln und Datenschutz der Community (für ein Konto).','Topluluk kurallarını ve gizliliği kabul ediyorum (hesap açmak için).'],
+'Criar conta':['Create account','Crear cuenta','Créer un compte','Konto erstellen','Hesap aç'],
+'Esqueci a senha':['Forgot password','Olvidé la contraseña','Mot de passe oublié','Passwort vergessen','Şifremi unuttum'],
+'E-mail confirmado.':['Email confirmed.','Correo confirmado.','E-mail confirmé.','E-Mail bestätigt.','E-posta doğrulandı.'],
+'Confirme seu e-mail: abra o link que enviamos e toque em Já confirmei.':['Confirm your email: open the link we sent, then tap I\'ve confirmed.','Confirma tu correo: abre el enlace y toca Ya confirmé.','Confirmez votre e-mail : ouvrez le lien puis touchez J\'ai confirmé.','Bestätige deine E-Mail: Link öffnen, dann auf Bestätigt tippen.','E-postanı doğrula: bağlantıyı aç, sonra Doğruladım\'a dokun.'],
+'Já confirmei':['I\'ve confirmed','Ya confirmé','J\'ai confirmé','Bestätigt','Doğruladım'],
+'Reenviar e-mail':['Resend email','Reenviar correo','Renvoyer l\'e-mail','E-Mail erneut senden','E-postayı tekrar gönder'],
+'Sair':['Sign out','Salir','Se déconnecter','Abmelden','Çıkış yap'],
+'Excluir conta':['Delete account','Eliminar cuenta','Supprimer le compte','Konto löschen','Hesabı sil'],
+'Sua conta e todas as suas publicações serão apagadas. Não dá para desfazer.':['Your account and all your publications will be deleted. This cannot be undone.','Se borrarán tu cuenta y tus publicaciones. No se puede deshacer.','Votre compte et vos publications seront supprimés. Action irréversible.','Konto und alle Veröffentlichungen werden gelöscht. Nicht umkehrbar.','Hesabın ve tüm yayınların silinecek. Geri alınamaz.'],
+'Conta e publicações excluídas.':['Account and publications deleted.','Cuenta y publicaciones eliminadas.','Compte et publications supprimés.','Konto und Veröffentlichungen gelöscht.','Hesap ve yayınlar silindi.'],
+'Publicar':['Publish','Publicar','Publier','Veröffentlichen','Yayınla'],
+'Publicar na comunidade':['Publish to community','Publicar en la comunidad','Publier dans la communauté','In der Community veröffentlichen','Toplulukta yayınla'],
+'Salvar rascunho':['Save draft','Guardar borrador','Enregistrer le brouillon','Entwurf speichern','Taslağı kaydet'],
+'Rascunho salvo. Continue depois em Meus DataPacks.':['Draft saved. Continue later in My DataPacks.','Borrador guardado. Continúa en Mis DataPacks.','Brouillon enregistré. Reprenez dans Mes DataPacks.','Entwurf gespeichert. Weiter unter Meine DataPacks.','Taslak kaydedildi. DataPack\'lerim\'den devam et.'],
+'Crie um DataPack primeiro.':['Create a DataPack first.','Crea primero un DataPack.','Créez d\'abord un DataPack.','Erstelle zuerst ein DataPack.','Önce bir DataPack oluştur.'],
+'(nenhum)':['(none)','(ninguno)','(aucun)','(keine)','(yok)'],
+'Apelido do criador':['Creator nickname','Apodo del creador','Pseudo du créateur','Erstellername','Üretici takma adı'],
+'Versão':['Version','Versión','Version','Version','Sürüm'],
+'Imagem de capa':['Cover image','Imagen de portada','Image de couverture','Titelbild','Kapak görseli'],
+'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.':['I created this content or I am authorised to publish it.','Creé este contenido o tengo autorización para publicarlo.','J\'ai créé ce contenu ou j\'ai l\'autorisation de le publier.','Ich habe den Inhalt erstellt oder darf ihn veröffentlichen.','Bu içeriği ben oluşturdum veya yayınlama iznim var.'],
+'Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.':['Your nickname and pack are public. Your email is not shown.','Tu apodo y el paquete son públicos. Tu correo no aparece.','Votre pseudo et le pack sont publics. Votre e-mail reste caché.','Name und Paket sind öffentlich. Deine E-Mail nicht.','Takma adın ve paketin herkese açık. E-postan görünmez.'],
+'Confirme que você tem autorização para publicar este conteúdo.':['Confirm you are authorised to publish this content.','Confirma que tienes autorización para publicar.','Confirmez que vous avez l\'autorisation de publier.','Bestätige, dass du veröffentlichen darfst.','Yayınlama iznin olduğunu onayla.'],
+'Escolha um apelido de criador.':['Choose a creator nickname.','Elige un apodo.','Choisissez un pseudo.','Wähle einen Erstellernamen.','Bir takma ad seç.'],
+'Dê um nome ao pacote.':['Name your pack.','Pon nombre al paquete.','Donnez un nom au pack.','Gib dem Paket einen Namen.','Pakete bir ad ver.'],
+'O texto tem palavras ou contatos não permitidos.':['The text has words or contacts that are not allowed.','El texto tiene palabras o contactos no permitidos.','Le texte contient des mots ou contacts interdits.','Der Text enthält verbotene Wörter oder Kontakte.','Metinde izin verilmeyen sözcük veya iletişim var.'],
+'Um nome dentro do pacote não é permitido.':['A name inside the pack is not allowed.','Un nombre del paquete no está permitido.','Un nom dans le pack n\'est pas autorisé.','Ein Name im Paket ist nicht erlaubt.','Paketteki bir ada izin verilmiyor.'],
+'O pacote ainda não muda nada.':['The pack does not change anything yet.','El paquete aún no cambia nada.','Le pack ne modifie encore rien.','Das Paket ändert noch nichts.','Paket henüz bir şey değiştirmiyor.'],
+'Pacote grande demais para publicar (máximo 1 MB). Use imagens menores.':['Pack too large to publish (1 MB max). Use smaller images.','Paquete demasiado grande (máximo 1 MB). Usa imágenes menores.','Pack trop lourd (1 Mo max). Utilisez des images plus petites.','Paket zu groß (max. 1 MB). Nutze kleinere Bilder.','Paket çok büyük (en çok 1 MB). Daha küçük görseller kullan.'],
+'Publicação recusada. Espere 10 minutos entre publicações novas.':['Publication refused. Wait 10 minutes between new publications.','Publicación rechazada. Espera 10 minutos entre publicaciones.','Publication refusée. Attendez 10 minutes entre deux publications.','Abgelehnt. Warte 10 Minuten zwischen neuen Veröffentlichungen.','Reddedildi. Yeni yayınlar arasında 10 dakika bekle.'],
+'Publicado na comunidade!':['Published to the community!','¡Publicado en la comunidad!','Publié dans la communauté !','In der Community veröffentlicht!','Toplulukta yayınlandı!'],
+'Baixado. Está em Meus DataPacks.':['Downloaded. It is in My DataPacks.','Descargado. Está en Mis DataPacks.','Téléchargé. Il est dans Mes DataPacks.','Geladen. Unter Meine DataPacks.','İndirildi. DataPack\'lerim\'de.'],
+'Código do pacote':['Pack code','Código del paquete','Code du pack','Paketcode','Paket kodu'],
+'O pacote sai da comunidade. A cópia no seu aparelho continua.':['The pack leaves the community. Your local copy stays.','El paquete sale de la comunidad. Tu copia se queda.','Le pack quitte la communauté. Votre copie reste.','Das Paket wird entfernt. Deine Kopie bleibt.','Paket topluluktan kalkar. Cihazındaki kopya kalır.'],
+'Você não verá mais os pacotes deste criador.':['You will no longer see this creator\'s packs.','No verás más paquetes de este creador.','Vous ne verrez plus les packs de ce créateur.','Du siehst keine Pakete dieses Erstellers mehr.','Bu üreticinin paketlerini artık görmeyeceksin.'],
+'Você já avaliou este pacote.':['You already rated this pack.','Ya valoraste este paquete.','Vous avez déjà noté ce pack.','Du hast das Paket schon bewertet.','Bu paketi zaten puanladın.'],
+'Você já denunciou este pacote.':['You already reported this pack.','Ya denunciaste este paquete.','Vous avez déjà signalé ce pack.','Du hast das Paket schon gemeldet.','Bu paketi zaten şikâyet ettin.'],
+'Denúncia enviada. Obrigado.':['Report sent. Thank you.','Denuncia enviada. Gracias.','Signalement envoyé. Merci.','Meldung gesendet. Danke.','Şikâyet gönderildi. Teşekkürler.'],
+'Conteúdo ofensivo':['Offensive content','Contenido ofensivo','Contenu offensant','Anstößiger Inhalt','Rahatsız edici içerik'],
+'Usa material sem autorização':['Uses material without permission','Usa material sin permiso','Utilise du contenu sans autorisation','Nutzt Material ohne Erlaubnis','İzinsiz materyal kullanıyor'],
+'Arquivo com problema':['Broken file','Archivo con problemas','Fichier défectueux','Defekte Datei','Sorunlu dosya'],
+'Spam':['Spam','Spam','Spam','Spam','Spam'],
+'Este e-mail já tem conta. Toque em Entrar.':['This email already has an account. Tap Sign in.','Este correo ya tiene cuenta. Toca Entrar.','Cet e-mail a déjà un compte. Connectez-vous.','Diese E-Mail hat schon ein Konto. Bitte anmelden.','Bu e-postanın hesabı var. Giriş yap.'],
+'E-mail ou senha incorretos.':['Wrong email or password.','Correo o contraseña incorrectos.','E-mail ou mot de passe incorrect.','E-Mail oder Passwort falsch.','E-posta veya şifre yanlış.'],
+'A senha precisa de pelo menos 6 caracteres.':['The password needs at least 6 characters.','La contraseña necesita 6 caracteres.','Le mot de passe doit avoir 6 caractères.','Das Passwort braucht 6 Zeichen.','Şifre en az 6 karakter olmalı.'],
+'E-mail inválido.':['Invalid email.','Correo no válido.','E-mail invalide.','Ungültige E-Mail.','Geçersiz e-posta.'],
+'Muitas tentativas. Tente mais tarde.':['Too many attempts. Try later.','Demasiados intentos. Prueba más tarde.','Trop d\'essais. Réessayez plus tard.','Zu viele Versuche. Später erneut.','Çok fazla deneme. Sonra tekrar dene.'],
+'Entre de novo na conta e repita.':['Sign in again and retry.','Vuelve a entrar y repite.','Reconnectez-vous et réessayez.','Melde dich neu an und wiederhole.','Tekrar giriş yapıp yinele.'],
+'Não foi possível concluir. Tente de novo.':['It did not work. Try again.','No se pudo completar. Reintenta.','Échec. Réessayez.','Fehlgeschlagen. Erneut versuchen.','Tamamlanamadı. Tekrar dene.'],
+'Marque que você aceita as regras para criar a conta.':['Accept the rules to create the account.','Acepta las reglas para crear la cuenta.','Acceptez les règles pour créer le compte.','Akzeptiere die Regeln, um ein Konto zu erstellen.','Hesap açmak için kuralları kabul et.'],
+'Enviamos um link para o seu e-mail. Confirme para publicar.':['We emailed you a link. Confirm it to publish.','Te enviamos un enlace. Confírmalo para publicar.','Nous vous avons envoyé un lien. Confirmez pour publier.','Wir haben dir einen Link geschickt. Bestätige, um zu veröffentlichen.','E-postana bağlantı gönderdik. Yayınlamak için doğrula.'],
+'Se existir uma conta, o e-mail para trocar a senha foi enviado.':['If an account exists, a password email was sent.','Si existe la cuenta, enviamos el correo.','Si le compte existe, l\'e-mail a été envoyé.','Falls ein Konto existiert, wurde die E-Mail gesendet.','Hesap varsa şifre e-postası gönderildi.'],
+'E-mail reenviado.':['Email sent again.','Correo reenviado.','E-mail renvoyé.','E-Mail erneut gesendet.','E-posta tekrar gönderildi.'],
+'O e-mail ainda não foi confirmado.':['The email is not confirmed yet.','El correo aún no está confirmado.','L\'e-mail n\'est pas encore confirmé.','E-Mail noch nicht bestätigt.','E-posta henüz doğrulanmadı.'],
+'Publique só o que você criou ou tem autorização para usar.':['Publish only what you created or may use.','Publica solo lo que creaste o puedes usar.','Publiez seulement ce que vous avez créé ou pouvez utiliser.','Veröffentliche nur Eigenes oder Erlaubtes.','Yalnızca kendi yaptığını veya iznin olanı yayınla.'],
+'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.':['No insults, sexual content, hate, violence, links or contacts.','Sin insultos, sexo, odio, violencia, enlaces ni contactos.','Ni insultes, sexe, haine, violence, liens ou contacts.','Keine Beleidigungen, Sex, Hass, Gewalt, Links oder Kontakte.','Hakaret, cinsellik, nefret, şiddet, bağlantı veya iletişim yok.'],
+'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.':['Reports from three people hide a pack automatically.','Tres denuncias de personas distintas ocultan el paquete.','Trois signalements différents masquent le pack.','Drei Meldungen verschiedener Personen verbergen ein Paket.','Üç farklı kişinin şikâyeti paketi gizler.'],
+'Guardamos seu e-mail para o login, seu apelido e o que você publicar.':['We keep your email for sign-in, your nickname and what you publish.','Guardamos tu correo, tu apodo y lo que publiques.','Nous gardons votre e-mail, votre pseudo et vos publications.','Wir speichern E-Mail, Namen und Veröffentlichungen.','E-postanı, takma adını ve yayınlarını saklarız.'],
+'Para apagar tudo: Minha conta, Excluir conta.':['To erase everything: My account, Delete account.','Para borrar todo: Mi cuenta, Eliminar cuenta.','Pour tout effacer : Mon compte, Supprimer le compte.','Alles löschen: Mein Konto, Konto löschen.','Her şeyi silmek için: Hesabım, Hesabı sil.'],
+'Para publicar: toque em Publicar, entre na sua conta, preencha os dados e confirme a autorização.':['To publish: tap Publish, sign in, fill in the details and confirm authorisation.','Para publicar: toca Publicar, entra, rellena y confirma.','Pour publier : touchez Publier, connectez-vous, remplissez et confirmez.','Zum Veröffentlichen: tippen, anmelden, ausfüllen und bestätigen.','Yayınlamak için: Yayınla\'ya dokun, giriş yap, doldur ve onayla.'],
 };
 const DPL = ['en', 'es', 'fr', 'de', 'tr'];
 const T = s => { const i = DPL.indexOf(typeof LANG === 'string' ? LANG : 'pt'); return i < 0 || !DPT[s] ? s : DPT[s][i]; };
@@ -14603,7 +14708,7 @@ const DPUI = (() => {
   function home() {
     const n = DP.list().filter(p => p.on).length;
     const tile = (a, i, label, sub) => `<button type="button" class="tile" data-dp="${a}"><i>${ico(i, 30)}</i><span><b>${E(T(label))}</b><small>${E(sub || '')}</small></span></button>`;
-    page('DataPacks', 'menu', `<div class="tilegrid3">${tile('import', 'folder', 'Importar DataPack', '.zip')}${tile('mine', 'folder', 'Meus DataPacks', n + ' ' + T('ativo'))}${tile('create', 'shield', 'Criar DataPack')}${tile('export', 'folder', 'Exportar DataPack')}${tile('editor', 'shield', 'Editor de equipes')}${tile('how', 'ball', 'Como funciona?')}${tile('tut', 'ball', 'Tutorial')}${tile('demo', 'folder', 'Instalar pacote de demonstração')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">${B('restore', 'Restaurar dados originais')}${B('backups', 'Restaurar backup')}</div><input type="file" id="dp-file" accept=".zip,application/zip" hidden><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
+    page('DataPacks', 'menu', `<div class="tilegrid3">${tile('import', 'folder', 'Importar DataPack', '.zip')}${tile('mine', 'folder', 'Meus DataPacks', n + ' ' + T('ativo'))}${tile('create', 'shield', 'Criar DataPack')}${tile('export', 'folder', 'Exportar DataPack')}${tile('editor', 'shield', 'Editor de equipes')}<button type="button" class="tile" data-dpc="open"><i>${ico('ball', 30)}</i><span><b>${E(T('Central da Comunidade'))}</b><small></small></span></button>${tile('how', 'ball', 'Como funciona?')}${tile('tut', 'ball', 'Tutorial')}${tile('demo', 'folder', 'Instalar pacote de demonstração')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">${B('restore', 'Restaurar dados originais')}${B('backups', 'Restaurar backup')}</div><input type="file" id="dp-file" accept=".zip,application/zip" hidden><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
   }
   async function open() {
     await DP.ready; show('s-dp'); home();
@@ -14612,7 +14717,7 @@ const DPUI = (() => {
   function mine(mode) {
     const list = DP.list();
     page(T(mode === 'export' ? 'Exportar DataPack' : 'Meus DataPacks'), 'home', list.length ? list.map(p => { const s = DP.stats(p), m = p.manifest, cover = m.cover && p.images[m.cover];
-      return `<div class="card stack" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">${cover ? `<img src="${cover}" alt="" width="72" style="border-radius:8px">` : ico('folder', 34)}<div style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b> ${p.on ? `<span class="chip acc">${E(T('ativo'))}</span>` : ''}<div class="mut" style="font-size:13px">v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''} · ${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</div>${m.description ? `<div class="fine">${E(m.description)}</div>` : ''}</div></div><div class="row" style="flex-wrap:wrap;gap:8px">${mode === 'export' ? B('dl', 'Exportar DataPack', 'pri', `data-k="${p.key}"`) : (p.on ? B('off', 'Desativar', '', `data-k="${p.key}"`) : B('on', 'Ativar', 'pri', `data-k="${p.key}"`)) + B('edit', 'Editar', '', `data-k="${p.key}"`) + B('dl', 'Exportar DataPack', '', `data-k="${p.key}"`) + B('share', 'Compartilhar', '', `data-k="${p.key}"`) + B('del', 'Excluir', '', `data-k="${p.key}"`)}</div></div>`; }).join('') : `<p class="mut">${E(T('Nenhum DataPack instalado.'))}</p>`);
+      return `<div class="card stack" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">${cover ? `<img src="${cover}" alt="" width="72" style="border-radius:8px">` : ico('folder', 34)}<div style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b> ${p.on ? `<span class="chip acc">${E(T('ativo'))}</span>` : ''}<div class="mut" style="font-size:13px">v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''} · ${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</div>${m.description ? `<div class="fine">${E(m.description)}</div>` : ''}</div></div><div class="row" style="flex-wrap:wrap;gap:8px">${mode === 'export' ? B('dl', 'Exportar DataPack', 'pri', `data-k="${p.key}"`) : (p.on ? B('off', 'Desativar', '', `data-k="${p.key}"`) : B('on', 'Ativar', 'pri', `data-k="${p.key}"`)) + B('edit', 'Editar', '', `data-k="${p.key}"`) + B('dl', 'Exportar DataPack', '', `data-k="${p.key}"`) + B('share', 'Compartilhar', '', `data-k="${p.key}"`) + `<button type="button" class="btn" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + B('del', 'Excluir', '', `data-k="${p.key}"`)}</div></div>`; }).join('') : `<p class="mut">${E(T('Nenhum DataPack instalado.'))}</p>`);
   }
   const conflictHtml = list => list.length ? `<div class="card stack"><b>${E(T('Conflitos com pacotes ativos'))} (${list.length})</b>${list.slice(0, 8).map(c => `<div class="fine">${E(c.with)}: ${E(c.field)}</div>`).join('')}<div class="fine">${E(T('O pacote ativado por último terá prioridade.'))}</div></div>` : '';
   function preview(pk) {
@@ -14625,22 +14730,22 @@ const DPUI = (() => {
     const p = bar(); await new Promise(r => setTimeout(r, 30));
     try { preview(await DP.parse(buf, p)); } catch (e) { console.warn(e); modal(`<h2>DataPacks</h2><p>${E(errText(e))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`); }
   }
-  async function exportPack(pk) {
+  async function exportPack(pk, text) {
     const bytes = DP.toZip(pk), name = (pk.manifest.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'datapack') + '.zip';
     const P = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins;
     try {
       if (P && P.Filesystem && P.Share) { /* grava no cache do app e abre "compartilhar/salvar" do sistema: sem permissão de armazenamento */
         let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
-        const w = await P.Filesystem.writeFile({ path: name, data: btoa(bin), directory: 'CACHE' }); await P.Share.share({ title: name, files: [w.uri] });
+        const w = await P.Filesystem.writeFile({ path: name, data: btoa(bin), directory: 'CACHE' }); await P.Share.share({ title: name, text: typeof text === 'string' ? text : undefined, files: [w.uri] });
       } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
     } catch (e) { if (!/cancel/i.test(String(e && e.message))) say(false); }
   }
-  async function sharePack(pk) {
+  async function sharePack(pk, text) {
     const native = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
-    if (!native && navigator.canShare) { const f = new File([DP.toZip(pk)], 'datapack.zip', { type: 'application/zip' }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { } return; } }
-    return exportPack(pk); /* no app, exportar já abre a folha de compartilhamento do sistema */
+    if (!native && navigator.canShare) { const f = new File([DP.toZip(pk)], 'datapack.zip', { type: 'application/zip' }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: typeof text === 'string' ? text : undefined }); } catch (e) { } return; } }
+    return exportPack(pk, text); /* no app, exportar já abre a folha de compartilhamento do sistema */
   }
-  const TUT = ['Toque em Criar DataPack e escolha a liga e o clube.', 'Mude nome, sigla, cores, uniformes e estádio. Para o escudo, escolha uma imagem da galeria.', 'Nas abas Jogadores e Campeonatos, edite nomes, transferências e logotipos.', 'Toque em Salvar. O pacote fica ativo e aparece em Meus DataPacks.', 'Toque em Compartilhar para enviar o arquivo por um app de mensagens.', 'Quem receber usa Importar DataPack, confere a prévia e ativa.'];
+  const TUT = ['Toque em Criar DataPack e escolha a liga e o clube.', 'Mude nome, sigla, cores, uniformes e estádio. Para o escudo, escolha uma imagem da galeria.', 'Nas abas Jogadores e Campeonatos, edite nomes, transferências e logotipos.', 'Toque em Salvar. O pacote fica ativo e aparece em Meus DataPacks.', 'Toque em Compartilhar para enviar o arquivo por um app de mensagens.', 'Quem receber usa Importar DataPack, confere a prévia e ativa.', 'Para publicar: toque em Publicar, entre na sua conta, preencha os dados e confirme a autorização.'];
   const tutorial = i => modal(`<span class="lbl">${E(T('Tutorial'))} · ${i + 1}/${TUT.length}</span><p style="font-size:1.1em">${E(T(TUT[i]))}</p><div class="row" style="gap:8px">${i ? B('tstep', 'Voltar', '', `data-k="${i - 1}"`) : ''}${i < TUT.length - 1 ? B('tstep', 'Próximo', 'pri', `data-k="${i + 1}"`) : B('close', 'Entendi', 'pri')}</div>`);
   /* ---- editor ---- */
   function templateWorld() {
@@ -14680,7 +14785,7 @@ const DPUI = (() => {
       const logo = x.logo ? draft.images[x.logo] : DP.logo(ed.comp);
       body = `<div class="card stack">${sel('ed-comp', 'Campeonatos', ids.map(i => [i, DP.compObj(i).n]), ed.comp)}${fld('ed-cname', 'Nome', x.name || o.n, 'maxlength="40"')}<div class="row" style="gap:12px;align-items:center">${logo ? `<img src="${logo}" width="56" alt="">` : ''}${B('pick-logo', 'Logotipo')}</div></div>`;
     } else if (ed.tab === 'info') body = `<div class="card stack">${fld('ed-pname', 'Nome do pacote', m.name, 'maxlength="40"')}${fld('ed-author', 'Autor', m.author, 'maxlength="40"')}${fld('ed-desc', 'Descrição', m.description, 'maxlength="300"')}</div>`;
-    page(T('Editor de equipes'), 'leave', `<div class="seg">${tabs}</div>${pick}${body}<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${B('ed-save', 'Salvar', 'pri')}${B('ed-undo', 'Desfazer', '', undo.length ? '' : 'disabled')}${B('ed-export', 'Exportar DataPack')}${B('ed-share', 'Compartilhar')}</div><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
+    page(T('Editor de equipes'), 'leave', `<div class="seg">${tabs}</div>${pick}${body}<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${B('ed-save', 'Salvar', 'pri')}${B('ed-draft', 'Salvar rascunho')}${B('ed-publish', 'Publicar')}${B('ed-undo', 'Desfazer', '', undo.length ? '' : 'disabled')}${B('ed-export', 'Exportar DataPack')}${B('ed-share', 'Compartilhar')}</div><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
     root().onchange = change;
   }
   const snap = () => { undo.push(JSON.stringify(draft)); if (undo.length > 40) undo.shift(); const u = root().querySelector('[data-dp="ed-undo"]'); if (u) u.disabled = false; };
@@ -14756,11 +14861,305 @@ const DPUI = (() => {
     if (a === 'pick-badge' || a === 'pick-logo') { imgFor = a === 'pick-logo' ? 'logo' : 'badge'; return $('#dp-img').click(); }
     if (a === 'ed-undo') { if (undo.length) { draft = JSON.parse(undo.pop()); editor(); } return; }
     if (a === 'ed-save') return saveDraft();
+    if (a === 'ed-draft' || a === 'ed-publish') { const pk = JSON.parse(JSON.stringify(draft)), was = DP.find(pk.key); if (!await DP.add(pk, was ? !!was.on : false)) return say(false); draft = JSON.parse(JSON.stringify(DP.find(pk.key))); if (a === 'ed-publish') return DPC.form(pk.key); toast(T('Rascunho salvo. Continue depois em Meus DataPacks.')); return editor(); }
     if (a === 'ed-export') return exportPack(draft);
     if (a === 'leave') { root().onchange = null; return home(); }
   }, true);
   document.addEventListener('change', async e => { const f = e.target; if (f.id !== 'dp-file') return; const x = f.files[0]; f.value = ''; if (!x) return; if (x.size > DPZ.LIM.zip) return toast(T('Arquivo grande demais.')); importBuf(await x.arrayBuffer()); });
-  return { open, importBuf, exportPack };
+  return { open, importBuf, exportPack, sharePack, edit: async pk => { await DP.ready; show('s-dp'); await edit(pk); }, mine: async () => { await DP.ready; show('s-dp'); mine(); } };
+})();
+/* ---------- DATAPACKS · Central da Comunidade (Firebase: Auth + Realtime Database por REST) ----------
+   A segurança de verdade fica em firebase/database.rules.json; a moderação automática daqui é a primeira barreira. */
+const DPC = (() => {
+  const KEY = 'AIzaSyBQx2m_Dh6B2AIlPRf4sb0TJVaFTJPjn_w'; /* chave pública do app web */
+  const DB = 'https://rodix-football-5790f-default-rtdb.firebaseio.com';
+  const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:', TOKEN = 'https://securetoken.googleapis.com/v1/token?key=' + KEY;
+  const HIDE = 3, MAXZIP = 1100000;
+  const store = {
+    get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } },
+    set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  };
+  let user = store.get('rodix-dpc-user', null), anon = store.get('rodix-dpc-anon', null), tok = {};
+  let items = null, tab = 'all', query = '', filt = { cat: '', country: '', comp: '' }, after = null, shown = null, busy = false;
+  const covers = {};
+
+  /* ---- rede ---- */
+  async function req(url, opt) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+    let r, j = null;
+    try { r = await fetch(url, Object.assign({ signal: ctl.signal }, opt)); j = await r.json().catch(() => null); }
+    catch (e) { throw new Error('OFFLINE'); } finally { clearTimeout(timer); }
+    if (!r.ok) throw new Error(String((j && j.error && (j.error.message || j.error)) || r.status));
+    return j;
+  }
+  const post = (op, body) => req(AUTH + op + '?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Firebase-Locale': typeof LANG === 'string' ? LANG : 'pt' }, body: JSON.stringify(body) });
+  async function token(who, force) {
+    const me = who === 'anon' ? anon : user; if (!me) return null;
+    if (!force && tok[who] && tok[who].uid === me.uid && tok[who].exp > Date.now() + 60000) return tok[who].id;
+    const j = await req(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(me.rt) });
+    me.rt = j.refresh_token; store.set('rodix-dpc-' + who, me); tok[who] = { id: j.id_token, uid: me.uid, exp: Date.now() + (+j.expires_in || 3600) * 1000 };
+    return j.id_token;
+  }
+  /* quem baixa sem conta usa um identificador anônimo, só para o contador */
+  async function anyone() {
+    if (user) return { id: await token('user'), uid: user.uid };
+    if (!anon) { const j = await post('signUp', { returnSecureToken: true }); anon = { uid: j.localId, rt: j.refreshToken }; store.set('rodix-dpc-anon', anon); tok.anon = { id: j.idToken, uid: anon.uid, exp: Date.now() + 3500000 }; }
+    return { id: await token('anon'), uid: anon.uid };
+  }
+  const get = async (path, auth) => req(DB + '/' + path + '.json' + (auth ? '?auth=' + auth : ''));
+  const patch = (body, auth) => req(DB + '/.json?auth=' + auth, { method: 'PATCH', body: JSON.stringify(body) });
+  const inc = n => ({ '.sv': { increment: n } }), NOW = { '.sv': 'timestamp' };
+
+  /* ---- moderação automática ---- */
+  const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const BAD = /(^|[^a-z0-9])(porra|caralho|buceta|boceta|xoxota|piroca|punheta|arrombad[oa]|fdp|puta|putaria|viado|traveco|macac[oa]s? imund[oa]|nazista|nazismo|hitler|estupro|estuprador|pedofil[oa]|pedofilia|porn|porno|pornografia|xvideos|fuck|fucking|shit|bitch|cunt|nigger|nigga|faggot|whore|rape|pedophile|nazi|mierda|pendejo|maricon|puto|chinga|salope|encule|hurensohn|fotze|orospu|amk)($|[^a-z0-9])/;
+  const CONTACT = /(https?:|www\.|\.com\b|\.net\b|\.br\b|@[a-z0-9]|\bpix\b|\d[\d ().-]{7,}\d)/i;
+  const clean = v => !BAD.test(norm(v).replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/[4]/g, 'a'));
+  const texts = pk => [pk.manifest.name, pk.manifest.description, pk.manifest.author]
+    .concat(pk.teams.flatMap(t => [t.name, t.short, t.stadium]), pk.stadiums.map(x => x.name), pk.competitions.map(x => x.name),
+      pk.players.edits.flatMap(e => [e.firstName, e.lastName]), Object.values(pk.players.squads).flat().flatMap(e => [e.firstName, e.lastName])).filter(Boolean);
+  function review(f, pk) {
+    if (!f.authorized) return 'Confirme que você tem autorização para publicar este conteúdo.';
+    if (f.nick.length < 2) return 'Escolha um apelido de criador.';
+    if (f.name.length < 2) return 'Dê um nome ao pacote.';
+    if (![f.nick, f.name, f.desc].every(v => clean(v) && !CONTACT.test(v))) return 'O texto tem palavras ou contatos não permitidos.';
+    if (!texts(pk).every(clean)) return 'Um nome dentro do pacote não é permitido.';
+    const st = DP.stats(pk); if (!st.clubs && !st.players && !st.comps) return 'O pacote ainda não muda nada.';
+    return null;
+  }
+
+  /* ---- telas ---- */
+  const E = v => esc(v), B = (a, label, cls, extra) => `<button type="button" class="btn ${cls || ''}" data-dpc="${a}" ${extra || ''}>${E(T(label))}</button>`;
+  const root = () => $('#dp-root');
+  const page = (title, back, body) => { shown = null; root().onchange = null; root().style.padding = 'max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left))'; root().innerHTML = `<div class="pagehead"><div class="row" style="gap:14px"><button type="button" class="back" data-dpc="${back}" aria-label="${E(T('Voltar'))}">${ico('back', 22)}</button><h2>${E(T(title))}</h2></div></div>${body}`; document.querySelector('#s-dp').scrollTop = 0; };
+  const fld = (id, label, v, extra) => `<label class="stack" style="gap:4px"><span class="lbl">${E(T(label))}</span><input class="inp" style="width:100%;box-sizing:border-box" id="${id}" value="${E(v || '')}" ${extra || ''}></label>`;
+  const sel = (id, label, opts, v) => `<label class="field"><span class="lbl">${E(T(label))}</span><select id="${id}">${opts.map(([k, n]) => `<option value="${E(k)}" ${k === v ? 'selected' : ''}>${E(n)}</option>`).join('')}</select></label>`;
+  const check = (id, label) => `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="${id}" style="width:20px;height:20px;flex:none"><span class="fine">${E(T(label))}</span></label>`;
+  const info = msg => modal(`<p>${E(T(msg))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`);
+  const AERR = [['EMAIL_EXISTS', 'Este e-mail já tem conta. Toque em Entrar.'], ['INVALID_LOGIN', 'E-mail ou senha incorretos.'], ['INVALID_PASSWORD', 'E-mail ou senha incorretos.'], ['EMAIL_NOT_FOUND', 'E-mail ou senha incorretos.'], ['WEAK_PASSWORD', 'A senha precisa de pelo menos 6 caracteres.'], ['INVALID_EMAIL', 'E-mail inválido.'], ['TOO_MANY', 'Muitas tentativas. Tente mais tarde.'], ['CREDENTIAL_TOO_OLD', 'Entre de novo na conta e repita.'], ['OFFLINE', 'Sem conexão. O que está no aparelho continua funcionando.']];
+  const fail = e => { console.warn(e); const x = AERR.find(q => String(e && e.message).includes(q[0])); info(x ? x[1] : 'Não foi possível concluir. Tente de novo.'); };
+  const once = async fn => { if (busy) return; busy = true; try { await fn(); } catch (e) { fail(e); } finally { busy = false; } };
+
+  const CATS = [['full', 'Completo'], ['teams', 'Clubes e escudos'], ['squads', 'Elencos'], ['comps', 'Campeonatos'], ['kits', 'Uniformes']];
+  const catName = k => T((CATS.find(c => c[0] === k) || CATS[0])[1]);
+  const natName = k => k && NATIONS[k] ? NATIONS[k].n : '';
+  const compName2 = k => { const o = k && DP.compObj(k); return o ? o.n : ''; };
+  const avg = p => p.rn ? p.rsum / p.rn : 0;
+  const stars = p => p.rn ? '★ ' + avg(p).toFixed(1) + ' (' + p.rn + ')' : T('Sem avaliações');
+  const date = p => new Date(p.up).toLocaleDateString();
+  const kb = n => n > 999999 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const blocked = () => store.get('rodix-dpc-blocked', []);
+  const visible = p => (p.rep < HIDE || (user && p.uid === user.uid)) && !blocked().includes(p.uid) && clean(p.name) && clean(p.nick) && clean(p.desc || '');
+
+  async function load() {
+    const j = await get('dp/pub') || {};
+    items = Object.entries(j).map(([id, p]) => Object.assign({ id }, p)).filter(p => p && p.name && p.uid);
+    if (items.length) firstDone();
+  }
+  const TABS = [['week', 'Destaques da semana'], ['dl', 'Mais baixados'], ['new', 'Mais recentes'], ['rate', 'Mais bem avaliados'], ['all', 'Todas as criações'], ['mine', 'Meus DataPacks'], ['pubs', 'Minhas publicações']];
+  function listFor() {
+    let l = items.filter(visible);
+    if (tab === 'pubs') l = l.filter(p => user && p.uid === user.uid);
+    const q = norm(query).trim(); if (q) l = l.filter(p => norm(p.name + ' ' + p.nick).includes(q) || norm(p.id) === q);
+    for (const k in filt) if (filt[k]) l = l.filter(p => p[k] === filt[k]);
+    const score = p => p.dl + avg(p) * Math.min(p.rn, 20) * 2;
+    if (tab === 'week') l = l.filter(p => p.up > Date.now() - 7 * 864e5).sort((a, b) => score(b) - score(a)).slice(0, 12);
+    else if (tab === 'dl') l.sort((a, b) => b.dl - a.dl);
+    else if (tab === 'rate') l = l.filter(p => p.rn).sort((a, b) => avg(b) - avg(a) || b.rn - a.rn);
+    else if (tab === 'all') l.sort((a, b) => a.name.localeCompare(b.name));
+    else l.sort((a, b) => b.up - a.up);
+    return l;
+  }
+  const card = p => `<button type="button" class="card" data-dpc="view" data-k="${E(p.id)}" style="display:flex;gap:10px;align-items:center;text-align:left;width:100%;margin-bottom:8px;cursor:pointer"><span data-cover="${E(p.id)}" style="flex:none;width:96px;height:54px;border-radius:8px;background:var(--line);overflow:hidden;display:block"></span><span style="flex:1;min-width:0;display:block"><b translate="no">${E(p.name)}</b><span class="mut" style="display:block;font-size:13px" translate="no">${E(p.nick)} · ${E(catName(p.cat))}</span><span class="fine" style="display:block">⬇ ${+p.dl || 0} · ${E(stars(p))} · ${E(date(p))}</span></span></button>`;
+  async function cover(id) {
+    if (covers[id] === undefined) { try { const d = await get('dp/cover/' + encodeURIComponent(id)); covers[id] = typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) ? d : ''; } catch (e) { return; } }
+    if (covers[id]) document.querySelectorAll('#dp-root [data-cover]').forEach(el => { if (el.dataset.cover === id) el.innerHTML = `<img src="${covers[id]}" alt="" style="width:100%;height:100%;object-fit:cover">`; });
+  }
+  function results() {
+    const box = $('#dpc-list'); if (!box) return;
+    const l = listFor();
+    if (!items.filter(visible).length) box.innerHTML = `<div class="card stack" style="text-align:center"><b>${E(T('A comunidade começa com você!'))}</b><span>${E(T('Seja o primeiro a publicar um DataPack no Rodix Football.'))}</span><div class="row" style="justify-content:center">${B('create', 'Criar agora', 'pri')}</div></div>`;
+    else if (!l.length) box.innerHTML = `<p class="mut">${E(T('Nada encontrado aqui.'))}</p>`;
+    else { box.innerHTML = l.slice(0, 60).map(card).join(''); l.slice(0, 60).forEach(p => cover(p.id)); }
+  }
+  function paint() {
+    const seg = TABS.map(([k, n]) => `<button type="button" class="btn sm ${tab === k ? 'pri' : ''}" data-dpc="tab" data-k="${k}">${E(T(n))}</button>`).join('');
+    const any = [['', T('Todos')]];
+    const nats = any.concat([...new Set(items.map(p => p.country).filter(natName))].map(k => [k, natName(k)]));
+    const comps = any.concat([...new Set(items.map(p => p.comp).filter(compName2))].map(k => [k, compName2(k)]));
+    page('Central da Comunidade', 'back', `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">${B('create', 'Criar DataPack', 'pri')}${B('account', user ? 'Minha conta' : 'Entrar')}${B('rules', 'Regras e privacidade')}${B('reload', 'Atualizar')}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${seg}</div><input class="inp" style="width:100%;box-sizing:border-box" id="dpc-q" placeholder="${E(T('Pesquisar por nome ou código'))}" value="${E(query)}" maxlength="40"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0">${sel('dpc-cat', 'Categoria', any.concat(CATS.map(([k, n]) => [k, T(n)])), filt.cat)}${sel('dpc-country', 'País', nats, filt.country)}${sel('dpc-comp', 'Campeonato', comps, filt.comp)}</div><div id="dpc-list"></div>`);
+    $('#dpc-q').oninput = ev => { query = ev.target.value; results(); };
+    root().onchange = ev => { const k = ev.target.id.replace('dpc-', ''); if (k in filt) { filt[k] = ev.target.value; results(); } };
+    results();
+  }
+  async function open() {
+    await DP.ready; show('s-dp');
+    page('Central da Comunidade', 'back', `<p class="mut">${E(T('Carregando…'))}</p>`);
+    try { await load(); paint(); }
+    catch (e) { console.warn(e); page('Central da Comunidade', 'back', `<div class="card stack"><span>${E(T('Sem conexão. O que está no aparelho continua funcionando.'))}</span><div class="row" style="gap:8px">${B('reload', 'Tentar de novo', 'pri')}${B('local', 'Meus DataPacks')}</div></div>`); }
+  }
+
+  /* ---- página do pacote ---- */
+  function view(id) {
+    const p = items.find(x => x.id === id); if (!p) return paint();
+    const mine = user && p.uid === user.uid, pid = `data-k="${E(p.id)}"`;
+    page('Página do pacote', 'list', `<div class="card stack"><span data-cover="${E(p.id)}" style="display:block;width:100%;max-width:320px;aspect-ratio:16/9;margin:0 auto;border-radius:10px;background:var(--line);overflow:hidden"></span><h2 style="margin:0" translate="no">${E(p.name)}</h2><span class="mut" translate="no">${E(T('por'))} ${E(p.nick)} · v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</span><p style="margin:0;white-space:pre-wrap" translate="no">${E(p.desc)}</p><div class="fine">⬇ ${+p.dl || 0} ${E(T('downloads'))} · ${E(stars(p))} · ${E(T('Atualizado em'))} ${E(date(p))} · ${E(kb(p.size))}</div><div class="fine">${+p.clubs || 0} ${E(T('clubes'))} · ${+p.players || 0} ${E(T('jogadores'))} · ${+p.comps || 0} ${E(T('campeonatos'))} · ${E(T('Compatível com Rodix Football 1.4'))}</div>${p.rep >= HIDE ? `<div class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</div>` : ''}<div class="row" style="gap:8px;flex-wrap:wrap">${B('get', 'Baixar gratuitamente', 'pri', pid)}${B('apply', 'Aplicar', '', pid)}${B('share', 'Compartilhar', '', pid)}${mine ? B('update', 'Atualizar publicação', '', pid) + B('unpub', 'Excluir publicação', '', pid) : B('report', 'Denunciar', '', pid) + B('block', 'Ocultar criador', '', pid)}</div>${mine ? '' : `<div class="row" style="gap:4px;align-items:center"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="btn sm" data-dpc="star" data-k="${E(p.id)}" data-n="${n}">${n}★</button>`).join('')}</div>`}</div>`);
+    shown = id; cover(id);
+  }
+  async function fetchPack(p) {
+    const b64 = await get('dp/file/' + encodeURIComponent(p.id), user ? await token('user') : null);
+    if (typeof b64 !== 'string' || b64.length > 1500000) throw new Error('404');
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const pk = await DP.parse(bytes); if (!texts(pk).every(clean)) throw new Error('moderation');
+    return { bytes, pk };
+  }
+  async function countDownload(p) {
+    try { const me = await anyone(); await patch({ ['dp/dl/' + p.id + '/' + me.uid]: true, ['dp/pub/' + p.id + '/dl']: inc(1) }, me.id); p.dl++; } catch (e) { /* já contado */ }
+  }
+
+  /* ---- conta ---- */
+  function account(then) {
+    after = then || null;
+    if (!user) return page('Entrar', 'list', `<div class="card stack">${fld('dpc-email', 'E-mail', '', 'type="email" autocomplete="email" maxlength="80"')}${fld('dpc-pass', 'Senha', '', 'type="password" autocomplete="current-password" maxlength="64"')}${check('dpc-terms', 'Li e aceito as regras e a privacidade da comunidade (para criar conta).')}<div class="row" style="gap:8px;flex-wrap:wrap">${B('login', 'Entrar', 'pri')}${B('signup', 'Criar conta')}${B('reset', 'Esqueci a senha')}${B('rules', 'Regras e privacidade')}</div></div>`);
+    page('Minha conta', 'list', `<div class="card stack"><b translate="no">${E(user.email)}</b><span class="fine">${E(T(user.verified ? 'E-mail confirmado.' : 'Confirme seu e-mail: abra o link que enviamos e toque em Já confirmei.'))}</span><div class="row" style="gap:8px;flex-wrap:wrap">${user.verified ? '' : B('verified', 'Já confirmei', 'pri') + B('resend', 'Reenviar e-mail')}${B('logout', 'Sair')}${B('delacc', 'Excluir conta')}</div></div>`);
+  }
+  async function signedIn(j) {
+    user = { uid: j.localId, rt: j.refreshToken, email: j.email, verified: false }; tok.user = { id: j.idToken, uid: j.localId, exp: Date.now() + 3500000 };
+    const look = await post('lookup', { idToken: j.idToken }); user.verified = !!(look.users && look.users[0] && look.users[0].emailVerified); store.set('rodix-dpc-user', user);
+    if (user.verified) return goOn();
+    account(after);
+  }
+  const goOn = () => { const f = after; after = null; if (f) return f(); paint(); };
+  const logout = () => { user = null; tok = {}; store.set('rodix-dpc-user', null); };
+  async function deleteAccount() {
+    const id = await token('user', true); await load();
+    const body = {}; for (const p of items.filter(x => x.uid === user.uid)) Object.assign(body, { ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null });
+    if (Object.keys(body).length) await patch(body, id);
+    await post('delete', { idToken: id }); logout(); store.set('rodix-dpc-pubs', null); await load(); paint(); info('Conta e publicações excluídas.');
+  }
+
+  /* ---- publicar ---- */
+  const links = () => store.get('rodix-dpc-pubs', {});
+  let pub = null;
+  async function form(key, pubId) {
+    await DP.ready; show('s-dp');
+    if (!items) { try { await load(); } catch (e) { items = null; return fail(e); } }
+    if (!user || !user.verified) return account(() => form(key, pubId));
+    const mine = DP.list(); if (!mine.length) return info('Crie um DataPack primeiro.');
+    const old = items.find(x => x.id === (pubId || links()[key]) && x.uid === user.uid);
+    const pk = DP.find(key) || DP.find(Object.keys(links()).find(k => links()[k] === pubId)) || mine[0];
+    pub = { key: pk.key, id: old ? old.id : null, cover: '' };
+    const m = pk.manifest, nats = [['', T('(nenhum)')]].concat(Object.keys(NATIONS).map(k => [k, NATIONS[k].n]).sort((a, b) => a[1].localeCompare(b[1])));
+    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}${fld('dpc-nick', 'Apelido do criador', old ? old.nick : store.get('rodix-dpc-nick', m.author), 'maxlength="24"')}${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? old.ver : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
+    root().onchange = async ev => {
+      if (ev.target.id === 'dpc-pack') return form(ev.target.value, null);
+      if (ev.target.id !== 'dpc-img') return;
+      const f = ev.target.files[0]; if (!f) return;
+      try { pub.cover = await shrink(f); $('#dpc-prev').innerHTML = `<img src="${pub.cover}" alt="" style="max-width:200px;border-radius:8px">`; } catch (e) { pub.cover = ''; info('Imagem inválida ou grande demais.'); }
+    };
+  }
+  async function shrink(file) {
+    if (file.size > 8e6) throw new Error('img');
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('img')); i.src = url; });
+      const c = document.createElement('canvas'); c.width = 320; c.height = 180; const k = Math.max(320 / im.naturalWidth, 180 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+      c.getContext('2d').drawImage(im, (320 - w) / 2, (180 - h) / 2, w, h);
+      for (const q of [0.82, 0.6, 0.4]) { const out = c.toDataURL('image/jpeg', q); if (out.length <= 60000) return out; }
+      throw new Error('img');
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function publish() {
+    const pk = DP.find(pub.key), val = id => $('#' + id).value.trim().replace(/[<>]/g, '');
+    const f = { nick: val('dpc-nick'), name: val('dpc-name'), desc: val('dpc-desc'), ver: val('dpc-ver') || '1', authorized: $('#dpc-auth').checked };
+    const bad = review(f, pk); if (bad) return info(bad);
+    const out = JSON.parse(JSON.stringify(pk)); Object.assign(out.manifest, { name: f.name, author: f.nick, description: f.desc, version: f.ver });
+    const bytes = DP.toZip(out); if (bytes.length > MAXZIP) return info('Pacote grande demais para publicar (máximo 1 MB). Use imagens menores.');
+    await DP.parse(bytes); /* mesma validação de quem vai baixar */
+    let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    const st = DP.stats(pk), id = pub.id || 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const data = { uid: user.uid, nick: f.nick, name: f.name, desc: f.desc, cat: $('#dpc-fcat').value, ver: f.ver, country: $('#dpc-fnat').value, comp: $('#dpc-fcomp').value, size: bytes.length, up: NOW, ok: true, clubs: st.clubs, players: st.players, comps: st.comps };
+    const body = { ['dp/file/' + id]: btoa(bin), 'dp/meta/first': true };
+    if (pub.cover) body['dp/cover/' + id] = pub.cover;
+    if (pub.id) { delete data.uid; for (const k in data) body['dp/pub/' + id + '/' + k] = data[k]; }
+    else { body['dp/pub/' + id] = Object.assign(data, { dl: 0, rsum: 0, rn: 0, rep: 0 }); body['dp/last/' + user.uid] = NOW; }
+    try { await patch(body, await token('user', true)); }
+    catch (e) { if (/denied|401/i.test(e.message) && !pub.id) return info('Publicação recusada. Espere 10 minutos entre publicações novas.'); throw e; }
+    store.set('rodix-dpc-nick', f.nick); const l = links(); l[pub.key] = id; store.set('rodix-dpc-pubs', l); if (pub.cover) covers[id] = pub.cover;
+    firstDone(); await load(); view(id); info('Publicado na comunidade!');
+  }
+
+  /* ---- banner do menu: some para sempre depois da primeira publicação ---- */
+  const isDone = () => !!store.get('rodix-dpc-first', 0);
+  function firstDone() { if (!isDone()) { store.set('rodix-dpc-first', 1); banner(); } }
+  function banner() {
+    const el = document.getElementById('dp-banner'); if (!el) return;
+    el.innerHTML = isDone() ? B('open', 'Central da Comunidade', 'dark', 'style="width:100%"')
+      : `<div class="card" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;padding:8px 12px"><div style="flex:1 1 320px;font-size:13px"><b>${E(T('SEJA UM DOS PRIMEIROS CRIADORES!'))}</b><br>${E(T('Crie, personalize e compartilhe seus próprios DataPacks com a comunidade Rodix Football!'))}</div><div class="row" style="gap:6px">${B('create', 'Criar DataPack', 'pri sm')}${B('open', 'Explorar comunidade', 'sm')}</div></div>`;
+  }
+  async function refreshBanner() { banner(); if (isDone()) return; try { if (await get('dp/meta/first') === true) firstDone(); } catch (e) { } }
+
+  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu apelido e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
+
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest && ev.target.closest('[data-dpc]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+    const a = b.dataset.dpc, k = b.dataset.k, p = items && items.find(x => x.id === k);
+    const email = () => $('#dpc-email').value.trim(), pass = () => $('#dpc-pass').value;
+    if (a === 'close') return closeModal();
+    if (a === 'open') return open();
+    if (a === 'reload') return open();
+    if (a === 'back') { show('s-menu'); return; }
+    if (a === 'list') return items ? paint() : open();
+    if (a === 'local') return DPUI.mine();
+    if (a === 'create') { show('s-dp'); return DPUI.edit(null); }
+    if (a === 'tab') { if (k === 'mine') return DPUI.mine(); if (k === 'pubs' && !user) return account(() => { tab = 'pubs'; paint(); }); tab = k; return paint(); }
+    if (a === 'view') return view(k);
+    if (a === 'rules') return modal(`<h2>${E(T('Regras e privacidade'))}</h2>${RULES.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<div class="row">${B('close', 'Entendi', 'pri')}</div>`);
+    if (a === 'account') return account();
+    if (a === 'login') return once(async () => signedIn(await post('signInWithPassword', { email: email(), password: pass(), returnSecureToken: true })));
+    if (a === 'signup') return once(async () => {
+      if (!$('#dpc-terms').checked) return info('Marque que você aceita as regras para criar a conta.');
+      const j = await post('signUp', { email: email(), password: pass(), returnSecureToken: true });
+      await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken }); await signedIn(j); info('Enviamos um link para o seu e-mail. Confirme para publicar.');
+    });
+    if (a === 'reset') return once(async () => { await post('sendOobCode', { requestType: 'PASSWORD_RESET', email: email() }); info('Se existir uma conta, o e-mail para trocar a senha foi enviado.'); });
+    if (a === 'resend') return once(async () => { await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await token('user') }); info('E-mail reenviado.'); });
+    if (a === 'verified') return once(async () => {
+      const id = await token('user', true), look = await post('lookup', { idToken: id });
+      if (!(look.users && look.users[0] && look.users[0].emailVerified)) return info('O e-mail ainda não foi confirmado.');
+      user.verified = true; store.set('rodix-dpc-user', user); await token('user', true); goOn();
+    });
+    if (a === 'logout') { logout(); return paint(); }
+    if (a === 'delacc') return modal(`<h2>${E(T('Excluir conta'))}</h2><p>${E(T('Sua conta e todas as suas publicações serão apagadas. Não dá para desfazer.'))}</p><div class="row" style="gap:8px">${B('delacc-ok', 'Excluir conta', 'pri')}${B('close', 'Cancelar')}</div>`);
+    if (a === 'delacc-ok') { closeModal(); return once(deleteAccount); }
+    if (a === 'form') return once(() => form(k));
+    if (a === 'publish') return once(publish);
+    if (!p) return;
+    if (a === 'get') return once(async () => { const { pk } = await fetchPack(p); if (await DP.add(pk, false)) { await countDownload(p); view(p.id); info('Baixado. Está em Meus DataPacks.'); } else info('Não foi possível concluir. Tente de novo.'); });
+    if (a === 'apply') return once(async () => { const { bytes } = await fetchPack(p); await countDownload(p); await DPUI.importBuf(bytes); });
+    if (a === 'share') return once(async () => { const { pk } = await fetchPack(p); toast(T('Código do pacote') + ': ' + p.id); await DPUI.sharePack(pk, 'Rodix Football · ' + p.name + ' · ' + T('Código do pacote') + ': ' + p.id); });
+    if (a === 'update') return once(() => form(null, p.id));
+    if (a === 'unpub') return modal(`<h2>${E(T('Excluir publicação'))}</h2><p>${E(T('O pacote sai da comunidade. A cópia no seu aparelho continua.'))}</p><div class="row" style="gap:8px">${B('unpub-ok', 'Excluir publicação', 'pri', `data-k="${E(p.id)}"`)}${B('close', 'Cancelar')}</div>`);
+    if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null }, await token('user')); await load(); paint(); }); }
+    if (a === 'block') { store.set('rodix-dpc-blocked', blocked().concat(p.uid)); paint(); return info('Você não verá mais os pacotes deste criador.'); }
+    if (a === 'star') return once(async () => {
+      if (!user || !user.verified) return account(() => view(p.id));
+      const n = +b.dataset.n;
+      try { await patch({ ['dp/rate/' + p.id + '/' + user.uid]: n, ['dp/pub/' + p.id + '/rsum']: inc(n), ['dp/pub/' + p.id + '/rn']: inc(1) }, await token('user')); }
+      catch (e) { if (/denied|401/i.test(e.message)) return info('Você já avaliou este pacote.'); throw e; }
+      p.rsum += n; p.rn++; view(p.id);
+    });
+    if (a === 'report') {
+      if (!user || !user.verified) return account(() => view(p.id));
+      return modal(`<h2>${E(T('Denunciar'))}</h2><div class="stack" style="gap:6px">${['Conteúdo ofensivo', 'Usa material sem autorização', 'Arquivo com problema', 'Spam'].map(x => B('report-ok', x, '', `data-k="${E(p.id)}" data-n="${E(x)}"`)).join('')}${B('close', 'Cancelar')}</div>`);
+    }
+    if (a === 'report-ok') { closeModal(); return once(async () => {
+      try { await patch({ ['dp/report/' + p.id + '/' + user.uid]: b.dataset.n, ['dp/pub/' + p.id + '/rep']: inc(1) }, await token('user')); }
+      catch (e) { if (/denied|401/i.test(e.message)) return info('Você já denunciou este pacote.'); throw e; }
+      p.rep++; info('Denúncia enviada. Obrigado.');
+    }); }
+  }, true);
+  return { open, form, banner, refreshBanner };
 })();
 /* ---------- DATAPACKS · ligação com o jogo ---------- */
 (() => {
@@ -14768,9 +15167,9 @@ const DPUI = (() => {
   paintIcons(document.getElementById('s-menu'));
   /* aviso no menu principal */
   const grid = document.querySelector('#s-menu .tilegrid3');
-  grid.insertAdjacentHTML('beforebegin', '<button type="button" id="dp-banner" class="btn dark" data-dp="open" translate="no" style="width:100%;margin:6px 0;white-space:normal;font-size:13px"></button>');
-  const banner = () => { document.getElementById('dp-banner').textContent = T('📢 Crie seu próprio DataPack! Personalize seus times e compartilhe com os amigos.'); };
-  const sl = setLang; setLang = function (...a) { sl.apply(this, a); banner(); }; banner();
+  grid.insertAdjacentHTML('beforebegin', '<div id="dp-banner" translate="no" style="margin:6px 0"></div>');
+  const sl = setLang; setLang = function (...a) { sl.apply(this, a); DPC.banner(); };
+  setTimeout(() => DPC.refreshBanner(), 0);
   /* o save e o texto exportado levam sempre os dados originais */
   const put = Store.put.bind(Store);
   Store.put = function (o) {

@@ -12,7 +12,7 @@ const DPUI = (() => {
   function home() {
     const n = DP.list().filter(p => p.on).length;
     const tile = (a, i, label, sub) => `<button type="button" class="tile" data-dp="${a}"><i>${ico(i, 30)}</i><span><b>${E(T(label))}</b><small>${E(sub || '')}</small></span></button>`;
-    page('DataPacks', 'menu', `<div class="tilegrid3">${tile('import', 'folder', 'Importar DataPack', '.zip')}${tile('mine', 'folder', 'Meus DataPacks', n + ' ' + T('ativo'))}${tile('create', 'shield', 'Criar DataPack')}${tile('export', 'folder', 'Exportar DataPack')}${tile('editor', 'shield', 'Editor de equipes')}${tile('how', 'ball', 'Como funciona?')}${tile('tut', 'ball', 'Tutorial')}${tile('demo', 'folder', 'Instalar pacote de demonstração')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">${B('restore', 'Restaurar dados originais')}${B('backups', 'Restaurar backup')}</div><input type="file" id="dp-file" accept=".zip,application/zip" hidden><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
+    page('DataPacks', 'menu', `<div class="tilegrid3">${tile('import', 'folder', 'Importar DataPack', '.zip')}${tile('mine', 'folder', 'Meus DataPacks', n + ' ' + T('ativo'))}${tile('create', 'shield', 'Criar DataPack')}${tile('export', 'folder', 'Exportar DataPack')}${tile('editor', 'shield', 'Editor de equipes')}<button type="button" class="tile" data-dpc="open"><i>${ico('ball', 30)}</i><span><b>${E(T('Central da Comunidade'))}</b><small></small></span></button>${tile('how', 'ball', 'Como funciona?')}${tile('tut', 'ball', 'Tutorial')}${tile('demo', 'folder', 'Instalar pacote de demonstração')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">${B('restore', 'Restaurar dados originais')}${B('backups', 'Restaurar backup')}</div><input type="file" id="dp-file" accept=".zip,application/zip" hidden><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
   }
   async function open() {
     await DP.ready; show('s-dp'); home();
@@ -21,7 +21,7 @@ const DPUI = (() => {
   function mine(mode) {
     const list = DP.list();
     page(T(mode === 'export' ? 'Exportar DataPack' : 'Meus DataPacks'), 'home', list.length ? list.map(p => { const s = DP.stats(p), m = p.manifest, cover = m.cover && p.images[m.cover];
-      return `<div class="card stack" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">${cover ? `<img src="${cover}" alt="" width="72" style="border-radius:8px">` : ico('folder', 34)}<div style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b> ${p.on ? `<span class="chip acc">${E(T('ativo'))}</span>` : ''}<div class="mut" style="font-size:13px">v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''} · ${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</div>${m.description ? `<div class="fine">${E(m.description)}</div>` : ''}</div></div><div class="row" style="flex-wrap:wrap;gap:8px">${mode === 'export' ? B('dl', 'Exportar DataPack', 'pri', `data-k="${p.key}"`) : (p.on ? B('off', 'Desativar', '', `data-k="${p.key}"`) : B('on', 'Ativar', 'pri', `data-k="${p.key}"`)) + B('edit', 'Editar', '', `data-k="${p.key}"`) + B('dl', 'Exportar DataPack', '', `data-k="${p.key}"`) + B('share', 'Compartilhar', '', `data-k="${p.key}"`) + B('del', 'Excluir', '', `data-k="${p.key}"`)}</div></div>`; }).join('') : `<p class="mut">${E(T('Nenhum DataPack instalado.'))}</p>`);
+      return `<div class="card stack" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">${cover ? `<img src="${cover}" alt="" width="72" style="border-radius:8px">` : ico('folder', 34)}<div style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b> ${p.on ? `<span class="chip acc">${E(T('ativo'))}</span>` : ''}<div class="mut" style="font-size:13px">v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''} · ${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</div>${m.description ? `<div class="fine">${E(m.description)}</div>` : ''}</div></div><div class="row" style="flex-wrap:wrap;gap:8px">${mode === 'export' ? B('dl', 'Exportar DataPack', 'pri', `data-k="${p.key}"`) : (p.on ? B('off', 'Desativar', '', `data-k="${p.key}"`) : B('on', 'Ativar', 'pri', `data-k="${p.key}"`)) + B('edit', 'Editar', '', `data-k="${p.key}"`) + B('dl', 'Exportar DataPack', '', `data-k="${p.key}"`) + B('share', 'Compartilhar', '', `data-k="${p.key}"`) + `<button type="button" class="btn" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + B('del', 'Excluir', '', `data-k="${p.key}"`)}</div></div>`; }).join('') : `<p class="mut">${E(T('Nenhum DataPack instalado.'))}</p>`);
   }
   const conflictHtml = list => list.length ? `<div class="card stack"><b>${E(T('Conflitos com pacotes ativos'))} (${list.length})</b>${list.slice(0, 8).map(c => `<div class="fine">${E(c.with)}: ${E(c.field)}</div>`).join('')}<div class="fine">${E(T('O pacote ativado por último terá prioridade.'))}</div></div>` : '';
   function preview(pk) {
@@ -34,22 +34,22 @@ const DPUI = (() => {
     const p = bar(); await new Promise(r => setTimeout(r, 30));
     try { preview(await DP.parse(buf, p)); } catch (e) { console.warn(e); modal(`<h2>DataPacks</h2><p>${E(errText(e))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`); }
   }
-  async function exportPack(pk) {
+  async function exportPack(pk, text) {
     const bytes = DP.toZip(pk), name = (pk.manifest.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'datapack') + '.zip';
     const P = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins;
     try {
       if (P && P.Filesystem && P.Share) { /* grava no cache do app e abre "compartilhar/salvar" do sistema: sem permissão de armazenamento */
         let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
-        const w = await P.Filesystem.writeFile({ path: name, data: btoa(bin), directory: 'CACHE' }); await P.Share.share({ title: name, files: [w.uri] });
+        const w = await P.Filesystem.writeFile({ path: name, data: btoa(bin), directory: 'CACHE' }); await P.Share.share({ title: name, text: typeof text === 'string' ? text : undefined, files: [w.uri] });
       } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
     } catch (e) { if (!/cancel/i.test(String(e && e.message))) say(false); }
   }
-  async function sharePack(pk) {
+  async function sharePack(pk, text) {
     const native = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
-    if (!native && navigator.canShare) { const f = new File([DP.toZip(pk)], 'datapack.zip', { type: 'application/zip' }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { } return; } }
-    return exportPack(pk); /* no app, exportar já abre a folha de compartilhamento do sistema */
+    if (!native && navigator.canShare) { const f = new File([DP.toZip(pk)], 'datapack.zip', { type: 'application/zip' }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: typeof text === 'string' ? text : undefined }); } catch (e) { } return; } }
+    return exportPack(pk, text); /* no app, exportar já abre a folha de compartilhamento do sistema */
   }
-  const TUT = ['Toque em Criar DataPack e escolha a liga e o clube.', 'Mude nome, sigla, cores, uniformes e estádio. Para o escudo, escolha uma imagem da galeria.', 'Nas abas Jogadores e Campeonatos, edite nomes, transferências e logotipos.', 'Toque em Salvar. O pacote fica ativo e aparece em Meus DataPacks.', 'Toque em Compartilhar para enviar o arquivo por um app de mensagens.', 'Quem receber usa Importar DataPack, confere a prévia e ativa.'];
+  const TUT = ['Toque em Criar DataPack e escolha a liga e o clube.', 'Mude nome, sigla, cores, uniformes e estádio. Para o escudo, escolha uma imagem da galeria.', 'Nas abas Jogadores e Campeonatos, edite nomes, transferências e logotipos.', 'Toque em Salvar. O pacote fica ativo e aparece em Meus DataPacks.', 'Toque em Compartilhar para enviar o arquivo por um app de mensagens.', 'Quem receber usa Importar DataPack, confere a prévia e ativa.', 'Para publicar: toque em Publicar, entre na sua conta, preencha os dados e confirme a autorização.'];
   const tutorial = i => modal(`<span class="lbl">${E(T('Tutorial'))} · ${i + 1}/${TUT.length}</span><p style="font-size:1.1em">${E(T(TUT[i]))}</p><div class="row" style="gap:8px">${i ? B('tstep', 'Voltar', '', `data-k="${i - 1}"`) : ''}${i < TUT.length - 1 ? B('tstep', 'Próximo', 'pri', `data-k="${i + 1}"`) : B('close', 'Entendi', 'pri')}</div>`);
   /* ---- editor ---- */
   function templateWorld() {
@@ -89,7 +89,7 @@ const DPUI = (() => {
       const logo = x.logo ? draft.images[x.logo] : DP.logo(ed.comp);
       body = `<div class="card stack">${sel('ed-comp', 'Campeonatos', ids.map(i => [i, DP.compObj(i).n]), ed.comp)}${fld('ed-cname', 'Nome', x.name || o.n, 'maxlength="40"')}<div class="row" style="gap:12px;align-items:center">${logo ? `<img src="${logo}" width="56" alt="">` : ''}${B('pick-logo', 'Logotipo')}</div></div>`;
     } else if (ed.tab === 'info') body = `<div class="card stack">${fld('ed-pname', 'Nome do pacote', m.name, 'maxlength="40"')}${fld('ed-author', 'Autor', m.author, 'maxlength="40"')}${fld('ed-desc', 'Descrição', m.description, 'maxlength="300"')}</div>`;
-    page(T('Editor de equipes'), 'leave', `<div class="seg">${tabs}</div>${pick}${body}<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${B('ed-save', 'Salvar', 'pri')}${B('ed-undo', 'Desfazer', '', undo.length ? '' : 'disabled')}${B('ed-export', 'Exportar DataPack')}${B('ed-share', 'Compartilhar')}</div><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
+    page(T('Editor de equipes'), 'leave', `<div class="seg">${tabs}</div>${pick}${body}<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${B('ed-save', 'Salvar', 'pri')}${B('ed-draft', 'Salvar rascunho')}${B('ed-publish', 'Publicar')}${B('ed-undo', 'Desfazer', '', undo.length ? '' : 'disabled')}${B('ed-export', 'Exportar DataPack')}${B('ed-share', 'Compartilhar')}</div><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
     root().onchange = change;
   }
   const snap = () => { undo.push(JSON.stringify(draft)); if (undo.length > 40) undo.shift(); const u = root().querySelector('[data-dp="ed-undo"]'); if (u) u.disabled = false; };
@@ -165,9 +165,10 @@ const DPUI = (() => {
     if (a === 'pick-badge' || a === 'pick-logo') { imgFor = a === 'pick-logo' ? 'logo' : 'badge'; return $('#dp-img').click(); }
     if (a === 'ed-undo') { if (undo.length) { draft = JSON.parse(undo.pop()); editor(); } return; }
     if (a === 'ed-save') return saveDraft();
+    if (a === 'ed-draft' || a === 'ed-publish') { const pk = JSON.parse(JSON.stringify(draft)), was = DP.find(pk.key); if (!await DP.add(pk, was ? !!was.on : false)) return say(false); draft = JSON.parse(JSON.stringify(DP.find(pk.key))); if (a === 'ed-publish') return DPC.form(pk.key); toast(T('Rascunho salvo. Continue depois em Meus DataPacks.')); return editor(); }
     if (a === 'ed-export') return exportPack(draft);
     if (a === 'leave') { root().onchange = null; return home(); }
   }, true);
   document.addEventListener('change', async e => { const f = e.target; if (f.id !== 'dp-file') return; const x = f.files[0]; f.value = ''; if (!x) return; if (x.size > DPZ.LIM.zip) return toast(T('Arquivo grande demais.')); importBuf(await x.arrayBuffer()); });
-  return { open, importBuf, exportPack };
+  return { open, importBuf, exportPack, sharePack, edit: async pk => { await DP.ready; show('s-dp'); await edit(pk); }, mine: async () => { await DP.ready; show('s-dp'); mine(); } };
 })();

@@ -12,7 +12,7 @@ const DPUI = (() => {
   function home() {
     const n = DP.list().filter(p => p.on).length;
     const tile = (a, i, label, sub) => `<button type="button" class="tile" data-dp="${a}"><i>${ico(i, 30)}</i><span><b>${E(T(label))}</b><small>${E(sub || '')}</small></span></button>`;
-    page('DataPacks', 'menu', `<div class="tilegrid3">${tile('import', 'folder', 'Importar DataPack', '.zip')}${tile('mine', 'folder', 'Meus DataPacks', n + ' ' + T('ativo'))}${tile('create', 'shield', 'Criar DataPack')}${tile('export', 'folder', 'Exportar DataPack')}${tile('editor', 'shield', 'Editor de equipes')}${tile('how', 'ball', 'Como funciona?')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">${B('restore', 'Restaurar dados originais')}${B('backups', 'Restaurar backup')}</div><input type="file" id="dp-file" accept=".zip,application/zip" hidden><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
+    page('DataPacks', 'menu', `<div class="tilegrid3">${tile('import', 'folder', 'Importar DataPack', '.zip')}${tile('mine', 'folder', 'Meus DataPacks', n + ' ' + T('ativo'))}${tile('create', 'shield', 'Criar DataPack')}${tile('export', 'folder', 'Exportar DataPack')}${tile('editor', 'shield', 'Editor de equipes')}${tile('how', 'ball', 'Como funciona?')}${tile('tut', 'ball', 'Tutorial')}${tile('demo', 'folder', 'Instalar pacote de demonstração')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">${B('restore', 'Restaurar dados originais')}${B('backups', 'Restaurar backup')}</div><input type="file" id="dp-file" accept=".zip,application/zip" hidden><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
   }
   async function open() {
     await DP.ready; show('s-dp'); home();
@@ -21,7 +21,7 @@ const DPUI = (() => {
   function mine(mode) {
     const list = DP.list();
     page(T(mode === 'export' ? 'Exportar DataPack' : 'Meus DataPacks'), 'home', list.length ? list.map(p => { const s = DP.stats(p), m = p.manifest, cover = m.cover && p.images[m.cover];
-      return `<div class="card stack" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">${cover ? `<img src="${cover}" alt="" width="72" style="border-radius:8px">` : ico('folder', 34)}<div style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b> ${p.on ? `<span class="chip acc">${E(T('ativo'))}</span>` : ''}<div class="mut" style="font-size:13px">v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''} · ${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</div>${m.description ? `<div class="fine">${E(m.description)}</div>` : ''}</div></div><div class="row" style="flex-wrap:wrap;gap:8px">${mode === 'export' ? B('dl', 'Exportar DataPack', 'pri', `data-k="${p.key}"`) : (p.on ? B('off', 'Desativar', '', `data-k="${p.key}"`) : B('on', 'Ativar', 'pri', `data-k="${p.key}"`)) + B('edit', 'Editar', '', `data-k="${p.key}"`) + B('dl', 'Exportar DataPack', '', `data-k="${p.key}"`) + B('del', 'Excluir', '', `data-k="${p.key}"`)}</div></div>`; }).join('') : `<p class="mut">${E(T('Nenhum DataPack instalado.'))}</p>`);
+      return `<div class="card stack" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">${cover ? `<img src="${cover}" alt="" width="72" style="border-radius:8px">` : ico('folder', 34)}<div style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b> ${p.on ? `<span class="chip acc">${E(T('ativo'))}</span>` : ''}<div class="mut" style="font-size:13px">v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''} · ${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</div>${m.description ? `<div class="fine">${E(m.description)}</div>` : ''}</div></div><div class="row" style="flex-wrap:wrap;gap:8px">${mode === 'export' ? B('dl', 'Exportar DataPack', 'pri', `data-k="${p.key}"`) : (p.on ? B('off', 'Desativar', '', `data-k="${p.key}"`) : B('on', 'Ativar', 'pri', `data-k="${p.key}"`)) + B('edit', 'Editar', '', `data-k="${p.key}"`) + B('dl', 'Exportar DataPack', '', `data-k="${p.key}"`) + B('share', 'Compartilhar', '', `data-k="${p.key}"`) + B('del', 'Excluir', '', `data-k="${p.key}"`)}</div></div>`; }).join('') : `<p class="mut">${E(T('Nenhum DataPack instalado.'))}</p>`);
   }
   const conflictHtml = list => list.length ? `<div class="card stack"><b>${E(T('Conflitos com pacotes ativos'))} (${list.length})</b>${list.slice(0, 8).map(c => `<div class="fine">${E(c.with)}: ${E(c.field)}</div>`).join('')}<div class="fine">${E(T('O pacote ativado por último terá prioridade.'))}</div></div>` : '';
   function preview(pk) {
@@ -44,6 +44,13 @@ const DPUI = (() => {
       } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
     } catch (e) { if (!/cancel/i.test(String(e && e.message))) say(false); }
   }
+  async function sharePack(pk) {
+    const native = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
+    if (!native && navigator.canShare) { const f = new File([DP.toZip(pk)], 'datapack.zip', { type: 'application/zip' }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { } return; } }
+    return exportPack(pk); /* no app, exportar já abre a folha de compartilhamento do sistema */
+  }
+  const TUT = ['Toque em Criar DataPack e escolha a liga e o clube.', 'Mude nome, sigla, cores, uniformes e estádio. Para o escudo, escolha uma imagem da galeria.', 'Nas abas Jogadores e Campeonatos, edite nomes, transferências e logotipos.', 'Toque em Salvar. O pacote fica ativo e aparece em Meus DataPacks.', 'Toque em Compartilhar para enviar o arquivo por um app de mensagens.', 'Quem receber usa Importar DataPack, confere a prévia e ativa.'];
+  const tutorial = i => modal(`<span class="lbl">${E(T('Tutorial'))} · ${i + 1}/${TUT.length}</span><p style="font-size:1.1em">${E(T(TUT[i]))}</p><div class="row" style="gap:8px">${i ? B('tstep', 'Voltar', '', `data-k="${i - 1}"`) : ''}${i < TUT.length - 1 ? B('tstep', 'Próximo', 'pri', `data-k="${i + 1}"`) : B('close', 'Entendi', 'pri')}</div>`);
   /* ---- editor ---- */
   function templateWorld() {
     const cur = DP.current() || (typeof G !== 'undefined' ? G : null); if (cur && cur.clubs && Object.keys(cur.clubs).length) return cur;
@@ -82,7 +89,7 @@ const DPUI = (() => {
       const logo = x.logo ? draft.images[x.logo] : DP.logo(ed.comp);
       body = `<div class="card stack">${sel('ed-comp', 'Campeonatos', ids.map(i => [i, DP.compObj(i).n]), ed.comp)}${fld('ed-cname', 'Nome', x.name || o.n, 'maxlength="40"')}<div class="row" style="gap:12px;align-items:center">${logo ? `<img src="${logo}" width="56" alt="">` : ''}${B('pick-logo', 'Logotipo')}</div></div>`;
     } else if (ed.tab === 'info') body = `<div class="card stack">${fld('ed-pname', 'Nome do pacote', m.name, 'maxlength="40"')}${fld('ed-author', 'Autor', m.author, 'maxlength="40"')}${fld('ed-desc', 'Descrição', m.description, 'maxlength="300"')}</div>`;
-    page(T('Editor de equipes'), 'leave', `<div class="seg">${tabs}</div>${pick}${body}<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${B('ed-save', 'Salvar', 'pri')}${B('ed-undo', 'Desfazer', '', undo.length ? '' : 'disabled')}${B('ed-export', 'Exportar DataPack')}</div><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
+    page(T('Editor de equipes'), 'leave', `<div class="seg">${tabs}</div>${pick}${body}<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${B('ed-save', 'Salvar', 'pri')}${B('ed-undo', 'Desfazer', '', undo.length ? '' : 'disabled')}${B('ed-export', 'Exportar DataPack')}${B('ed-share', 'Compartilhar')}</div><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
     root().onchange = change;
   }
   const snap = () => { undo.push(JSON.stringify(draft)); if (undo.length > 40) undo.shift(); const u = root().querySelector('[data-dp="ed-undo"]'); if (u) u.disabled = false; };
@@ -146,6 +153,10 @@ const DPUI = (() => {
     if (a === 'backups') { const l = await DP.backups(); return modal(`<h2>${E(T('Restaurar backup'))}</h2>${l.length ? l.map(x => B('bk', 'Restaurar backup', '', `data-k="${x.key}"`) + `<span class="fine">${E(new Date(x.key).toLocaleString())}</span>`).join('<br>') : `<p>${E(T('Nenhum backup ainda.'))}</p>`}<div class="row">${B('close', 'Cancelar')}</div>`); }
     if (a === 'bk') return askThen('Restaurar este backup? As carreiras voltam ao estado dessa data.', 'bk-ok', k);
     if (a === 'bk-ok') { closeModal(); try { await DP.restoreBackup(+k); if (typeof G !== 'undefined') { DP.strip(); G = null; } await refreshSaves(); toast(T('Backup restaurado.')); } catch (x) { say(false); } return; }
+    if (a === 'share') return sharePack(DP.find(k));
+    if (a === 'ed-share') return sharePack(draft);
+    if (a === 'tut') return tutorial(0);
+    if (a === 'tstep') return tutorial(+k);
     if (a === 'how') return modal(`<h2>${E(T('Como funciona?'))}</h2>${HOW.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<div class="row" style="gap:8px">${B('demo', 'Instalar pacote de demonstração', 'pri')}${B('close', 'Entendi')}</div>`);
     if (a === 'create') return edit(null);
     if (a === 'editor') { const own = DP.list().find(p => p.manifest.id.startsWith('pack.user-')); return edit(own || null); }

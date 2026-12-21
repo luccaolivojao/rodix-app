@@ -2,6 +2,11 @@
 (() => {
   ICONS.folder = '<path d="M3 6.5A1.5 1.5 0 0 1 4.500 5H9l2 2.500h8.500A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.500 1.500h-15A1.5 1.5 0 0 1 3 18z"/><path d="M3 10.500h18"/>';
   paintIcons(document.getElementById('s-menu'));
+  /* aviso no menu principal */
+  const grid = document.querySelector('#s-menu .tilegrid3');
+  grid.insertAdjacentHTML('beforebegin', '<button type="button" id="dp-banner" class="btn dark" data-dp="open" translate="no" style="width:100%;margin:6px 0;white-space:normal;font-size:13px"></button>');
+  const banner = () => { document.getElementById('dp-banner').textContent = T('📢 Crie seu próprio DataPack! Personalize seus times e compartilhe com os amigos.'); };
+  const sl = setLang; setLang = function (...a) { sl.apply(this, a); banner(); }; banner();
   /* o save e o texto exportado levam sempre os dados originais */
   const put = Store.put.bind(Store);
   Store.put = function (o) {

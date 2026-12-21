@@ -88,6 +88,13 @@ with sync_playwright() as p:
     check('editor salva pacote', pg.evaluate("DP.list().some(p=>p.manifest.id.startsWith('pack.user-')&&p.teams.some(t=>t.name==='Meu Time Teste'&&t.badge))"))
     with pg.expect_download() as d: pg.click('[data-dp="ed-export"]')
     zz=zipfile.ZipFile(d.value.path()); check('exportação gera zip íntegro', zz.testzip() is None and 'manifest.json' in zz.namelist(), str(zz.namelist()))
+    pg.click('[data-dp="leave"]'); pg.click('[data-dp="tut"]')
+    for i in range(5): pg.click('#modal-box .btn.pri')
+    check('tutorial com 6 passos', '6/6' in pg.inner_text('#modal-box')); pg.click('#modal-box [data-dp="close"]')
+    pg.click('#dp-root [data-dp="mine"]')
+    with pg.expect_download() as d2: pg.locator('[data-dp="share"]').first.click()
+    check('compartilhar gera o arquivo', d2.value.suggested_filename.endswith('.zip'))
+    pg.click('[data-dp="home"]'); pg.click('[data-dp="menu"]'); check('aviso no menu', 'DataPack' in pg.inner_text('#dp-banner')); pg.screenshot(path='/tmp/menu2.png')
     for lg in ['en','es','fr','de','tr','pt']: pg.evaluate(f"setLang('{lg}')")
     # relógio
     pg.clock.set_fixed_time('2026-12-29T00:10:00'); pg.reload(); pg.wait_for_timeout(5000); check('não aparece em 29/12', pg.locator('#dp-news').count()==0)

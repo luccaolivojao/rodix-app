@@ -8,11 +8,11 @@ cd "$(dirname "$0")/.."
 python3 - "$N" <<'PY'
 import re,sys
 n=sys.argv[1]; p='www/index.html'; s=open(p).read()
-s,k=re.subn(r'Rodix Football · versão 1\.3 \(build \d+\)',f'Rodix Football · versão 1.3 (build {n})',s); assert k==1,'rótulo de build não encontrado'
+s,k=re.subn(r'Rodix Football · versão 1\.4 \(build \d+\)',f'Rodix Football · versão 1.4 (build {n})',s); assert k==1,'rótulo de build não encontrado'
 open(p,'w').write(s)
 a='const CREATOR = false; /* true = Edição Creators (build separado) */'; assert s.count(a)==1
 c=s.replace(a,'const CREATOR = true; /* true = Edição Creators (build separado) */'+f'\nconst RX_BUILD={n};')
-c=c.replace(f'Rodix Football · versão 1.3 (build {n})',f'Rodix Football · Edição Creators · build {n}')
+c=c.replace(f'Rodix Football · versão 1.4 (build {n})',f'Rodix Football · Edição Creators · build {n}')
 u=open('tools/updater.js').read(); assert c.count('</body>')==1
 c=c.replace('</body>','<script>\n'+u+'\n</script>\n</body>')
 open('creators/game.html','w').write(c); open('creators/version.json','w').write('{"build":%s}\n'%n)

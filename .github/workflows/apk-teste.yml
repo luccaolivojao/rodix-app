@@ -1,0 +1,28 @@
+name: APK de teste 1.4
+on:
+  push:
+    branches: [v1.4-datapacks]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npx cap sync android
+      - name: Instalar ao lado do jogo da loja (não apaga os saves)
+        run: |
+          printf '\nandroid {\n  buildTypes { debug { applicationIdSuffix ".teste" } }\n}\n' >> android/app/build.gradle
+          sed -i 's#\(<string name="app_name">\)[^<]*#\1Rodix 1.4 Teste#; s#\(<string name="title_activity_main">\)[^<]*#\1Rodix 1.4 Teste#' android/app/src/main/res/values/strings.xml
+      - name: Build debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Rodix-Football-1.4-teste.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rodix-1.4-apk
+          path: Rodix-Football-1.4-teste.apk

@@ -1878,7 +1878,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=311;
+const RX_BUILD=312;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -12259,7 +12259,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 311. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 312. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -15242,7 +15242,8 @@ const DPNEWS = (() => {
     box.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) return view(b.dataset.l); if (b.hasAttribute('data-rate')) window.open(rateUrl(), '_blank'); close(); };
     document.body.appendChild(box);
   }
-  const lang = () => /^(id|in)\b/i.test(navigator.language || '') ? 'id' : LANG;
+  /* o comunicado segue o idioma do celular (mesmo que o jogo esteja em outro); sem tradução para ele, usa o do jogo */
+  const lang = () => { const n = String(navigator.language || '').toLowerCase().split('-')[0], k = n === 'in' ? 'id' : n; return Object.prototype.hasOwnProperty.call(L, k) ? k : LANG; };
   async function open(force) { if (!await alive()) { const b = document.getElementById('dp-newsbtn'); if (b) b.hidden = true; return close(); } const b = document.getElementById('dp-newsbtn'); if (b) b.hidden = false; if (!force && mem.seen) return; mem.seen = 1; write(); view(lang()); }
   /* só aparece no menu, sem cobrir outra janela */
   let tries = 0; const first = () => { if (curScreen === 's-menu' && document.getElementById('modal').hidden && !document.getElementById('rdxlogo')) open(false); else if (++tries < 120) setTimeout(first, 1000); };

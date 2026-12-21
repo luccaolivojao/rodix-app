@@ -31,7 +31,8 @@ const DPNEWS = (() => {
     box.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) return view(b.dataset.l); if (b.hasAttribute('data-rate')) window.open(rateUrl(), '_blank'); close(); };
     document.body.appendChild(box);
   }
-  const lang = () => /^(id|in)\b/i.test(navigator.language || '') ? 'id' : LANG;
+  /* o comunicado segue o idioma do celular (mesmo que o jogo esteja em outro); sem tradução para ele, usa o do jogo */
+  const lang = () => { const n = String(navigator.language || '').toLowerCase().split('-')[0], k = n === 'in' ? 'id' : n; return Object.prototype.hasOwnProperty.call(L, k) ? k : LANG; };
   async function open(force) { if (!await alive()) { const b = document.getElementById('dp-newsbtn'); if (b) b.hidden = true; return close(); } const b = document.getElementById('dp-newsbtn'); if (b) b.hidden = false; if (!force && mem.seen) return; mem.seen = 1; write(); view(lang()); }
   /* só aparece no menu, sem cobrir outra janela */
   let tries = 0; const first = () => { if (curScreen === 's-menu' && document.getElementById('modal').hidden && !document.getElementById('rdxlogo')) open(false); else if (++tries < 120) setTimeout(first, 1000); };

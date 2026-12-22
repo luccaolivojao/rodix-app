@@ -128,7 +128,7 @@ with sync_playwright() as p:
     b.click('[data-dpc="star"][data-n="4"]'); b.wait_for_timeout(900)
     check('nota 4', get('dp/pub/'+pid+'/rsum')==4 and get('dp/pub/'+pid+'/rn')==1)
     b.click('[data-dpc="report"]'); b.wait_for_timeout(900)
-    check('conta nova não denuncia', 'depois de 24 horas' in b.inner_text('#modal-box') and not get('dp/pub/'+pid+'/rep')); quiet(b)
+    check('conta nova não denuncia', 'depois de 24 horas' in b.inner_text('#modal-box') and 'rosalvo@videodata.com.br' in b.inner_text('#modal-box') and not get('dp/pub/'+pid+'/rep')); quiet(b)
     put('dp/users/bia10/at',int(time.time()*1000)-2*86400000); b.evaluate("(()=>{const u=JSON.parse(localStorage.getItem('rodix-dpc-user'));delete u.at;localStorage.setItem('rodix-dpc-user',JSON.stringify(u))})()")
     b.reload(); b.wait_for_timeout(5000); quiet(b); b.evaluate("DPC.open()"); b.wait_for_timeout(900); b.click('[data-dpc="view"]')
     b.click('[data-dpc="report"]'); b.wait_for_timeout(900); b.click('#modal [data-dpc="report-ok"] >> nth=0'); b.wait_for_timeout(900); quiet(b)

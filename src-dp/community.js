@@ -418,9 +418,11 @@ const DPC = (() => {
     if (!creatorsDone()) try { countCreators(await req(DB + '/dp/pub.json?orderBy=%22%24key%22&limitToFirst=60')); } catch (e) { }
   }
 
-  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias, de contas e aparelhos diferentes, ocultam o pacote. Contas novas podem denunciar depois de 24 horas.', 'Guardamos seu nome de usuário, seus favoritos e o que você publicar. Não pedimos e-mail.', 'Para apagar tudo: Minha conta, Excluir conta.'];
+  /* contato público para denúncias e pedidos (exigência das lojas para conteúdo de usuários) */
+  const CONTACT_LINE = 'Denúncias e contato: rosalvo@videodata.com.br';
+  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias, de contas e aparelhos diferentes, ocultam o pacote. Contas novas podem denunciar depois de 24 horas.', 'Guardamos seu nome de usuário, seus favoritos e o que você publicar. Não pedimos e-mail.', 'Para apagar tudo: Minha conta, Excluir conta.', CONTACT_LINE];
 
-  const WAIT = 'Contas novas podem denunciar depois de 24 horas.';
+  const WAIT = 'Contas novas podem denunciar depois de 24 horas. Para denunciar agora, escreva para rosalvo@videodata.com.br.';
   const young = () => !user.at || Date.now() - user.at < MINAGE;
 
   document.addEventListener('click', async ev => {

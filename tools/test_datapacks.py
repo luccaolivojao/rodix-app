@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_timeout(5000)
     check('comunicado aparece em 22/12', pg.locator('#dp-news').count()==1)
     pg.screenshot(path='/tmp/news.png')
-    pg.click('#dp-news [data-l="id"]'); check('comunicado em indonésio', 'KALIAN' in pg.inner_text('#dp-news'))
+    check('comunicado sem seletor de idiomas', pg.locator('#dp-news [data-l]').count()==0)
     pg.click('#dp-news [data-x]')
     pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.hidden=true)")
     pg.screenshot(path='/tmp/menu.png')
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     pg.click('#dp-root [data-dp="mine"]')
     with pg.expect_download() as d2: pg.locator('[data-dp="share"]').first.click()
     check('compartilhar gera o arquivo', d2.value.suggested_filename.endswith('.zip'))
-    pg.click('[data-dp="home"]'); pg.click('[data-dp="menu"]'); check('menu sem botão da comunidade', pg.locator('#dp-banner').count()==0); pg.screenshot(path='/tmp/menu2.png')
+    pg.click('[data-dp="home"]'); pg.click('[data-dp="menu"]'); check('aviso sem botões no menu', pg.locator('#dp-banner').count()==1 and pg.locator('#dp-banner button').count()==0); pg.screenshot(path='/tmp/menu2.png')
     for lg in ['en','es','fr','de','tr','pt']: pg.evaluate(f"setLang('{lg}')")
     # relógio e hora do servidor
     srv_state={'over':401,'ok':200,'off':False}

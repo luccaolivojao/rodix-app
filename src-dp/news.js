@@ -38,10 +38,10 @@ const DPNEWS = (() => {
   function view(lang) {
     close(); const t = L[lang] || L.en;
     box = document.createElement('div'); box.className = 'modal'; box.id = 'dp-news'; box.style.zIndex = 9000; box.setAttribute('translate', 'no');
-    box.innerHTML = `<div class="box" role="dialog" aria-modal="true" style="max-height:92vh;overflow:auto;text-align:center"><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${Object.keys(L).map(k => `<button type="button" class="btn sm ${k === lang ? 'pri' : ''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</div><h2></h2><p></p><p></p><p><b></b></p><p></p><p style="font-size:1.18em;font-weight:700"></p><div class="row" style="justify-content:center;gap:8px"><button type="button" class="btn pri" data-rate></button><button type="button" class="btn" data-x></button></div><p class="mut"></p></div>`;
+    box.innerHTML = `<div class="box" role="dialog" aria-modal="true" style="max-height:92vh;overflow:auto;text-align:center"><h2></h2><p></p><p></p><p><b></b></p><p></p><p style="font-size:1.18em;font-weight:700"></p><div class="row" style="justify-content:center;gap:8px"><button type="button" class="btn pri" data-rate></button><button type="button" class="btn" data-x></button></div><p class="mut"></p></div>`;
     const q = s => box.querySelectorAll( s); box.querySelector('h2').textContent = t[0]; const p = q('.box > p'); [t[1], t[2], t[3], t[4], t[5], t[7]].forEach((x, i) => { (p[i].firstElementChild || p[i]).textContent = x; });
     box.querySelector('[data-rate]').textContent = '⭐ ' + t[6]; box.querySelector('[data-x]').textContent = t[8];
-    box.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) return view(b.dataset.l); if (b.hasAttribute('data-rate')) window.open(rateUrl(), '_blank'); close(); };
+    box.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-rate')) window.open(rateUrl(), '_blank'); close(); };
     document.body.appendChild(box);
   }
   /* o comunicado segue o idioma do celular (mesmo que o jogo esteja em outro); sem tradução para ele, usa o do jogo */

@@ -171,7 +171,7 @@ const DPC = (() => {
   const visible = p => (p.rep < HIDE || (user && p.uid === user.uid)) && !blocked().includes(p.uid) && clean(p.name) && clean(p.nick) && clean(p.desc || '');
 
   async function load() {
-    const j = await get('dp/pub') || {};
+    const j = await get('dp/pub') || {}; countCreators(j);
     items = Object.entries(j).map(([id, p]) => Object.assign({ id }, p)).filter(p => p && p.name && p.uid);
     loadedAt = Date.now(); const ups = {}; for (const id of watched()) ups[id] = null; for (const p of items) ups[p.id] = p.up; remember(ups);
   }
@@ -368,7 +368,22 @@ const DPC = (() => {
     if (!el) { el = document.createElement('em'); el.className = 'dp-badge'; el.setAttribute('translate', 'no'); t.appendChild(el); }
     el.textContent = n; el.title = T('Atualização disponível');
   }
-  async function refreshBanner() { banner(); checkNew(1800000); }
+  /* aviso do menu: fica até 3 jogadores diferentes publicarem; depois some para sempre */
+  const creatorsDone = () => !!store.get('rodix-dpc-3creators', 0);
+  function firstNotice() {
+    const grid = document.querySelector('#s-menu .tilegrid3'); if (!grid) return;
+    let el = document.getElementById('dp-banner');
+    if (creatorsDone()) { if (el) el.remove(); return; }
+    if (!el) { grid.insertAdjacentHTML('beforebegin', '<div id="dp-banner" class="card" translate="no" style="margin:4px 0;padding:6px 12px;text-align:center;font-size:12.5px;line-height:1.3"></div>'); el = document.getElementById('dp-banner'); }
+    el.innerHTML = `<b>${E(T('SEJA UM DOS PRIMEIROS CRIADORES!'))}</b> ${E(T('Crie, personalize e compartilhe seus próprios DataPacks com a comunidade Rodix Football!'))}`;
+  }
+  function countCreators(packs) {
+    if (!creatorsDone() && new Set(Object.values(packs || {}).map(p => p && p.uid).filter(Boolean)).size >= 3) { store.set('rodix-dpc-3creators', 1); firstNotice(); }
+  }
+  async function refreshBanner() {
+    banner(); firstNotice(); checkNew(1800000);
+    if (!creatorsDone()) try { countCreators(await req(DB + '/dp/pub.json?orderBy=%22%24key%22&limitToFirst=60')); } catch (e) { }
+  }
 
   const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu nome de usuário, seus favoritos e o que você publicar. Não pedimos e-mail.', 'Para apagar tudo: Minha conta, Excluir conta.'];
 
@@ -433,5 +448,5 @@ const DPC = (() => {
       p.rep++; info('Denúncia enviada. Obrigado.');
     }); }
   }, true);
-  return { accountIcon: () => user && user.nick ? A.av(user.uid, 'big') : '', open, hub, form, banner, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
+  return { accountIcon: () => user && user.nick ? A.av(user.uid, 'big') : '', open, hub, form, banner, firstNotice, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
 })();

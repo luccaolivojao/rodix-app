@@ -1878,7 +1878,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=319;
+const RX_BUILD=320;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -12259,7 +12259,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 319. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 320. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -15624,7 +15624,7 @@ const DPC = (() => {
   const visible = p => (p.rep < HIDE || (user && p.uid === user.uid)) && !blocked().includes(p.uid) && clean(p.name) && clean(p.nick) && clean(p.desc || '');
 
   async function load() {
-    const j = await get('dp/pub') || {};
+    const j = await get('dp/pub') || {}; countCreators(j);
     items = Object.entries(j).map(([id, p]) => Object.assign({ id }, p)).filter(p => p && p.name && p.uid);
     loadedAt = Date.now(); const ups = {}; for (const id of watched()) ups[id] = null; for (const p of items) ups[p.id] = p.up; remember(ups);
   }
@@ -15821,7 +15821,22 @@ const DPC = (() => {
     if (!el) { el = document.createElement('em'); el.className = 'dp-badge'; el.setAttribute('translate', 'no'); t.appendChild(el); }
     el.textContent = n; el.title = T('Atualização disponível');
   }
-  async function refreshBanner() { banner(); checkNew(1800000); }
+  /* aviso do menu: fica até 3 jogadores diferentes publicarem; depois some para sempre */
+  const creatorsDone = () => !!store.get('rodix-dpc-3creators', 0);
+  function firstNotice() {
+    const grid = document.querySelector('#s-menu .tilegrid3'); if (!grid) return;
+    let el = document.getElementById('dp-banner');
+    if (creatorsDone()) { if (el) el.remove(); return; }
+    if (!el) { grid.insertAdjacentHTML('beforebegin', '<div id="dp-banner" class="card" translate="no" style="margin:4px 0;padding:6px 12px;text-align:center;font-size:12.5px;line-height:1.3"></div>'); el = document.getElementById('dp-banner'); }
+    el.innerHTML = `<b>${E(T('SEJA UM DOS PRIMEIROS CRIADORES!'))}</b> ${E(T('Crie, personalize e compartilhe seus próprios DataPacks com a comunidade Rodix Football!'))}`;
+  }
+  function countCreators(packs) {
+    if (!creatorsDone() && new Set(Object.values(packs || {}).map(p => p && p.uid).filter(Boolean)).size >= 3) { store.set('rodix-dpc-3creators', 1); firstNotice(); }
+  }
+  async function refreshBanner() {
+    banner(); firstNotice(); checkNew(1800000);
+    if (!creatorsDone()) try { countCreators(await req(DB + '/dp/pub.json?orderBy=%22%24key%22&limitToFirst=60')); } catch (e) { }
+  }
 
   const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu nome de usuário, seus favoritos e o que você publicar. Não pedimos e-mail.', 'Para apagar tudo: Minha conta, Excluir conta.'];
 
@@ -15886,14 +15901,14 @@ const DPC = (() => {
       p.rep++; info('Denúncia enviada. Obrigado.');
     }); }
   }, true);
-  return { accountIcon: () => user && user.nick ? A.av(user.uid, 'big') : '', open, hub, form, banner, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
+  return { accountIcon: () => user && user.nick ? A.av(user.uid, 'big') : '', open, hub, form, banner, firstNotice, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
 })();
 /* ---------- DATAPACKS · ligação com o jogo ---------- */
 (() => {
   ICONS.folder = '<path d="M3 6.5A1.5 1.5 0 0 1 4.500 5H9l2 2.500h8.500A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.500 1.500h-15A1.5 1.5 0 0 1 3 18z"/><path d="M3 10.500h18"/>';
   paintIcons(document.getElementById('s-menu'));
   /* idioma e atualizações: selo no botão DataPacks */
-  const sl = setLang; setLang = function (...a) { sl.apply(this, a); DPC.banner(); };
+  const sl = setLang; setLang = function (...a) { sl.apply(this, a); DPC.banner(); DPC.firstNotice(); };
   setTimeout(() => DPC.refreshBanner(), 0);
   /* o save e o texto exportado levam sempre os dados originais */
   const put = Store.put.bind(Store);
@@ -15973,10 +15988,10 @@ const DPNEWS = (() => {
   function view(lang) {
     close(); const t = L[lang] || L.en;
     box = document.createElement('div'); box.className = 'modal'; box.id = 'dp-news'; box.style.zIndex = 9000; box.setAttribute('translate', 'no');
-    box.innerHTML = `<div class="box" role="dialog" aria-modal="true" style="max-height:92vh;overflow:auto;text-align:center"><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${Object.keys(L).map(k => `<button type="button" class="btn sm ${k === lang ? 'pri' : ''}" data-l="${k}">${k.toUpperCase()}</button>`).join('')}</div><h2></h2><p></p><p></p><p><b></b></p><p></p><p style="font-size:1.18em;font-weight:700"></p><div class="row" style="justify-content:center;gap:8px"><button type="button" class="btn pri" data-rate></button><button type="button" class="btn" data-x></button></div><p class="mut"></p></div>`;
+    box.innerHTML = `<div class="box" role="dialog" aria-modal="true" style="max-height:92vh;overflow:auto;text-align:center"><h2></h2><p></p><p></p><p><b></b></p><p></p><p style="font-size:1.18em;font-weight:700"></p><div class="row" style="justify-content:center;gap:8px"><button type="button" class="btn pri" data-rate></button><button type="button" class="btn" data-x></button></div><p class="mut"></p></div>`;
     const q = s => box.querySelectorAll( s); box.querySelector('h2').textContent = t[0]; const p = q('.box > p'); [t[1], t[2], t[3], t[4], t[5], t[7]].forEach((x, i) => { (p[i].firstElementChild || p[i]).textContent = x; });
     box.querySelector('[data-rate]').textContent = '⭐ ' + t[6]; box.querySelector('[data-x]').textContent = t[8];
-    box.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) return view(b.dataset.l); if (b.hasAttribute('data-rate')) window.open(rateUrl(), '_blank'); close(); };
+    box.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-rate')) window.open(rateUrl(), '_blank'); close(); };
     document.body.appendChild(box);
   }
   /* o comunicado segue o idioma do celular (mesmo que o jogo esteja em outro); sem tradução para ele, usa o do jogo */

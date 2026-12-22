@@ -64,7 +64,7 @@ with sync_playwright() as p:
         for pat in ['**/*identitytoolkit.googleapis.com/**','**/*securetoken.googleapis.com/**','**/*firebaseio.com/**']: cx.route(pat,fb)
         pg=cx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(5000); quiet(pg); return pg
     a=newpg()
-    check('menu sem botão da comunidade', a.locator('#dp-banner,#s-menu [data-dpc="open"]').count()==0); a.screenshot(path='/tmp/c_menu.png')
+    check('aviso sem botões no menu', 'PRIMEIROS CRIADORES' in a.inner_text('#dp-banner') and a.locator('#dp-banner button,#s-menu [data-dpc="open"]').count()==0); a.screenshot(path='/tmp/c_menu.png')
     a.click('#s-menu [data-dp="open"]'); a.wait_for_timeout(900); a.evaluate("DPC.open()"); a.wait_for_timeout(600)
     check('comunidade vazia', 'A comunidade começa com você' in a.inner_text('#dp-root') and a.locator('#dp-root [data-dpc="view"]').count()==0); a.screenshot(path='/tmp/c_empty.png')
     # criar no editor e publicar
@@ -103,7 +103,7 @@ with sync_playwright() as p:
     check('atualização', get('dp/pub/'+pid+'/ver')=='2')
     # outro jogador
     b=newpg()
-    check('menu continua sem bloco no meio', b.locator('#dp-banner').count()==0)
+    check('aviso continua com 1 criador', b.locator('#dp-banner').count()==1)
     b.click('#s-menu [data-dp="open"]'); b.wait_for_timeout(900); b.evaluate("DPC.open()"); b.wait_for_timeout(900)
     check('lista mostra o pacote', 'Pacote da Ana' in b.inner_text('#dpc-list')); b.screenshot(path='/tmp/c_list.png')
     b.fill('#dpc-q','nada disso'); check('busca filtra', 'Pacote da Ana' not in b.inner_text('#dpc-list')); b.fill('#dpc-q','ana')
@@ -179,6 +179,14 @@ with sync_playwright() as p:
     o2.fill('#dpa-nick','Veterano'); o2.click('#dp-root .dpa-go'); o2.wait_for_timeout(1500)
     check('nome salvo na conta antiga', get('dp/users/velho/nick')=='Veterano' and get('dp/names/veterano')=='velho')
     n2=newpg(); n2.evaluate("DPC.open()"); n2.wait_for_timeout(900); n2.click('[data-dpc="account"]'); n2.click('[data-dpa="signup"]'); n2.wait_for_timeout(400); n2.screenshot(path='/tmp/a_signup.png')
+    # o aviso dura até 3 jogadores diferentes publicarem
+    def fake(i,uid): put('dp/pub/x%d'%i,{'uid':uid,'nick':uid,'name':'Extra %d'%i,'cat':'full','ver':'1','up':1,'dl':0,'rsum':0,'rn':0,'rep':0,'size':1})
+    def abre():
+        x=newpg(); x.wait_for_timeout(800); return x
+    fake(1,'dois'); fake(2,'dois'); v=abre(); check('2 criadores: aviso continua', v.locator('#dp-banner').count()==1)
+    fake(3,'tres'); v.reload(); v.wait_for_timeout(5000); quiet(v); check('3 criadores: aviso some', v.locator('#dp-banner').count()==0)
+    put('dp/pub/x3',None); v.reload(); v.wait_for_timeout(5000); quiet(v); check('não volta depois', v.locator('#dp-banner').count()==0)
+    put('dp/pub/x1',None); put('dp/pub/x2',None)
     # dona exclui a conta
     a.evaluate("DPC.open()"); a.wait_for_timeout(900); a.click('[data-dpc="account"]'); a.wait_for_timeout(1500); t=a.inner_text('#dp-root'); check('meu perfil', 'Ana' in t and 'Pacote da Ana' in t and 'Excluir conta' in t); a.screenshot(path='/tmp/a_profile.png', full_page=True)
     a.click('[data-dpa="avatar"] >> nth=0'); a.click('#modal [data-dpa="set-av"][data-k="7"]'); a.wait_for_timeout(600); check('troca avatar', get('dp/users/ana/av')==7)

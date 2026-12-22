@@ -2,9 +2,7 @@
 (() => {
   ICONS.folder = '<path d="M3 6.5A1.5 1.5 0 0 1 4.500 5H9l2 2.500h8.500A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.500 1.500h-15A1.5 1.5 0 0 1 3 18z"/><path d="M3 10.500h18"/>';
   paintIcons(document.getElementById('s-menu'));
-  /* aviso no menu principal */
-  const grid = document.querySelector('#s-menu .tilegrid3');
-  grid.insertAdjacentHTML('beforebegin', '<div id="dp-banner" translate="no" style="margin:6px 0"></div>');
+  /* idioma e atualizações: selo no botão DataPacks */
   const sl = setLang; setLang = function (...a) { sl.apply(this, a); DPC.banner(); };
   setTimeout(() => DPC.refreshBanner(), 0);
   /* o save e o texto exportado levam sempre os dados originais */

@@ -63,8 +63,8 @@ with sync_playwright() as p:
         for pat in ['**/*identitytoolkit.googleapis.com/**','**/*securetoken.googleapis.com/**','**/*firebaseio.com/**']: cx.route(pat,fb)
         pg=cx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(5000); quiet(pg); return pg
     a=newpg()
-    check('banner de primeiros criadores', 'PRIMEIROS CRIADORES' in a.inner_text('#dp-banner')); a.screenshot(path='/tmp/c_menu.png')
-    a.click('#dp-banner [data-dpc="open"]'); a.wait_for_timeout(600)
+    check('menu sem botão da comunidade', a.locator('#dp-banner,#s-menu [data-dpc="open"]').count()==0); a.screenshot(path='/tmp/c_menu.png')
+    a.click('#s-menu [data-dp="open"]'); a.wait_for_timeout(600)
     check('comunidade vazia', 'A comunidade começa com você' in a.inner_text('#dp-root') and a.locator('#dp-root [data-dpc="view"]').count()==0); a.screenshot(path='/tmp/c_empty.png')
     # criar no editor e publicar
     a.click('#dpc-list [data-dpc="create"]'); a.wait_for_timeout(800); quiet(a)
@@ -107,8 +107,8 @@ with sync_playwright() as p:
     check('atualização', get('dp/pub/'+pid+'/ver')=='2')
     # outro jogador
     b=newpg()
-    check('banner some depois da 1ª publicação', 'PRIMEIROS' not in b.inner_text('#dp-banner'))
-    b.click('#dp-banner [data-dpc="open"]'); b.wait_for_timeout(900)
+    check('menu continua sem bloco no meio', b.locator('#dp-banner').count()==0)
+    b.click('#s-menu [data-dp="open"]'); b.wait_for_timeout(900)
     check('lista mostra o pacote', 'Pacote da Ana' in b.inner_text('#dpc-list')); b.screenshot(path='/tmp/c_list.png')
     b.fill('#dpc-q','nada disso'); check('busca filtra', 'Pacote da Ana' not in b.inner_text('#dpc-list')); b.fill('#dpc-q','ana')
     b.click('[data-dpc="view"]'); b.wait_for_timeout(300); b.click('[data-dpc="get"]'); b.wait_for_timeout(1500); quiet(b)
@@ -153,7 +153,7 @@ with sync_playwright() as p:
     b.click('#dp-root [data-dpc="rev"]'); b.click('#modal [data-dpc="rev-ok"]'); b.wait_for_timeout(1500); quiet(b)
     check('volta à versão anterior', b.evaluate("DP.list()[0].manifest.description")=='Clubes novos' and b.evaluate("DPC.pendingList().length")==1)
     b.reload(); b.wait_for_timeout(5000); quiet(b)
-    check('aviso no menu ao abrir o jogo', 'ATUALIZAÇÃO DISPONÍVEL' in b.inner_text('#dp-banner').upper()); b.screenshot(path='/tmp/c_menu2.png')
+    check('selo de atualização no botão DataPacks', b.locator('#s-menu [data-dp="open"] .dp-badge').count()==1); b.screenshot(path='/tmp/c_menu2.png')
     b.evaluate("DPC.open()"); b.wait_for_timeout(900); b.click('#dpc-list [data-dpc="fav"]'); b.wait_for_timeout(900)
     check('desfavoritar apaga no Firebase', get('dp/fav/bia/'+pid) is None)
     b.click('#dpc-list [data-dpc="fav"]'); b.wait_for_timeout(900)
@@ -179,7 +179,7 @@ with sync_playwright() as p:
     check('excluir conta apaga publicações', not get('dp/pub') and not get('dp/file') and not get('dp/hist') and 'anna' not in users and not get('dp/names/ana') and not get('dp/users/anna'))
     # offline
     c=br.new_context(viewport={'width':915,'height':412},locale='pt-BR'); c.route('**/*firebaseio.com/**',lambda r:r.abort()); o=c.new_page(); o.on('pageerror',lambda e:errs.append(str(e))); o.goto(URL); o.wait_for_timeout(5000); quiet(o)
-    o.click('#dp-banner [data-dpc="open"]'); o.wait_for_timeout(900); check('sem internet avisa e não quebra', 'Sem conexão' in o.inner_text('#dp-root'))
+    o.click('#s-menu [data-dp="open"]'); o.wait_for_timeout(900); check('sem internet avisa e não quebra', 'Sem conexão' in o.inner_text('#dp-root'))
     check('sem erros de página', not errs, errs[:3])
 json.dump(log,open('/tmp/patches.json','w'))
 js=r"""const T=require(process.cwd()+'/node_modules/targaryen'),rules=require(process.cwd()+'/firebase/database.rules.json'),log=require('/tmp/patches.json');let bad=0;

@@ -173,7 +173,7 @@ const DPA_MAKE = ctx => {
   }
   function verify() {
     const u = U(); if (!u) return login();
-    show_('verify', 'Confirme seu e-mail', `<div class="dpa-box dpa-center"><span class="dpa-mail">${icon('mail', 44)}</span><h3>${E(T('Olhe seu e-mail'))}</h3><p style="margin:0">${E(T('Enviamos um link para'))} <b translate="no">${E(u.newEmail || u.email)}</b></p><div class="dpa-steps"><i>1. ${E(T('Abra o e-mail'))}</i><i>2. ${E(T('Toque no link'))}</i><i>3. ${E(T('Volte ao jogo'))}</i></div><p class="mut" style="margin:0;font-size:13px">${E(T('Não achou? Veja a pasta de spam.'))}</p>${msg}<button type="button" class="dpa-go" style="width:100%" data-dpa="verified">${E(T('Já confirmei meu e-mail'))}</button><div class="dpa-two" style="width:100%">${btn('resend', 'Reenviar e-mail', 'dpa-alt')}${btn('fix', 'Corrigir endereço', 'dpa-alt')}</div>${btn('guest', 'Confirmar depois', 'dpa-link')}</div>`);
+    show_('verify', 'Confirme seu e-mail', `<div class="dpa-box dpa-center"><span class="dpa-mail">${icon('mail', 44)}</span><h3>${E(T('Olhe seu e-mail'))}</h3><p style="margin:0">${E(T('Enviamos um link para'))} <b translate="no">${E(u.newEmail || u.email)}</b></p><div class="dpa-steps"><i>1. ${E(T('Abra o e-mail'))}</i><i>2. ${E(T('Toque no link'))}</i><i>3. ${E(T('Volte ao jogo'))}</i></div><p class="mut" style="margin:0;font-size:13px">${E(T('Não achou? Veja o spam e marque como “Não é spam”.'))}</p>${msg}<button type="button" class="dpa-go" style="width:100%" data-dpa="verified">${E(T('Já confirmei meu e-mail'))}</button><div class="dpa-two" style="width:100%">${btn('resend', 'Reenviar e-mail', 'dpa-alt')}${btn('fix', 'Corrigir endereço', 'dpa-alt')}</div>${btn('guest', 'Confirmar depois', 'dpa-link')}</div>`);
     cool();
   }
   function cool() {

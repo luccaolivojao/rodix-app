@@ -3,7 +3,7 @@ const DPS = (() => {
   const css = `
 #dp-root{max-width:1100px;margin:0 auto;box-sizing:border-box}
 #dp-root *{box-sizing:border-box}
-.dpx-top{position:sticky;top:-16px;z-index:5;margin:0 0 14px;padding:12px 0 10px;background:linear-gradient(var(--bg) 78%,transparent);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#s-menu .tile[data-dp="open"]{position:relative}.dp-badge{position:absolute;top:4px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e8324a;color:#fff;font:700 12px/20px sans-serif;font-style:normal;text-align:center;z-index:2}.dpx-top{position:sticky;top:-16px;z-index:5;margin:0 0 14px;padding:12px 0 10px;background:linear-gradient(var(--bg) 78%,transparent);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dpx-top h2{font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:30px;line-height:1;margin:0;text-transform:uppercase;flex:1;min-width:120px}
 .dpx-ic{width:42px;height:42px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);display:grid;place-items:center;cursor:pointer;font-weight:800;font-size:17px;flex:none;padding:0}
 .dpx-nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}

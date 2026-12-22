@@ -22,6 +22,8 @@ NICK=("(!data.exists() || newData.val() === data.val()) && newData.isString() &&
  " && newData.parent().parent().parent().child('names/'+newData.val().toLowerCase()).val() === auth.uid")%(NORM,NORM,NORM)
 rules={"rules":{
  
+ # hora do servidor para o fim das Novidades 1.4: 'over' só abre em 29/12/2026 00:00 de Brasília; 'ok' prova que as regras estão publicadas
+ "clock":{"ok":{".read":True},"over":{".read":"now >= 1798513200000"}},
  "dp":{
   "users":{"$uid":{".read":True,".write":"auth != null && auth.uid === $uid && (newData.exists() || !newData.parent().parent().child('names/'+data.child('nick').val().toLowerCase()).exists())",
      ".validate":"newData.hasChildren(['nick','av','at'])","nick":{".validate":NICK},

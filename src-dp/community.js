@@ -174,7 +174,6 @@ const DPC = (() => {
     const j = await get('dp/pub') || {};
     items = Object.entries(j).map(([id, p]) => Object.assign({ id }, p)).filter(p => p && p.name && p.uid);
     loadedAt = Date.now(); const ups = {}; for (const id of watched()) ups[id] = null; for (const p of items) ups[p.id] = p.up; remember(ups);
-    if (items.length) firstDone();
   }
   const TABS = [['week', 'Destaques da semana'], ['dl', 'Mais baixados'], ['new', 'Mais recentes'], ['rate', 'Mais bem avaliados'], ['all', 'Todas as criações'], ['mine', 'Meus DataPacks'], ['pubs', 'Minhas publicações']];
   function listFor() {
@@ -358,20 +357,18 @@ const DPC = (() => {
     catch (e) { if (/denied|401/i.test(e.message) && !pub.id) return info('Publicação recusada. Espere 10 minutos entre publicações novas.'); throw e; }
     try { await patch({ ['dp/hist/' + id + '/v' + Date.now().toString(36)]: { ver: f.ver, notes, at: NOW } }, await token('user')); } catch (e) { console.warn('histórico', e); }
     const l = links(); l[pub.key] = id; store.set('rodix-dpc-pubs', l); if (pub.cover) covers[id] = pub.cover;
-    firstDone(); await load(); view(id); info('Publicado na comunidade!');
+    await load(); view(id); info('Publicado na comunidade!');
   }
 
-  /* ---- banner do menu: some para sempre depois da primeira publicação ---- */
-  const isDone = () => !!store.get('rodix-dpc-first', 0);
-  function firstDone() { if (!isDone()) { store.set('rodix-dpc-first', 1); banner(); } }
+  /* ---- menu: só um selo no botão DataPacks quando há atualização ---- */
   function banner() {
-    const el = document.getElementById('dp-banner'); if (!el) return;
-    el.innerHTML = isDone() ? B('open', 'Central da Comunidade', 'dark', 'style="width:100%"')
-      : `<div class="card" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;padding:8px 12px"><div style="flex:1 1 320px;font-size:13px"><b>${E(T('SEJA UM DOS PRIMEIROS CRIADORES!'))}</b><br>${E(T('Crie, personalize e compartilhe seus próprios DataPacks com a comunidade Rodix Football!'))}</div><div class="row" style="gap:6px">${B('create', 'Criar DataPack', 'pri sm')}${B('open', 'Explorar comunidade', 'sm')}</div></div>`;
-    const n = pendingList().length;
-    if (n) el.insertAdjacentHTML('beforeend', `<button type="button" class="btn pri" data-dpc="updates" style="width:100%;margin-top:6px">${E(T('Atualização disponível'))} (${n})</button>`);
+    const t = document.querySelector('#s-menu .tilegrid3 [data-dp="open"]'); if (!t) return;
+    let el = t.querySelector('.dp-badge'); const n = pendingList().length;
+    if (!n) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('em'); el.className = 'dp-badge'; el.setAttribute('translate', 'no'); t.appendChild(el); }
+    el.textContent = n; el.title = T('Atualização disponível');
   }
-  async function refreshBanner() { banner(); checkNew(1800000); if (isDone()) return; try { if (await get('dp/meta/first') === true) firstDone(); } catch (e) { } }
+  async function refreshBanner() { banner(); checkNew(1800000); }
 
   const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu nome de usuário, seus favoritos e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
 

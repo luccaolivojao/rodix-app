@@ -1,6 +1,7 @@
-/* ---------- comunicado da 1.4: até 28/12/2026; depois some para sempre, mesmo voltando o relógio ---------- */
+/* ---------- comunicado da 1.4: até 28/12/2026 (Brasília); depois sai do menu para sempre ---------- */
 const DPNEWS = (() => {
-  const END = new Date(2026, 11, 29).getTime(); /* primeiro instante de 29/12 no horário do aparelho */
+  const END = Date.UTC(2026, 11, 29, 3); /* 29/12/2026 00:00 em Brasília (UTC-3) */
+  const CLOCK = 'https://rodix-football-5790f-default-rtdb.firebaseio.com/clock/';
   const L = {
     pt: ['VOCÊS PEDIRAM, NÓS OUVIMOS!', 'O Rodix Football está de volta com uma das novidades mais pedidas pela comunidade!', 'Agora você pode personalizar equipes, escudos, uniformes, jogadores e campeonatos através dos novos DataPacks.', 'Tudo isso gratuitamente!', 'Obrigado por continuarem fazendo parte dessa história.', 'Refaça sua avaliação adicionando mais estrelas para nos ajudar!', 'Avaliar novamente', 'Equipe Rodix Football ❤️', 'Fechar'],
     en: ['YOU ASKED, WE LISTENED!', 'Rodix Football is back with one of the features the community asked for most!', 'You can now customise teams, badges, kits, players and competitions with the new DataPacks.', 'All of it for free!', 'Thank you for still being part of this story.', 'Update your review and add more stars to help us!', 'Rate again', 'The Rodix Football Team ❤️', 'Close'],
@@ -14,11 +15,23 @@ const DPNEWS = (() => {
   const read = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
   let mem = read(), box = null;
   const write = () => { try { localStorage.setItem(K, JSON.stringify(mem)); } catch (e) { } CFG.news14 = mem; try { saveCfg(); } catch (e) { } };
-  /* guarda a maior data já vista (inclusive dos saves): atrasar o calendário não traz o aviso de volta */
+  /* hora do servidor: as regras só liberam clock/over depois de END. true = já passou, false = ainda não, null = sem como saber */
+  async function server() {
+    const hit = async k => (await fetch(CLOCK + k + '.json', { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined })).status;
+    try { const over = await hit('over'); if (over === 200) return true; return over === 401 && await hit('ok') === 200 ? false : null; } catch (e) { return null; }
+  }
+  function gone() { const b = document.getElementById('dp-newsbtn'); if (b) b.remove(); close(); }
+  function expire() { mem.dead = 1; write(); gone(); }
+  /* com internet vale o servidor; sem ela, a maior data já vista no aparelho e nos saves. Expirou uma vez, não volta */
   async function alive() {
     const old = CFG.news14 || {}; mem.max = Math.max(mem.max || 0, old.max || 0, Date.now()); mem.dead = mem.dead || old.dead || 0; mem.seen = mem.seen || old.seen || 0;
-    try { for (const s of await Store.all()) if (s.meta && s.meta.saved > mem.max) mem.max = s.meta.saved; } catch (e) { }
-    if (mem.max >= END) mem.dead = 1; write(); return !mem.dead;
+    if (!mem.dead) {
+      try { for (const s of await Store.all()) if (s.meta && s.meta.saved > mem.max) mem.max = s.meta.saved; } catch (e) { }
+      const over = await server();
+      if (over === true || (over === null && mem.max >= END)) mem.dead = 1;
+      if (over === false) mem.max = Math.min(mem.max, END - 1); /* relógio adiantado por engano não antecipa o fim */
+    }
+    write(); if (mem.dead) gone(); else { const b = document.getElementById('dp-newsbtn'); if (b) b.hidden = false; } return !mem.dead;
   }
   const rateUrl = () => /iPhone|iPad|Macintosh/i.test(navigator.userAgent) ? 'https://apps.apple.com/app/id6826431094?action=write-review' : 'https://play.google.com/store/apps/details?id=com.rodix.football';
   const close = () => { if (box) { box.remove(); box = null; } };
@@ -33,10 +46,16 @@ const DPNEWS = (() => {
   }
   /* o comunicado segue o idioma do celular (mesmo que o jogo esteja em outro); sem tradução para ele, usa o do jogo */
   const lang = () => { const n = String(navigator.language || '').toLowerCase().split('-')[0], k = n === 'in' ? 'id' : n; return Object.prototype.hasOwnProperty.call(L, k) ? k : LANG; };
-  async function open(force) { if (!await alive()) { const b = document.getElementById('dp-newsbtn'); if (b) b.hidden = true; return close(); } const b = document.getElementById('dp-newsbtn'); if (b) b.hidden = false; if (!force && mem.seen) return; mem.seen = 1; write(); view(lang()); }
+  async function open(force) { if (!await alive()) return; if (!force && mem.seen) return; mem.seen = 1; write(); view(lang()); }
   /* só aparece no menu, sem cobrir outra janela */
   let tries = 0; const first = () => { if (curScreen === 's-menu' && document.getElementById('modal').hidden && !document.getElementById('rdxlogo')) open(false); else if (++tries < 120) setTimeout(first, 1000); };
   setTimeout(first, 2000);
+  setTimeout(alive, 800); /* a data é conferida mesmo com outra janela aberta no menu */
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#dp-newsbtn')) open(true); });
+  /* jogo aberto na virada do dia, ou voltando do segundo plano */
+  const recheck = () => { if (!mem.dead && !document.hidden) alive(); };
+  document.addEventListener('visibilitychange', recheck); window.addEventListener('online', recheck);
+  setInterval(() => { if (!mem.dead && Date.now() >= END) recheck(); }, 30000);
+  if (mem.dead || (CFG.news14 || {}).dead) gone();
   return { open, alive };
 })();

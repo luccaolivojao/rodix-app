@@ -1,5 +1,13 @@
 {
   "rules": {
+    "clock": {
+      "ok": {
+        ".read": true
+      },
+      "over": {
+        ".read": "now >= 1798513200000"
+      }
+    },
     "dp": {
       "users": {
         "$uid": {

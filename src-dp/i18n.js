@@ -266,7 +266,7 @@ const DPT = {
 'Abra o e-mail':['Open the email','Abre el correo','Ouvrez l\'e-mail','E-Mail öffnen','E-postayı aç'],
 'Toque no link':['Tap the link','Toca el enlace','Touchez le lien','Link antippen','Bağlantıya dokun'],
 'Volte ao jogo':['Return to the game','Vuelve al juego','Revenez au jeu','Zurück ins Spiel','Oyuna dön'],
-'Não achou? Veja a pasta de spam.':['Not there? Check the spam folder.','¿No está? Mira en spam.','Introuvable ? Vérifiez les spams.','Nicht da? Sieh im Spam nach.','Yok mu? Spam klasörüne bak.'],
+'Não achou? Veja o spam e marque como “Não é spam”.':['Not there? Check spam and mark it “Not spam”.','¿No está? Mira en spam y marca “No es spam”.','Introuvable ? Vérifiez les spams et marquez « Non spam ».','Nicht da? Prüfe den Spam und wähle „Kein Spam“.','Yok mu? Spam klasörüne bakıp “Spam değil” işaretle.'],
 'Já confirmei meu e-mail':['I have confirmed my email','Ya confirmé mi correo','J\'ai confirmé mon e-mail','E-Mail ist bestätigt','E-postamı onayladım'],
 'Qual é o e-mail certo?':['What is the correct email?','¿Cuál es el correo correcto?','Quel est le bon e-mail ?','Wie lautet die richtige E-Mail?','Doğru e-posta ne?'],
 'E-mail confirmado!':['Email confirmed!','¡Correo confirmado!','E-mail confirmé !','E-Mail bestätigt!','E-posta onaylandı!'],

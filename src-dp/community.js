@@ -10,7 +10,7 @@ const DPC = (() => {
     set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   };
   let user = store.get('rodix-dpc-user', null), anon = store.get('rodix-dpc-anon', null), tok = {};
-  let items = null, tab = 'all', query = '', filt = { cat: '', country: '', comp: '' }, after = null, shown = null, busy = false;
+  let items = null, tab = 'all', query = '', filt = { cat: '', country: '', comp: '' }, after = null, shown = null, busy = false, from = '';
   const covers = {};
 
   /* ---- rede ---- */
@@ -60,8 +60,9 @@ const DPC = (() => {
 
   /* ---- telas ---- */
   const E = v => esc(v), B = (a, label, cls, extra) => `<button type="button" class="btn ${cls || ''}" data-dpc="${a}" ${extra || ''}>${E(T(label))}</button>`;
+  const X = (a, label, cls, extra) => `<button type="button" class="dpx-b ${cls || ''}" data-dpc="${a}" ${extra || ''}>${E(T(label))}</button>`;
   const root = () => $('#dp-root');
-  const page = (title, back, body) => { shown = null; root().onchange = null; root().style.padding = 'max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left))'; root().innerHTML = `<div class="pagehead"><div class="row" style="gap:14px"><button type="button" class="back" data-dpc="${back}" aria-label="${E(T('Voltar'))}">${ico('back', 22)}</button><h2>${E(T(title))}</h2></div></div>${body}`; document.querySelector('#s-dp').scrollTop = 0; };
+  const page = (title, back, body) => { shown = null; DPS.shell(null, T(title), `data-dpc="${back}"`, body); DPS.top(); };
   const fld = (id, label, v, extra) => `<label class="stack" style="gap:4px"><span class="lbl">${E(T(label))}</span><input class="inp" style="width:100%;box-sizing:border-box" id="${id}" value="${E(v || '')}" ${extra || ''}></label>`;
   const sel = (id, label, opts, v) => `<label class="field"><span class="lbl">${E(T(label))}</span><select id="${id}">${opts.map(([k, n]) => `<option value="${E(k)}" ${k === v ? 'selected' : ''}>${E(n)}</option>`).join('')}</select></label>`;
   const check = (id, label) => `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="${id}" style="width:20px;height:20px;flex:none"><span class="fine">${E(T(label))}</span></label>`;
@@ -100,40 +101,79 @@ const DPC = (() => {
     else l.sort((a, b) => b.up - a.up);
     return l;
   }
-  const card = p => `<button type="button" class="card" data-dpc="view" data-k="${E(p.id)}" style="display:flex;gap:10px;align-items:center;text-align:left;width:100%;margin-bottom:8px;cursor:pointer"><span data-cover="${E(p.id)}" style="flex:none;width:96px;height:54px;border-radius:8px;background:var(--line);overflow:hidden;display:block"></span><span style="flex:1;min-width:0;display:block"><b translate="no">${E(p.name)}</b><span class="mut" style="display:block;font-size:13px" translate="no">${E(p.nick)} · ${E(catName(p.cat))}</span><span class="fine" style="display:block">⬇ ${+p.dl || 0} · ${E(stars(p))} · ${E(date(p))}</span></span></button>`;
+  const card = (p, rank) => `<button type="button" class="dpx-card" data-dpc="view" data-k="${E(p.id)}"><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span><span class="dpx-pill"><i>⬇ ${+p.dl || 0}</i><i>★ ${p.rn ? avg(p).toFixed(1) : '–'}</i></span>${rank ? `<span class="dpx-rank">${rank}</span>` : ''}</span><span class="dpx-tx"><b translate="no">${E(p.name)}</b><small translate="no">${E(p.nick)} · ${E(catName(p.cat))}</small></span></button>`;
   async function cover(id) {
     if (covers[id] === undefined) { try { const d = await get('dp/cover/' + encodeURIComponent(id)); covers[id] = typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) ? d : ''; } catch (e) { return; } }
-    if (covers[id]) document.querySelectorAll('#dp-root [data-cover]').forEach(el => { if (el.dataset.cover === id) el.innerHTML = `<img src="${covers[id]}" alt="" style="width:100%;height:100%;object-fit:cover">`; });
+    if (covers[id]) document.querySelectorAll('#dp-root [data-cover]').forEach(el => { if (el.dataset.cover === id && !el.querySelector('img')) el.innerHTML = `<img src="${covers[id]}" alt="">`; });
   }
+  const loadCovers = () => [...new Set([...document.querySelectorAll('#dp-root [data-cover]')].map(el => el.dataset.cover))].forEach(cover);
+  const empty = () => `<div class="dpx-empty"><b>${E(T('A comunidade começa com você!'))}</b><span>${E(T('Seja o primeiro a publicar um DataPack no Rodix Football.'))}</span>${X('create', 'Criar agora', 'pri')}</div>`;
+  const offline = () => `<div class="dpx-empty"><span>${E(T('Sem conexão. O que está no aparelho continua funcionando.'))}</span>${X('reload', 'Tentar de novo', 'pri')}</div>`;
+
+  /* ---- tela inicial: destaque, atalhos, ranking e novidades ---- */
+  function hubBody(state) {
+    const all = state === 'ok' ? items.filter(visible) : [];
+    const week = all.filter(p => p.up > Date.now() - 7 * 864e5), score = p => p.dl + avg(p) * Math.min(p.rn, 20) * 2;
+    const top = (week.length ? week : all).slice().sort((a, b) => score(b) - score(a))[0];
+    const hero = top
+      ? `<div class="dpx-hero"><span class="dpx-bg"><span data-cover="${E(top.id)}">${DPS.art(top.name)}</span></span><div class="dpx-in"><span class="dpx-tag">${E(T('Destaque'))}</span><h3 translate="no">${E(top.name)}</h3><p><span translate="no">${E(top.nick)}</span> · ⬇ ${+top.dl || 0} · ${E(stars(top))}</p><div class="dpx-btns">${X('view', 'Ver pacote', 'pri', `data-k="${E(top.id)}"`)}${X('explore', 'Explorar')}</div></div></div>`
+      : `<div class="dpx-hero"><span class="dpx-bg">${DPS.art('Rodix Football', 145)}</span><div class="dpx-in"><span class="dpx-tag">DataPacks</span><h3>${E(T('Seu futebol, do seu jeito'))}</h3><p>${E(T('Crie clubes, escudos, uniformes e elencos, e compartilhe com a comunidade.'))}</p><div class="dpx-btns"><button type="button" class="dpx-b pri" data-dp="create">${E(T('Criar DataPack'))}</button><button type="button" class="dpx-b" data-dp="demo">${E(T('Testar pacote demo'))}</button></div></div></div>`;
+    const act = (attr, icon, label) => `<button type="button" class="dpx-act" ${attr}><i>${ico(icon, 20)}</i><span>${E(T(label))}</span></button>`;
+    const acts = `<div class="dpx-acts">${act('data-dp="create"', 'shield', 'Criar DataPack')}${act('data-dp="import"', 'folder', 'Importar .zip')}${act('data-dp="demo"', 'ball', 'Pacote demo')}${act('data-dp="tut"', 'boot', 'Tutorial')}</div>`;
+    const row = (title, list, tabKey, ranked) => list.length ? `<div class="dpx-h"><b>${E(T(title))}</b><button type="button" data-dpc="see" data-k="${tabKey}">${E(T('Ver tudo'))} ›</button></div><div class="dpx-row">${list.map((p, i) => card(p, ranked ? i + 1 : 0)).join('')}</div>` : '';
+    let community;
+    if (state === 'loading') community = `<p class="mut" style="margin-top:20px">${E(T('Carregando…'))}</p>`;
+    else if (state === 'off') community = `<div style="margin-top:20px">${offline()}</div>`;
+    else if (!all.length) community = `<div style="margin-top:20px">${empty()}</div>`;
+    else community = row('Ranking de downloads', all.slice().sort((a, b) => b.dl - a.dl).slice(0, 10), 'dl', true)
+      + row('Mais bem avaliados', all.filter(p => p.rn).sort((a, b) => avg(b) - avg(a) || b.rn - a.rn).slice(0, 10), 'rate')
+      + row('Recém-publicados', all.slice().sort((a, b) => b.up - a.up).slice(0, 10), 'new')
+      + `<div class="dpx-h"><b>${E(T('Categorias'))}</b></div><div class="dpx-chips">${CATS.map(([k, n]) => `<button type="button" data-dpc="seecat" data-k="${k}">${E(T(n))}</button>`).join('')}</div>`;
+    const tool = (a, label) => `<button type="button" data-dp="${a}">${E(T(label))}</button>`;
+    return hero + acts + community + `<div class="dpx-tools">${tool('editor', 'Editor de equipes')}${tool('export', 'Exportar DataPack')}${tool('restore', 'Restaurar dados originais')}${tool('backups', 'Restaurar backup')}${tool('how', 'Como funciona?')}<button type="button" data-dpc="rules">${E(T('Regras e privacidade'))}</button></div>`;
+  }
+  function paintHub(state) { DPS.shell('home', 'DataPacks', 'data-dp="menu"', hubBody(state)); loadCovers(); }
+  async function hub() {
+    shown = null; paintHub(items ? 'ok' : 'loading'); DPS.top();
+    let state = 'ok'; try { await load(); } catch (e) { state = items ? 'ok' : 'off'; }
+    const s = document.querySelector('#s-dp'), y = s.scrollTop;
+    if (root().dataset.view === 'home') { paintHub(state); s.scrollTop = y; }
+  }
+
+  /* ---- explorar ---- */
   function results() {
     const box = $('#dpc-list'); if (!box) return;
     const l = listFor();
-    if (!items.filter(visible).length) box.innerHTML = `<div class="card stack" style="text-align:center"><b>${E(T('A comunidade começa com você!'))}</b><span>${E(T('Seja o primeiro a publicar um DataPack no Rodix Football.'))}</span><div class="row" style="justify-content:center">${B('create', 'Criar agora', 'pri')}</div></div>`;
-    else if (!l.length) box.innerHTML = `<p class="mut">${E(T('Nada encontrado aqui.'))}</p>`;
-    else { box.innerHTML = l.slice(0, 60).map(card).join(''); l.slice(0, 60).forEach(p => cover(p.id)); }
+    if (!items.filter(visible).length) box.innerHTML = empty();
+    else if (!l.length) box.innerHTML = `<div class="dpx-empty"><span>${E(T('Nada encontrado aqui.'))}</span></div>`;
+    else { box.innerHTML = `<div class="dpx-grid">${l.slice(0, 60).map((p, i) => card(p, tab === 'dl' && i < 10 ? i + 1 : 0)).join('')}</div>`; loadCovers(); }
   }
   function paint() {
-    const seg = TABS.map(([k, n]) => `<button type="button" class="btn sm ${tab === k ? 'pri' : ''}" data-dpc="tab" data-k="${k}">${E(T(n))}</button>`).join('');
-    const any = [['', T('Todos')]];
-    const nats = any.concat([...new Set(items.map(p => p.country).filter(natName))].map(k => [k, natName(k)]));
-    const comps = any.concat([...new Set(items.map(p => p.comp).filter(compName2))].map(k => [k, compName2(k)]));
-    page('Central da Comunidade', 'back', `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">${B('create', 'Criar DataPack', 'pri')}${B('account', user ? 'Minha conta' : 'Entrar')}${B('rules', 'Regras e privacidade')}${B('reload', 'Atualizar')}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${seg}</div><input class="inp" style="width:100%;box-sizing:border-box" id="dpc-q" placeholder="${E(T('Pesquisar por nome ou código'))}" value="${E(query)}" maxlength="40"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0">${sel('dpc-cat', 'Categoria', any.concat(CATS.map(([k, n]) => [k, T(n)])), filt.cat)}${sel('dpc-country', 'País', nats, filt.country)}${sel('dpc-comp', 'Campeonato', comps, filt.comp)}</div><div id="dpc-list"></div>`);
+    shown = null;
+    const chip = (a, k, n, on) => `<button type="button" data-dpc="${a}" data-k="${k}" aria-pressed="${on}">${E(T(n))}</button>`;
+    const any = t => [['', T(t)]];
+    const nats = any('Todos os países').concat([...new Set(items.map(p => p.country).filter(natName))].map(k => [k, natName(k)]));
+    const comps = any('Todos os campeonatos').concat([...new Set(items.map(p => p.comp).filter(compName2))].map(k => [k, compName2(k)]));
+    const pick = (id, opts, v) => `<select id="${id}">${opts.map(([k, n]) => `<option value="${E(k)}" ${k === v ? 'selected' : ''}>${E(n)}</option>`).join('')}</select>`;
+    if (root().dataset.view !== 'explore') DPS.top();
+    DPS.shell('explore', T('Explorar'), 'data-dp="home"', `<div class="dpx-chips" style="margin-top:0">${TABS.map(([k, n]) => chip('tab', k, n, tab === k)).join('')}</div><div class="dpx-three"><input class="inp" id="dpc-q" placeholder="🔎 ${E(T('Pesquisar por nome ou código'))}" value="${E(query)}" maxlength="40">${pick('dpc-country', nats, filt.country)}${pick('dpc-comp', comps, filt.comp)}</div><div class="dpx-chips" style="margin-top:0">${chip('cat', '', 'Todos', !filt.cat)}${CATS.map(([k, n]) => chip('cat', k, n, filt.cat === k)).join('')}</div><div id="dpc-list"></div>`);
     $('#dpc-q').oninput = ev => { query = ev.target.value; results(); };
     root().onchange = ev => { const k = ev.target.id.replace('dpc-', ''); if (k in filt) { filt[k] = ev.target.value; results(); } };
     results();
   }
   async function open() {
     await DP.ready; show('s-dp');
-    page('Central da Comunidade', 'back', `<p class="mut">${E(T('Carregando…'))}</p>`);
+    DPS.shell('explore', T('Explorar'), 'data-dp="home"', `<p class="mut">${E(T('Carregando…'))}</p>`); DPS.top();
     try { await load(); paint(); }
-    catch (e) { console.warn(e); page('Central da Comunidade', 'back', `<div class="card stack"><span>${E(T('Sem conexão. O que está no aparelho continua funcionando.'))}</span><div class="row" style="gap:8px">${B('reload', 'Tentar de novo', 'pri')}${B('local', 'Meus DataPacks')}</div></div>`); }
+    catch (e) { console.warn(e); DPS.shell('explore', T('Explorar'), 'data-dp="home"', offline()); }
   }
 
   /* ---- página do pacote ---- */
   function view(id) {
     const p = items.find(x => x.id === id); if (!p) return paint();
-    const mine = user && p.uid === user.uid, pid = `data-k="${E(p.id)}"`;
-    page('Página do pacote', 'list', `<div class="card stack"><span data-cover="${E(p.id)}" style="display:block;width:100%;max-width:320px;aspect-ratio:16/9;margin:0 auto;border-radius:10px;background:var(--line);overflow:hidden"></span><h2 style="margin:0" translate="no">${E(p.name)}</h2><span class="mut" translate="no">${E(T('por'))} ${E(p.nick)} · v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</span><p style="margin:0;white-space:pre-wrap" translate="no">${E(p.desc)}</p><div class="fine">⬇ ${+p.dl || 0} ${E(T('downloads'))} · ${E(stars(p))} · ${E(T('Atualizado em'))} ${E(date(p))} · ${E(kb(p.size))}</div><div class="fine">${+p.clubs || 0} ${E(T('clubes'))} · ${+p.players || 0} ${E(T('jogadores'))} · ${+p.comps || 0} ${E(T('campeonatos'))} · ${E(T('Compatível com Rodix Football 1.4'))}</div>${p.rep >= HIDE ? `<div class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</div>` : ''}<div class="row" style="gap:8px;flex-wrap:wrap">${B('get', 'Baixar gratuitamente', 'pri', pid)}${B('apply', 'Aplicar', '', pid)}${B('share', 'Compartilhar', '', pid)}${mine ? B('update', 'Atualizar publicação', '', pid) + B('unpub', 'Excluir publicação', '', pid) : B('report', 'Denunciar', '', pid) + B('block', 'Ocultar criador', '', pid)}</div>${mine ? '' : `<div class="row" style="gap:4px;align-items:center"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="btn sm" data-dpc="star" data-k="${E(p.id)}" data-n="${n}">${n}★</button>`).join('')}</div>`}</div>`);
+    const mine = user && p.uid === user.uid, pid = `data-k="${E(p.id)}"`, mn = store.get('rodix-dpc-myrate', {})[p.id] || 0;
+    const stat = (v, l) => `<div><b>${E(v)}</b><small>${E(T(l))}</small></div>`;
+    page('Página do pacote', 'list', `<h3 class="dpx-title" translate="no">${E(p.name)}</h3><div class="dpx-page"><div><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span></span><p class="mut" style="margin:12px 0 0" translate="no">${E(T('por'))} ${E(p.nick)} · v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</p><p style="white-space:pre-wrap" translate="no">${E(p.desc)}</p><p class="fine">${E(T('Compatível com Rodix Football 1.4'))}</p>${p.rep >= HIDE ? `<p class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</p>` : ''}</div><div><div class="dpx-btns" style="flex-direction:column;align-items:stretch">${X('apply', 'Aplicar', 'pri', pid)}${X('get', 'Baixar gratuitamente', '', pid)}${X('share', 'Compartilhar', '', pid)}</div><div class="dpx-stats">${stat(+p.dl || 0, 'downloads')}${stat(p.rn ? avg(p).toFixed(1) + ' ★' : '–', 'avaliações')}${stat(kb(p.size), 'Tamanho')}${stat(date(p), 'Atualizado em')}${stat(+p.clubs || 0, 'clubes')}${stat(+p.players || 0, 'jogadores')}</div>${mine ? `<div class="dpx-btns">${X('update', 'Atualizar publicação', '', pid)}${X('unpub', 'Excluir publicação', 'ghost', pid)}</div>` : `<div class="dpx-btns"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="dpx-star ${n <= mn ? 'on' : ''}" data-dpc="star" data-k="${E(p.id)}" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div><div class="dpx-btns" style="margin-top:8px">${X('report', 'Denunciar', 'ghost', pid)}${X('block', 'Ocultar criador', 'ghost', pid)}</div>`}</div></div>`);
     shown = id; cover(id);
   }
   async function fetchPack(p) {
@@ -239,11 +279,15 @@ const DPC = (() => {
     if (a === 'open') return open();
     if (a === 'reload') return open();
     if (a === 'back') { show('s-menu'); return; }
-    if (a === 'list') return items ? paint() : open();
+    if (a === 'list') return from === 'home' ? hub() : items ? paint() : open();
     if (a === 'local') return DPUI.mine();
     if (a === 'create') { show('s-dp'); return DPUI.edit(null); }
+    if (a === 'explore') return items ? paint() : open();
+    if (a === 'see') { tab = k; query = ''; filt = { cat: '', country: '', comp: '' }; return paint(); }
+    if (a === 'seecat') { tab = 'all'; query = ''; filt = { cat: k, country: '', comp: '' }; return paint(); }
+    if (a === 'cat') { filt.cat = k; return paint(); }
     if (a === 'tab') { if (k === 'mine') return DPUI.mine(); if (k === 'pubs' && !user) return account(() => { tab = 'pubs'; paint(); }); tab = k; return paint(); }
-    if (a === 'view') return view(k);
+    if (a === 'view') { from = root().dataset.view; return view(k); }
     if (a === 'rules') return modal(`<h2>${E(T('Regras e privacidade'))}</h2>${RULES.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<div class="row">${B('close', 'Entendi', 'pri')}</div>`);
     if (a === 'account') return account();
     if (a === 'login') return once(async () => signedIn(await post('signInWithPassword', { email: email(), password: pass(), returnSecureToken: true })));
@@ -277,7 +321,7 @@ const DPC = (() => {
       const n = +b.dataset.n;
       try { await patch({ ['dp/rate/' + p.id + '/' + user.uid]: n, ['dp/pub/' + p.id + '/rsum']: inc(n), ['dp/pub/' + p.id + '/rn']: inc(1) }, await token('user')); }
       catch (e) { if (/denied|401/i.test(e.message)) return info('Você já avaliou este pacote.'); throw e; }
-      p.rsum += n; p.rn++; view(p.id);
+      p.rsum += n; p.rn++; const r = store.get('rodix-dpc-myrate', {}); r[p.id] = n; store.set('rodix-dpc-myrate', r); view(p.id);
     });
     if (a === 'report') {
       if (!user || !user.verified) return account(() => view(p.id));
@@ -289,5 +333,5 @@ const DPC = (() => {
       p.rep++; info('Denúncia enviada. Obrigado.');
     }); }
   }, true);
-  return { open, form, banner, refreshBanner };
+  return { open, hub, form, banner, refreshBanner };
 })();

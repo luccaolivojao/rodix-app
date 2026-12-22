@@ -8,20 +8,17 @@ const DPUI = (() => {
   const say = (ok, msg) => toast(T(ok ? msg : FAIL));
   let draft = null, undo = [], ed = null, world = null, pending = null;
   const root = () => $('#dp-root');
-  const page = (title, back, body) => { root().style.padding = 'max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left))'; root().innerHTML = `<div class="pagehead"><div class="row" style="gap:14px"><button type="button" class="back" data-dp="${back}" aria-label="${E(T('Voltar'))}">${ico('back', 22)}</button><h2>${E(title)}</h2></div></div>${body}`; document.querySelector('#s-dp').scrollTop = 0; };
-  function home() {
-    const n = DP.list().filter(p => p.on).length;
-    const tile = (a, i, label, sub) => `<button type="button" class="tile" data-dp="${a}"><i>${ico(i, 30)}</i><span><b>${E(T(label))}</b><small>${E(sub || '')}</small></span></button>`;
-    page('DataPacks', 'menu', `<div class="tilegrid3">${tile('import', 'folder', 'Importar DataPack', '.zip')}${tile('mine', 'folder', 'Meus DataPacks', n + ' ' + T('ativo'))}${tile('create', 'shield', 'Criar DataPack')}${tile('export', 'folder', 'Exportar DataPack')}${tile('editor', 'shield', 'Editor de equipes')}<button type="button" class="tile" data-dpc="open"><i>${ico('ball', 30)}</i><span><b>${E(T('Central da Comunidade'))}</b><small></small></span></button>${tile('how', 'ball', 'Como funciona?')}${tile('tut', 'ball', 'Tutorial')}${tile('demo', 'folder', 'Instalar pacote de demonstração')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">${B('restore', 'Restaurar dados originais')}${B('backups', 'Restaurar backup')}</div><input type="file" id="dp-file" accept=".zip,application/zip" hidden><input type="file" id="dp-img" accept="image/png,image/jpeg,image/webp" hidden>`);
-  }
-  async function open() {
-    await DP.ready; show('s-dp'); home();
-    if (!CFG.dpNotice) modal(`<h2>DataPacks</h2><p>${E(T(NOTICE))}</p><div class="row">${B('accept', 'Entendi', 'pri')}</div>`);
-  }
+  const page = (title, back, body) => { DPS.shell(null, title, `data-dp="${back}"`, body); DPS.top(); };
+  function home() { DPC.hub(); }
+  async function open() { await DP.ready; show('s-dp'); home(); }
+  const coverOf = p => { const c = p.manifest.cover && p.images[p.manifest.cover]; return c ? DPS.art(' ') + `<img class="dpx-badge" src="${c}" alt="">` : DPS.art(p.manifest.name); };
+  const pb = (a, label, k, cls) => `<button type="button" class="dpx-b ${cls || ''}" data-dp="${a}" data-k="${E(k)}">${E(T(label))}</button>`;
   function mine(mode) {
     const list = DP.list();
-    page(T(mode === 'export' ? 'Exportar DataPack' : 'Meus DataPacks'), 'home', list.length ? list.map(p => { const s = DP.stats(p), m = p.manifest, cover = m.cover && p.images[m.cover];
-      return `<div class="card stack" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">${cover ? `<img src="${cover}" alt="" width="72" style="border-radius:8px">` : ico('folder', 34)}<div style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b> ${p.on ? `<span class="chip acc">${E(T('ativo'))}</span>` : ''}<div class="mut" style="font-size:13px">v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''} · ${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</div>${m.description ? `<div class="fine">${E(m.description)}</div>` : ''}</div></div><div class="row" style="flex-wrap:wrap;gap:8px">${mode === 'export' ? B('dl', 'Exportar DataPack', 'pri', `data-k="${p.key}"`) : (p.on ? B('off', 'Desativar', '', `data-k="${p.key}"`) : B('on', 'Ativar', 'pri', `data-k="${p.key}"`)) + B('edit', 'Editar', '', `data-k="${p.key}"`) + B('dl', 'Exportar DataPack', '', `data-k="${p.key}"`) + B('share', 'Compartilhar', '', `data-k="${p.key}"`) + `<button type="button" class="btn" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + B('del', 'Excluir', '', `data-k="${p.key}"`)}</div></div>`; }).join('') : `<p class="mut">${E(T('Nenhum DataPack instalado.'))}</p>`);
+    const cards = list.map(p => { const s = DP.stats(p), m = p.manifest;
+      return `<div class="dpx-card" style="cursor:default"><span class="dpx-cv">${coverOf(p)}${p.on ? `<span class="dpx-pill"><i style="background:var(--good)">${E(T('ativo'))}</i></span>` : ''}</span><span class="dpx-tx"><span style="display:flex;gap:10px;align-items:center"><span style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b><small>v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''}</small></span>${mode === 'export' ? '' : `<button type="button" class="dpx-sw" role="switch" aria-checked="${!!p.on}" aria-label="${E(T(p.on ? 'Desativar' : 'Ativar'))}" data-dp="${p.on ? 'off' : 'on'}" data-k="${E(p.key)}"></button>`}</span><small>${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</small><span class="dpx-btns" style="margin-top:10px">${mode === 'export' ? pb('dl', 'Exportar DataPack', p.key, 'pri') : pb('edit', 'Editar', p.key) + `<button type="button" class="dpx-b pri" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + pb('share', 'Compartilhar', p.key) + pb('dl', 'Exportar', p.key, 'ghost') + pb('del', 'Excluir', p.key, 'ghost')}</span></span></div>`; }).join('');
+    DPS.shell('mine', T(mode === 'export' ? 'Exportar DataPack' : 'Meus DataPacks'), 'data-dp="home"', list.length ? `<div class="dpx-grid">${cards}</div>` : `<div class="dpx-empty"><b>${E(T('Nenhum DataPack instalado.'))}</b><div class="dpx-btns">${pb('create', 'Criar DataPack', '', 'pri')}${pb('import', 'Importar DataPack', '')}${pb('demo', 'Instalar pacote de demonstração', '')}</div></div>`);
+    DPS.top();
   }
   const conflictHtml = list => list.length ? `<div class="card stack"><b>${E(T('Conflitos com pacotes ativos'))} (${list.length})</b>${list.slice(0, 8).map(c => `<div class="fine">${E(c.with)}: ${E(c.field)}</div>`).join('')}<div class="fine">${E(T('O pacote ativado por último terá prioridade.'))}</div></div>` : '';
   function preview(pk) {
@@ -138,7 +135,6 @@ const DPUI = (() => {
     if (a === 'menu') return show('s-menu');
     if (a === 'home') return home();
     if (a === 'close') { pending = null; return closeModal(); }
-    if (a === 'accept') { CFG.dpNotice = 1; saveCfg(); return closeModal(); }
     if (a === 'import') return $('#dp-file').click();
     if (a === 'demo') { try { importBuf(Uint8Array.from(atob(DP_DEMO), c => c.charCodeAt(0))); } catch (x) { toast(errText(x)); } return; }
     if (a === 'install' || a === 'install-on') { const pk = pending; pending = null; if (!pk) return; closeModal(); const ok = await DP.add(pk, a === 'install-on'); say(ok, 'DataPack instalado.'); return mine(); }
@@ -157,7 +153,7 @@ const DPUI = (() => {
     if (a === 'ed-share') return sharePack(draft);
     if (a === 'tut') return tutorial(0);
     if (a === 'tstep') return tutorial(+k);
-    if (a === 'how') return modal(`<h2>${E(T('Como funciona?'))}</h2>${HOW.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<div class="row" style="gap:8px">${B('demo', 'Instalar pacote de demonstração', 'pri')}${B('close', 'Entendi')}</div>`);
+    if (a === 'how') return modal(`<h2>${E(T('Como funciona?'))}</h2>${HOW.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<p class="fine">${E(T(NOTICE))}</p><div class="row" style="gap:8px">${B('demo', 'Instalar pacote de demonstração', 'pri')}${B('close', 'Entendi')}</div>`);
     if (a === 'create') return edit(null);
     if (a === 'editor') { const own = DP.list().find(p => p.manifest.id.startsWith('pack.user-')); return edit(own || null); }
     if (a === 'edit') return edit(DP.find(k));

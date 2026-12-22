@@ -76,7 +76,7 @@ with sync_playwright() as p:
     # telas
     pg.evaluate("G=null; document.querySelectorAll('.modal').forEach(m=>m.hidden=true); show('s-menu')"); pg.wait_for_timeout(1500)
     pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.hidden=true)")
-    pg.click('[data-dp="open"]'); pg.wait_for_timeout(500); check('aviso de personalização', 'conteúdos' in pg.inner_text('#modal-box')); pg.click('[data-dp="accept"]'); pg.screenshot(path='/tmp/dp.png')
+    pg.click('[data-dp="open"]'); pg.wait_for_timeout(500); check('entra sem aviso', pg.locator('#modal').is_hidden()); pg.screenshot(path='/tmp/dp.png')
     pg.set_input_files('#dp-file','docs/demo/rodix-demo.zip'); pg.wait_for_timeout(1500); pg.screenshot(path='/tmp/preview.png'); pg.click('[data-dp="install-on"]'); pg.wait_for_timeout(2000); pg.screenshot(path='/tmp/mine.png')
     pg.click('[data-dp="home"]'); pg.click('#dp-root [data-dp="create"]'); pg.wait_for_timeout(3000); pg.screenshot(path='/tmp/editor.png')
     pg.fill('#ed-name','Meu Time Teste'); pg.locator('#ed-name').blur(); pg.click('[data-dp="ed-undo"]'); check('desfazer', pg.input_value('#ed-name')!='Meu Time Teste')

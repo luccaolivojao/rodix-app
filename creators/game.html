@@ -1878,7 +1878,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=318;
+const RX_BUILD=319;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -12259,7 +12259,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 318. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 319. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -14541,7 +14541,6 @@ const DPT = {
 'Toque no link':['Tap the link','Toca el enlace','Touchez le lien','Link antippen','Bağlantıya dokun'],
 'Volte ao jogo':['Return to the game','Vuelve al juego','Revenez au jeu','Zurück ins Spiel','Oyuna dön'],
 'Avatar (opcional)':['Avatar (optional)','Avatar (opcional)','Avatar (facultatif)','Avatar (optional)','Avatar (isteğe bağlı)'],
-'Conta antiga? Digite o e-mail no lugar do nome.':['Old account? Type the email instead of the name.','¿Cuenta antigua? Escribe el correo en vez del nombre.','Ancien compte ? Saisissez l’e-mail à la place du nom.','Altes Konto? Gib die E-Mail statt des Namens ein.','Eski hesap mı? Ad yerine e-postanı yaz.'],
 'Anote sua senha: sem e-mail, não dá para recuperar.':['Write your password down: without email it cannot be recovered.','Anota tu contraseña: sin correo no se puede recuperar.','Notez votre mot de passe : sans e-mail, impossible de le récupérer.','Passwort notieren: Ohne E-Mail lässt es sich nicht wiederherstellen.','Şifreni not et: e-posta olmadan kurtarılamaz.'],
 'Digite seu nome de usuário.':['Type your username.','Escribe tu nombre de usuario.','Saisissez votre nom d’utilisateur.','Gib deinen Benutzernamen ein.','Kullanıcı adını yaz.'],
 'Senha atual':['Current password','Contraseña actual','Mot de passe actuel','Aktuelles Passwort','Mevcut şifre'],
@@ -15287,7 +15286,7 @@ const DPA_MAKE = ctx => {
   const pwd = (id, label, ac) => field(id, label, 'lock', `type="password" autocomplete="${ac}" maxlength="64"`, true);
   const nickAttrs = v => `type="text" autocomplete="username" maxlength="80" spellcheck="false" autocapitalize="off" value="${E(v || '')}"`;
   function login(name) {
-    show_('login', 'Entrar', `<form class="dpa-box" data-act="login" novalidate><h3>${E(T('Bem-vindo de volta!'))}</h3>${field('dpa-nick', 'Nome de usuário', 'user', nickAttrs(name || S.get('rodix-dpa-login', '')))}${pwd('dpa-pass', 'Senha', 'current-password')}${check('dpa-remember', 'Permanecer conectado', true)}${msg}${go('Entrar')}<div class="dpa-two dpa-keep">${btn('signup', 'Criar conta', 'dpa-alt')}${btn('guest', 'Continuar como visitante', 'dpa-alt')}</div><div class="dpa-hint" style="text-align:center">${E(T('Conta antiga? Digite o e-mail no lugar do nome.'))}</div></form>`, WELCOME);
+    show_('login', 'Entrar', `<form class="dpa-box" data-act="login" novalidate><h3>${E(T('Bem-vindo de volta!'))}</h3>${field('dpa-nick', 'Nome de usuário', 'user', nickAttrs(name || S.get('rodix-dpa-login', '')))}${pwd('dpa-pass', 'Senha', 'current-password')}${check('dpa-remember', 'Permanecer conectado', true)}${msg}${go('Entrar')}<div class="dpa-two dpa-keep">${btn('signup', 'Criar conta', 'dpa-alt')}${btn('guest', 'Continuar como visitante', 'dpa-alt')}</div></form>`, WELCOME);
   }
   let chosen = null;
   function signup(name) {

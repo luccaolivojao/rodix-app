@@ -153,7 +153,7 @@ const DPA_MAKE = ctx => {
   const pwd = (id, label, ac) => field(id, label, 'lock', `type="password" autocomplete="${ac}" maxlength="64"`, true);
   const nickAttrs = v => `type="text" autocomplete="username" maxlength="80" spellcheck="false" autocapitalize="off" value="${E(v || '')}"`;
   function login(name) {
-    show_('login', 'Entrar', `<form class="dpa-box" data-act="login" novalidate><h3>${E(T('Bem-vindo de volta!'))}</h3>${field('dpa-nick', 'Nome de usuário', 'user', nickAttrs(name || S.get('rodix-dpa-login', '')))}${pwd('dpa-pass', 'Senha', 'current-password')}${check('dpa-remember', 'Permanecer conectado', true)}${msg}${go('Entrar')}<div class="dpa-two dpa-keep">${btn('signup', 'Criar conta', 'dpa-alt')}${btn('guest', 'Continuar como visitante', 'dpa-alt')}</div><div class="dpa-hint" style="text-align:center">${E(T('Conta antiga? Digite o e-mail no lugar do nome.'))}</div></form>`, WELCOME);
+    show_('login', 'Entrar', `<form class="dpa-box" data-act="login" novalidate><h3>${E(T('Bem-vindo de volta!'))}</h3>${field('dpa-nick', 'Nome de usuário', 'user', nickAttrs(name || S.get('rodix-dpa-login', '')))}${pwd('dpa-pass', 'Senha', 'current-password')}${check('dpa-remember', 'Permanecer conectado', true)}${msg}${go('Entrar')}<div class="dpa-two dpa-keep">${btn('signup', 'Criar conta', 'dpa-alt')}${btn('guest', 'Continuar como visitante', 'dpa-alt')}</div></form>`, WELCOME);
   }
   let chosen = null;
   function signup(name) {

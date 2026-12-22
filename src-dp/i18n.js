@@ -267,7 +267,6 @@ const DPT = {
 'Toque no link':['Tap the link','Toca el enlace','Touchez le lien','Link antippen','Bağlantıya dokun'],
 'Volte ao jogo':['Return to the game','Vuelve al juego','Revenez au jeu','Zurück ins Spiel','Oyuna dön'],
 'Avatar (opcional)':['Avatar (optional)','Avatar (opcional)','Avatar (facultatif)','Avatar (optional)','Avatar (isteğe bağlı)'],
-'Conta antiga? Digite o e-mail no lugar do nome.':['Old account? Type the email instead of the name.','¿Cuenta antigua? Escribe el correo en vez del nombre.','Ancien compte ? Saisissez l’e-mail à la place du nom.','Altes Konto? Gib die E-Mail statt des Namens ein.','Eski hesap mı? Ad yerine e-postanı yaz.'],
 'Anote sua senha: sem e-mail, não dá para recuperar.':['Write your password down: without email it cannot be recovered.','Anota tu contraseña: sin correo no se puede recuperar.','Notez votre mot de passe : sans e-mail, impossible de le récupérer.','Passwort notieren: Ohne E-Mail lässt es sich nicht wiederherstellen.','Şifreni not et: e-posta olmadan kurtarılamaz.'],
 'Digite seu nome de usuário.':['Type your username.','Escribe tu nombre de usuario.','Saisissez votre nom d’utilisateur.','Gib deinen Benutzernamen ein.','Kullanıcı adını yaz.'],
 'Senha atual':['Current password','Contraseña actual','Mot de passe actuel','Aktuelles Passwort','Mevcut şifre'],

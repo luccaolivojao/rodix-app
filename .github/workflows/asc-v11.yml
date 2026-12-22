@@ -2,7 +2,8 @@ name: ASC versão 1.1
 on:
   workflow_dispatch:
     inputs:
-      mode: { description: 'inspect ou go', default: 'inspect' }
+      mode: { description: 'inspect, prepare ou go', default: 'inspect' }
+      minb: { description: 'menor build aceito', default: '' }
 permissions: { contents: write }
 jobs:
   run:
@@ -18,7 +19,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode }}
           NEEDIAP: '0'
-          PREPARE_ONLY: '0'
+          MINB: ${{ inputs.minb }}
         run: |
           python3 -u scripts/asc_v14.py > /tmp/asc_log.txt 2>&1 || true; echo END >> /tmp/asc_log.txt
           gh release delete asc-v11 -y --cleanup-tag 2>/dev/null || true

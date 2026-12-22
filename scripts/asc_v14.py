@@ -40,8 +40,16 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.3.21'; MINB=116  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
-WN='Melhorias e correções.'
+VS='1.4.0'; MINB=int(os.environ.get('MINB') or 0) or 10**9  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
+WNS={
+ 'pt':'Community Update!\n• DataPacks: crie ou importe equipes, jogadores, competições, escudos e uniformes.\n• Central da Comunidade: publique, baixe, avalie e favorite pacotes de outros jogadores.\n• Conta opcional com usuário e senha.\n• Novo tutorial interativo.\n• Novos nomes e escudos fictícios, melhorias e correções.',
+ 'en':'Community Update!\n• DataPacks: create or import teams, players, competitions, crests and kits.\n• Community Center: publish, download, rate and favorite packs from other players.\n• Optional account with username and password.\n• New interactive tutorial.\n• New fictional names and crests, improvements and fixes.',
+ 'es':'Community Update\n• DataPacks: crea o importa equipos, jugadores, competiciones, escudos y uniformes.\n• Centro de la Comunidad: publica, descarga, valora y guarda paquetes de otros jugadores.\n• Cuenta opcional con usuario y contraseña.\n• Nuevo tutorial interactivo.\n• Nuevos nombres y escudos ficticios, mejoras y correcciones.'}
+RN=('Version 1.4 adds user-generated content (DataPacks in a Community Center). No account is needed to play or browse. '
+ 'To publish, rate or report, open DataPacks, then Community Center, and create a free account with any username and password (no e-mail needed). '
+ 'Moderation: terms shown before publishing; on-device filter blocks explicit images; offensive words and contact data are blocked; '
+ 'any player can report a pack and three reports from different accounts and devices hide it automatically; accounts older than 24 hours can report in-app, '
+ 'and anyone can report immediately by e-mail to rosalvo@videodata.com.br (shown in the app). Account deletion: DataPacks, My account, Delete account. No special code is needed.')
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)
@@ -49,11 +57,11 @@ bs=api('GET',f'/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5')['data']
 for b in bs: L('B',b['id'],b['attributes']['version'],b['attributes']['processingState'],b['attributes'].get('usesNonExemptEncryption'))
 subs=api('GET',f'/v1/apps/{APP}/reviewSubmissions?limit=10')['data']
 for s in subs: L('S',s['id'],s['attributes']['state'])
-if MODE=='go':
+if MODE in ('go','prepare'):
     good=[b for b in bs if b['attributes']['processingState']=='VALID' and not b['attributes'].get('expired') and int(b['attributes']['version'])>=MINB]
     if not good: L('NOT_READY'); sys.exit()
     nb=good[0]; L('USING_BUILD',nb['attributes']['version'])
-    for sb in subs:
+    for sb in (subs if MODE=='go' else []):
         if sb['attributes']['state'] in ('WAITING_FOR_REVIEW','UNRESOLVED_ISSUES'):
             api('PATCH',f"/v1/reviewSubmissions/{sb['id']}",{'data':{'type':'reviewSubmissions','id':sb['id'],'attributes':{'canceled':True}}}); L('CANCELED',sb['id'])
             for _ in range(20):
@@ -76,21 +84,24 @@ if MODE=='go':
     api('PATCH',f'/v1/appStoreVersions/{vid}',{'data':{'type':'appStoreVersions','id':vid,'attributes':{'releaseType':'AFTER_APPROVAL'}}})
     ls=api('GET',f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data']
     for l in ls:
-        api('PATCH',f'/v1/appStoreVersionLocalizations/{l["id"]}',{'data':{'type':'appStoreVersionLocalizations','id':l['id'],'attributes':{'whatsNew':WN}}})
+        api('PATCH',f'/v1/appStoreVersionLocalizations/{l["id"]}',{'data':{'type':'appStoreVersionLocalizations','id':l['id'],'attributes':{'whatsNew':WNS.get(l['attributes']['locale'][:2],WNS['en'])}}})
         L('WHATSNEW',l['attributes']['locale'])
-    if os.environ.get('PREPARE_ONLY')=='1': L('PREPARED_STOP'); sys.exit()
-    op=next((s for s in subs if s['attributes']['state']=='READY_FOR_REVIEW'),None)
-    if op: sid=op['id']; L('REUSE_SUB',sid)
-    else: sid=api('POST','/v1/reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']['id']
-    it=api('POST','/v1/reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems','relationships':{'reviewSubmission':{'data':{'type':'reviewSubmissions','id':sid}},'appStoreVersion':{'data':{'type':'appStoreVersions','id':vid}}}}})
-    L('ITEM','ok' if it else 'fail')
-    RN='Nenhum código especial é necessário para testar o app. / No special code is needed to review the app.'
+    for ai in (api('GET',f'/v1/apps/{APP}/appInfos') or {}).get('data',[]):
+        if ai['attributes'].get('appStoreState',ai['attributes'].get('state'))=='READY_FOR_SALE': continue
+        ag=api('GET',f"/v1/appInfos/{ai['id']}/ageRatingDeclaration")
+        if ag: L('AGE_UGC','ok' if api('PATCH',f"/v1/ageRatingDeclarations/{ag['data']['id']}",{'data':{'type':'ageRatingDeclarations','id':ag['data']['id'],'attributes':{'userGeneratedContent':True}}}) is not None else 'fail')
     try:
         rd=api('GET',f'/v1/appStoreVersions/{vid}/appStoreReviewDetail',ok=(200,),quiet=True)
         if rd and rd.get('data'): r=api('PATCH',f"/v1/appStoreReviewDetails/{rd['data']['id']}",{'data':{'type':'appStoreReviewDetails','id':rd['data']['id'],'attributes':{'notes':RN}}})
         else: r=api('POST','/v1/appStoreReviewDetails',{'data':{'type':'appStoreReviewDetails','attributes':{'notes':RN},'relationships':{'appStoreVersion':{'data':{'type':'appStoreVersions','id':vid}}}}})
         L('REVIEW_NOTES','ok' if r is not None else 'fail')
     except Exception as e: L('REVIEW_NOTES','err',str(e)[:120])
+    if MODE=='prepare': L('PREPARED_STOP'); sys.exit()
+    op=next((s for s in subs if s['attributes']['state']=='READY_FOR_REVIEW'),None)
+    if op: sid=op['id']; L('REUSE_SUB',sid)
+    else: sid=api('POST','/v1/reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']['id']
+    it=api('POST','/v1/reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems','relationships':{'reviewSubmission':{'data':{'type':'reviewSubmissions','id':sid}},'appStoreVersion':{'data':{'type':'appStoreVersions','id':vid}}}}})
+    L('ITEM','ok' if it else 'fail')
     ps=api('GET',f'/v1/apps/{APP}/inAppPurchasesV2?limit=50')
     for q in (ps or {}).get('data',[]):
         st=q['attributes'].get('state'); L('IAP',q['attributes'].get('productId'),st)

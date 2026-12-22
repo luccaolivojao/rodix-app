@@ -15,7 +15,7 @@ O Rodix Football funciona sem internet e sem conta. A conta é opcional e só se
 
 **Como apagar:** no jogo, Central da Comunidade → Minha conta → Excluir conta. A conta e as publicações são removidas.
 
-**Contato:** rosalvo@videodata.com.br
+**Contato:** luccagomescarvalho@gmail.com
 
 ## Formulários das lojas
 "Coleta de dados: nenhuma" deixa de valer. Declarar: conteúdo criado pelo usuário, identificador de usuário e identificador de dispositivo (usado só para evitar denúncias repetidas); todos para funcionamento do app, sem rastreamento e sem publicidade.

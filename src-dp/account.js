@@ -64,6 +64,7 @@ const DPA_MAKE = ctx => {
 .dpa-pick.row12{grid-template-columns:repeat(12,1fr);gap:4px;margin:0}
 .dpa-set{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:760px),(max-width:860px) and (orientation:portrait){.dpa{grid-template-columns:1fr}.dpa-side{display:none}.dpa-two:not(.dpa-keep){grid-template-columns:1fr}.dpa-pick{grid-template-columns:repeat(4,1fr)}.dpa-pick.row12{grid-template-columns:repeat(6,1fr)}}
+.dpa-del .dpa-in input{flex:1;width:100%;min-width:0;background:transparent;border:0;outline:0;color:inherit;font:inherit}.dpa-del .row{margin-top:12px}.dpa-del .dpa-msg:empty{display:none}
 @media (max-height:500px){.dpa-box{padding:12px 14px;gap:7px}.dpa-box[data-act=login]>h3,.dpa-box[data-act=signup]>h3{display:none}.dpa-mail{width:54px;height:54px;border-radius:18px}.dpa-mail svg{width:30px;height:30px}.dpa-ok{width:70px;height:70px}.dpa-in{min-height:42px}.dpa-go{min-height:44px}.dpa-side h3{font-size:25px}.dpa-ball{width:62px;height:62px}.dpa-head{padding:12px}.dpa-head .dpa-av{width:60px;height:60px}}
 @media (prefers-reduced-motion:reduce){.dpa,.dpa-ball,.dpa-mail,.dpa-ok,.dpa-head{animation:none}}
 `;
@@ -257,6 +258,23 @@ const DPA_MAKE = ctx => {
     finally { busy = false; if (b && b.isConnected) b.disabled = false; }
   }
 
+  /* ---- excluir conta: só pede a senha atual ---- */
+  const DELWARN = 'Esta ação é permanente. Sua conta, seu perfil, suas publicações e seus favoritos serão apagados e não poderão ser recuperados.';
+  let removing = false;
+  async function remove_(b) {
+    if (removing) return; const u = U(), i = $('#dpa-delpw'), m = $('#dpa-delmsg'); if (!u || !i) return;
+    const tell = t => { m.textContent = T(t); };
+    if (!i.value) return tell('Digite sua senha.');
+    removing = true; b.disabled = true; tell('');
+    try {
+      let j; try { j = await ctx.post('signInWithPassword', { email: u.email, password: i.value, returnSecureToken: true }); }
+      catch (e) { if (/INVALID/.test(e.message)) return tell('Senha atual incorreta.'); throw e; }
+      u.rt = j.refreshToken || u.rt; ctx.setUser(u, j.idToken);
+      await ctx.remove(); delete cache[u.uid]; closeModal(); back(); ctx.info('Conta e publicações excluídas.');
+    } catch (e) { console.warn(e); tell(friendly(e)); }
+    finally { removing = false; if (b.isConnected) b.disabled = false; }
+  }
+
   /* ---- perfil (próprio e público) ---- */
   let viewing = null;
   async function showProfile(uid) {
@@ -312,8 +330,8 @@ const DPA_MAKE = ctx => {
     if (a === 'avatar') return picker();
     if (a === 'set-av') { closeModal(); try { await ctx.patch({ ['dp/users/' + U().uid + '/av']: +k }, await ctx.token()); U().av = +k; ctx.save(); keep(U().uid, U()); paintProfiles(U().uid); } catch (e) { ctx.info(friendly(e)); } return; }
     if (a === 'logout') { ctx.logout(); return back(); }
-    if (a === 'delete') return modal(`<h2>${E(T('Excluir conta'))}</h2><p>${E(T('Sua conta e todas as suas publicações serão apagadas. Não dá para desfazer.'))}</p><div class="row" style="gap:8px">${btn('delete-ok', 'Excluir conta', 'btn pri')}${btn('close', 'Cancelar', 'btn')}</div>`);
-    if (a === 'delete-ok') { closeModal(); try { await ctx.remove(); delete cache[k]; back(); ctx.info('Conta e publicações excluídas.'); } catch (e) { console.warn(e); ctx.info(friendly(e)); } return; }
+    if (a === 'delete') { modal(`<h2>${E(T('Excluir conta'))}</h2><p>${E(T(DELWARN))}</p><form class="dpa-del" data-act="delete" novalidate>${pwd('dpa-delpw', 'Senha atual', 'current-password')}<div class="dpa-msg" id="dpa-delmsg" role="alert"></div><div class="row" style="gap:8px">${btn('close', 'Cancelar', 'btn')}<button type="submit" class="btn pri" data-dpa="delete-ok">${E(T('Excluir definitivamente'))}</button></div></form>`); return; }
+    if (a === 'delete-ok') return remove_(b);
     run(a, b);
   }, true);
 

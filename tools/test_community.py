@@ -128,7 +128,7 @@ with sync_playwright() as p:
     b.click('[data-dpc="star"][data-n="4"]'); b.wait_for_timeout(900)
     check('nota 4', get('dp/pub/'+pid+'/rsum')==4 and get('dp/pub/'+pid+'/rn')==1)
     b.click('[data-dpc="report"]'); b.wait_for_timeout(900)
-    check('conta nova não denuncia', 'depois de 24 horas' in b.inner_text('#modal-box') and 'rosalvo@videodata.com.br' in b.inner_text('#modal-box') and not get('dp/pub/'+pid+'/rep')); quiet(b)
+    check('conta nova não denuncia', 'depois de 24 horas' in b.inner_text('#modal-box') and 'luccagomescarvalho@gmail.com' in b.inner_text('#modal-box') and not get('dp/pub/'+pid+'/rep')); quiet(b)
     put('dp/users/bia10/at',int(time.time()*1000)-2*86400000); b.evaluate("(()=>{const u=JSON.parse(localStorage.getItem('rodix-dpc-user'));delete u.at;localStorage.setItem('rodix-dpc-user',JSON.stringify(u))})()")
     b.reload(); b.wait_for_timeout(5000); quiet(b); b.evaluate("DPC.open()"); b.wait_for_timeout(900); b.click('[data-dpc="view"]')
     b.click('[data-dpc="report"]'); b.wait_for_timeout(900); b.click('#modal [data-dpc="report-ok"] >> nth=0'); b.wait_for_timeout(900); quiet(b)
@@ -215,7 +215,10 @@ with sync_playwright() as p:
     # dona exclui a conta
     a.evaluate("DPC.open()"); a.wait_for_timeout(900); a.click('[data-dpc="account"]'); a.wait_for_timeout(1500); t=a.inner_text('#dp-root'); check('meu perfil', 'Ana' in t and 'Pacote da Ana' in t and 'Excluir conta' in t); a.screenshot(path='/tmp/a_profile.png', full_page=True)
     a.click('[data-dpa="avatar"] >> nth=0'); a.click('#modal [data-dpa="set-av"][data-k="7"]'); a.wait_for_timeout(600); check('troca avatar', get('dp/users/ana/av')==7)
-    a.click('[data-dpa="delete"]'); a.click('#modal [data-dpa="delete-ok"]'); a.wait_for_timeout(2000)
+    a.click('[data-dpa="delete"]'); a.wait_for_timeout(400); a.screenshot(path='/tmp/a_del.png')
+    check('excluir pede só a senha', a.locator('#modal input').count()==1 and 'Excluir definitivamente' in a.inner_text('#modal') and 'Cancelar' in a.inner_text('#modal'))
+    a.fill('#dpa-delpw','errada123'); a.click('#modal [data-dpa="delete-ok"]'); a.wait_for_timeout(900); check('senha errada não exclui', 'ana' in users and 'Senha atual incorreta' in a.inner_text('#modal'))
+    a.fill('#dpa-delpw',users['ana']['pw']); a.press('#dpa-delpw','Enter'); a.wait_for_timeout(2500)
     check('excluir conta apaga publicações (a impressão do pacote oculto fica)', not get('dp/pub') and not get('dp/file') and list((get('dp/hash') or {}).values())==[pid] and not get('dp/hist') and 'ana' not in users and not get('dp/names/ana') and not get('dp/users/ana'))
     # offline
     c=br.new_context(viewport={'width':915,'height':412},locale='pt-BR'); c.route('**/*firebaseio.com/**',lambda r:r.abort()); o=c.new_page(); o.on('pageerror',lambda e:errs.append(str(e))); o.goto(URL); o.wait_for_timeout(5000); quiet(o)

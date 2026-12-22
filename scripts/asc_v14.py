@@ -49,7 +49,7 @@ RN=('Version 1.4 adds user-generated content (DataPacks in a Community Center). 
  'To publish, rate or report, open DataPacks, then Community Center, and create a free account with any username and password (no e-mail needed). '
  'Moderation: terms shown before publishing; on-device filter blocks explicit images; offensive words and contact data are blocked; '
  'any player can report a pack and three reports from different accounts and devices hide it automatically; accounts older than 24 hours can report in-app, '
- 'and anyone can report immediately by e-mail to rosalvo@videodata.com.br (shown in the app). Account deletion: DataPacks, My account, Delete account. No special code is needed.')
+ 'and anyone can report immediately by e-mail to luccagomescarvalho@gmail.com (shown in the app). Account deletion: DataPacks, My account, Delete account. No special code is needed.')
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))
 cur=next((v for v in vs if v['attributes']['versionString']==VS),None)

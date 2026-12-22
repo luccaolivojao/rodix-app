@@ -156,7 +156,7 @@ const DPC = (() => {
   const check = (id, label) => `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="${id}" style="width:20px;height:20px;flex:none"><span class="fine">${E(T(label))}</span></label>`;
   const info = msg => modal(`<p>${E(T(msg))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`);
   const AERR = [['EMAIL_EXISTS', 'Este e-mail já tem conta. Toque em Entrar.'], ['INVALID_LOGIN', 'E-mail ou senha incorretos.'], ['INVALID_PASSWORD', 'E-mail ou senha incorretos.'], ['EMAIL_NOT_FOUND', 'E-mail ou senha incorretos.'], ['WEAK_PASSWORD', 'A senha precisa de pelo menos 6 caracteres.'], ['INVALID_EMAIL', 'E-mail inválido.'], ['TOO_MANY', 'Muitas tentativas. Tente mais tarde.'], ['CREDENTIAL_TOO_OLD', 'Entre de novo na conta e repita.'], ['OFFLINE', 'Sem conexão. O que está no aparelho continua funcionando.']];
-  const fail = e => { console.warn(e); const x = AERR.find(q => String(e && e.message).includes(q[0])); info(x ? x[1] : 'Não foi possível concluir. Tente de novo.'); };
+  const fail = e => { console.warn(e); const x = AERR.find(q => String(e && e.message).includes(q[0])); info(x ? x[1] : 'Não foi possível concluir. Tente de novo.'); if (!x) { const c = String((e && e.message) || e).slice(0, 80); $('#modal-box p').insertAdjacentHTML('beforeend', `<br><small translate="no">(${E(c)})</small>`); } };
   const once = async fn => { if (busy) return; busy = true; try { await fn(); } catch (e) { fail(e); } finally { busy = false; } };
 
   const CATS = [['full', 'Completo'], ['teams', 'Clubes e escudos'], ['squads', 'Elencos'], ['comps', 'Campeonatos'], ['kits', 'Uniformes']];
@@ -284,7 +284,7 @@ const DPC = (() => {
   function account(then) {
     after = then || null;
     if (!user) return page('Entrar', 'list', `<div class="card stack">${fld('dpc-email', 'E-mail', '', 'type="email" autocomplete="email" maxlength="80"')}${fld('dpc-pass', 'Senha', '', 'type="password" autocomplete="current-password" maxlength="64"')}${check('dpc-terms', 'Li e aceito as regras e a privacidade da comunidade (para criar conta).')}<div class="row" style="gap:8px;flex-wrap:wrap">${B('login', 'Entrar', 'pri')}${B('signup', 'Criar conta')}${B('reset', 'Esqueci a senha')}${B('rules', 'Regras e privacidade')}</div></div>`);
-    page('Minha conta', 'list', `<div class="card stack"><b translate="no">${E(user.email)}</b><span class="fine">${E(T(user.verified ? 'E-mail confirmado.' : 'Confirme seu e-mail: abra o link que enviamos e toque em Já confirmei.'))}</span><div class="row" style="gap:8px;flex-wrap:wrap">${user.verified ? '' : B('verified', 'Já confirmei', 'pri') + B('resend', 'Reenviar e-mail')}${B('logout', 'Sair')}${B('delacc', 'Excluir conta')}</div></div>`);
+    page('Minha conta', 'list', `<div class="card stack"><b translate="no">${E(user.email)}</b><span class="fine">${E(T(user.verified ? 'E-mail confirmado.' : 'Confirme seu e-mail: abra o link que enviamos (veja também o spam) e toque em Já confirmei.'))}</span><div class="row" style="gap:8px;flex-wrap:wrap">${user.verified ? '' : B('verified', 'Já confirmei', 'pri') + B('resend', 'Reenviar e-mail')}${B('logout', 'Sair')}${B('delacc', 'Excluir conta')}</div></div>`);
   }
   async function signedIn(j) {
     user = { uid: j.localId, rt: j.refreshToken, email: j.email, verified: false }; tok.user = { id: j.idToken, uid: j.localId, exp: Date.now() + 3500000 };
@@ -393,10 +393,10 @@ const DPC = (() => {
     if (a === 'signup') return once(async () => {
       if (!$('#dpc-terms').checked) return info('Marque que você aceita as regras para criar a conta.');
       const j = await post('signUp', { email: email(), password: pass(), returnSecureToken: true });
-      await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken }); await signedIn(j); info('Enviamos um link para o seu e-mail. Confirme para publicar.');
+      await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken }); await signedIn(j); info('Enviamos um link para o seu e-mail. Confira também a pasta de spam. Confirme para publicar.');
     });
-    if (a === 'reset') return once(async () => { await post('sendOobCode', { requestType: 'PASSWORD_RESET', email: email() }); info('Se existir uma conta, o e-mail para trocar a senha foi enviado.'); });
-    if (a === 'resend') return once(async () => { await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await token('user') }); info('E-mail reenviado.'); });
+    if (a === 'reset') return once(async () => { await post('sendOobCode', { requestType: 'PASSWORD_RESET', email: email() }); info('Se existir uma conta, o e-mail para trocar a senha foi enviado. Confira também a pasta de spam.'); });
+    if (a === 'resend') return once(async () => { await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await token('user') }); info('E-mail reenviado. Confira também a pasta de spam.'); });
     if (a === 'verified') return once(async () => {
       const id = await token('user', true), look = await post('lookup', { idToken: id });
       if (!(look.users && look.users[0] && look.users[0].emailVerified)) return info('O e-mail ainda não foi confirmado.');

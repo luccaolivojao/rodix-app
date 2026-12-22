@@ -1878,7 +1878,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=314;
+const RX_BUILD=315;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -12259,7 +12259,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 314. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 315. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -14517,6 +14517,10 @@ const DPT = {
 'Nenhum favorito ainda.':['No favorites yet.','Aún no hay favoritos.','Aucun favori.','Noch keine Favoriten.','Henüz favori yok.'],
 'Toque no coração de um DataPack para guardar aqui.':['Tap the heart on a DataPack to keep it here.','Toca el corazón de un DataPack para guardarlo aquí.','Touchez le cœur d\'un DataPack pour le garder ici.','Tippe auf das Herz eines DataPacks.','Bir DataPack\'i burada tutmak için kalbe dokun.'],
 'Guardamos seu e-mail para o login, seu apelido, seus favoritos e o que você publicar.':['We keep your email for sign-in, your nickname, your favorites and what you publish.','Guardamos tu correo para entrar, tu apodo, tus favoritos y lo que publiques.','Nous conservons votre e-mail, votre pseudo, vos favoris et vos publications.','Wir speichern E-Mail, Spitznamen, Favoriten und Veröffentlichungen.','E-postanı, takma adını, favorilerini ve yayınlarını saklarız.'],
+'Enviamos um link para o seu e-mail. Confira também a pasta de spam. Confirme para publicar.':['We emailed you a link. Check your spam folder too. Confirm it to publish.','Te enviamos un enlace. Revisa también la carpeta de spam. Confírmalo para publicar.','Nous vous avons envoyé un lien. Vérifiez aussi vos spams. Confirmez pour publier.','Wir haben dir einen Link geschickt. Prüfe auch den Spam-Ordner. Bestätige, um zu veröffentlichen.','E-postana bağlantı gönderdik. Spam klasörüne de bak. Yayınlamak için doğrula.'],
+'E-mail reenviado. Confira também a pasta de spam.':['Email sent again. Check your spam folder too.','Correo reenviado. Revisa también la carpeta de spam.','E-mail renvoyé. Vérifiez aussi vos spams.','E-Mail erneut gesendet. Prüfe auch den Spam-Ordner.','E-posta tekrar gönderildi. Spam klasörüne de bak.'],
+'Se existir uma conta, o e-mail para trocar a senha foi enviado. Confira também a pasta de spam.':['If an account exists, a password email was sent. Check your spam folder too.','Si existe la cuenta, enviamos el correo. Revisa también la carpeta de spam.','Si le compte existe, l\'e-mail a été envoyé. Vérifiez aussi vos spams.','Falls ein Konto existiert, wurde die E-Mail gesendet. Prüfe auch den Spam-Ordner.','Hesap varsa şifre e-postası gönderildi. Spam klasörüne de bak.'],
+'Confirme seu e-mail: abra o link que enviamos (veja também o spam) e toque em Já confirmei.':['Confirm your email: open the link we sent, then tap I\'ve confirmed. Check your spam folder too.','Confirma tu correo: abre el enlace y toca Ya confirmé. Revisa también la carpeta de spam.','Confirmez votre e-mail : ouvrez le lien puis touchez J\'ai confirmé. Vérifiez aussi vos spams.','Bestätige deine E-Mail: Link öffnen, dann auf Bestätigt tippen. Prüfe auch den Spam-Ordner.','E-postanı doğrula: bağlantıyı aç, sonra Doğruladım\'a dokun. Spam klasörüne de bak.'],
 };
 const DPL = ['en', 'es', 'fr', 'de', 'tr'];
 const T = s => { const i = DPL.indexOf(typeof LANG === 'string' ? LANG : 'pt'); return i < 0 || !DPT[s] ? s : DPT[s][i]; };
@@ -15195,7 +15199,7 @@ const DPC = (() => {
   const check = (id, label) => `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="${id}" style="width:20px;height:20px;flex:none"><span class="fine">${E(T(label))}</span></label>`;
   const info = msg => modal(`<p>${E(T(msg))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`);
   const AERR = [['EMAIL_EXISTS', 'Este e-mail já tem conta. Toque em Entrar.'], ['INVALID_LOGIN', 'E-mail ou senha incorretos.'], ['INVALID_PASSWORD', 'E-mail ou senha incorretos.'], ['EMAIL_NOT_FOUND', 'E-mail ou senha incorretos.'], ['WEAK_PASSWORD', 'A senha precisa de pelo menos 6 caracteres.'], ['INVALID_EMAIL', 'E-mail inválido.'], ['TOO_MANY', 'Muitas tentativas. Tente mais tarde.'], ['CREDENTIAL_TOO_OLD', 'Entre de novo na conta e repita.'], ['OFFLINE', 'Sem conexão. O que está no aparelho continua funcionando.']];
-  const fail = e => { console.warn(e); const x = AERR.find(q => String(e && e.message).includes(q[0])); info(x ? x[1] : 'Não foi possível concluir. Tente de novo.'); };
+  const fail = e => { console.warn(e); const x = AERR.find(q => String(e && e.message).includes(q[0])); info(x ? x[1] : 'Não foi possível concluir. Tente de novo.'); if (!x) { const c = String((e && e.message) || e).slice(0, 80); $('#modal-box p').insertAdjacentHTML('beforeend', `<br><small translate="no">(${E(c)})</small>`); } };
   const once = async fn => { if (busy) return; busy = true; try { await fn(); } catch (e) { fail(e); } finally { busy = false; } };
 
   const CATS = [['full', 'Completo'], ['teams', 'Clubes e escudos'], ['squads', 'Elencos'], ['comps', 'Campeonatos'], ['kits', 'Uniformes']];
@@ -15323,7 +15327,7 @@ const DPC = (() => {
   function account(then) {
     after = then || null;
     if (!user) return page('Entrar', 'list', `<div class="card stack">${fld('dpc-email', 'E-mail', '', 'type="email" autocomplete="email" maxlength="80"')}${fld('dpc-pass', 'Senha', '', 'type="password" autocomplete="current-password" maxlength="64"')}${check('dpc-terms', 'Li e aceito as regras e a privacidade da comunidade (para criar conta).')}<div class="row" style="gap:8px;flex-wrap:wrap">${B('login', 'Entrar', 'pri')}${B('signup', 'Criar conta')}${B('reset', 'Esqueci a senha')}${B('rules', 'Regras e privacidade')}</div></div>`);
-    page('Minha conta', 'list', `<div class="card stack"><b translate="no">${E(user.email)}</b><span class="fine">${E(T(user.verified ? 'E-mail confirmado.' : 'Confirme seu e-mail: abra o link que enviamos e toque em Já confirmei.'))}</span><div class="row" style="gap:8px;flex-wrap:wrap">${user.verified ? '' : B('verified', 'Já confirmei', 'pri') + B('resend', 'Reenviar e-mail')}${B('logout', 'Sair')}${B('delacc', 'Excluir conta')}</div></div>`);
+    page('Minha conta', 'list', `<div class="card stack"><b translate="no">${E(user.email)}</b><span class="fine">${E(T(user.verified ? 'E-mail confirmado.' : 'Confirme seu e-mail: abra o link que enviamos (veja também o spam) e toque em Já confirmei.'))}</span><div class="row" style="gap:8px;flex-wrap:wrap">${user.verified ? '' : B('verified', 'Já confirmei', 'pri') + B('resend', 'Reenviar e-mail')}${B('logout', 'Sair')}${B('delacc', 'Excluir conta')}</div></div>`);
   }
   async function signedIn(j) {
     user = { uid: j.localId, rt: j.refreshToken, email: j.email, verified: false }; tok.user = { id: j.idToken, uid: j.localId, exp: Date.now() + 3500000 };
@@ -15432,10 +15436,10 @@ const DPC = (() => {
     if (a === 'signup') return once(async () => {
       if (!$('#dpc-terms').checked) return info('Marque que você aceita as regras para criar a conta.');
       const j = await post('signUp', { email: email(), password: pass(), returnSecureToken: true });
-      await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken }); await signedIn(j); info('Enviamos um link para o seu e-mail. Confirme para publicar.');
+      await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken }); await signedIn(j); info('Enviamos um link para o seu e-mail. Confira também a pasta de spam. Confirme para publicar.');
     });
-    if (a === 'reset') return once(async () => { await post('sendOobCode', { requestType: 'PASSWORD_RESET', email: email() }); info('Se existir uma conta, o e-mail para trocar a senha foi enviado.'); });
-    if (a === 'resend') return once(async () => { await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await token('user') }); info('E-mail reenviado.'); });
+    if (a === 'reset') return once(async () => { await post('sendOobCode', { requestType: 'PASSWORD_RESET', email: email() }); info('Se existir uma conta, o e-mail para trocar a senha foi enviado. Confira também a pasta de spam.'); });
+    if (a === 'resend') return once(async () => { await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await token('user') }); info('E-mail reenviado. Confira também a pasta de spam.'); });
     if (a === 'verified') return once(async () => {
       const id = await token('user', true), look = await post('lookup', { idToken: id });
       if (!(look.users && look.users[0] && look.users[0].emailVerified)) return info('O e-mail ainda não foi confirmado.');

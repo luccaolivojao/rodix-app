@@ -46,7 +46,7 @@ WNS={
  'en':'Community Update!\n• DataPacks: create or import teams, players, competitions, crests and kits.\n• Community Center: publish, download, rate and favorite packs from other players.\n• Optional account with username and password.\n• New interactive tutorial.\n• New fictional names and crests, improvements and fixes.',
  'es':'Community Update\n• DataPacks: crea o importa equipos, jugadores, competiciones, escudos y uniformes.\n• Centro de la Comunidad: publica, descarga, valora y guarda paquetes de otros jugadores.\n• Cuenta opcional con usuario y contraseña.\n• Nuevo tutorial interactivo.\n• Nuevos nombres y escudos ficticios, mejoras y correcciones.'}
 RN=('Version 1.4 adds user-generated content (DataPacks in a Community Center). No account is needed to play or browse. '
- 'To publish, rate or report, open DataPacks, then Community Center, and create a free account with any username and password (no e-mail needed). '
+ 'An age screen is shown first (users under 13 need a parent or guardian), then a safety notice; parents can turn the community off; any player can block another player. To publish, rate or report, open DataPacks, then Community Center, and create a free account with any username and password (no e-mail needed). '
  'Moderation: terms shown before publishing; on-device filter blocks explicit images; offensive words and contact data are blocked; '
  'any player can report a pack and three reports from different accounts and devices hide it automatically; accounts older than 24 hours can report in-app, '
  'and anyone can report immediately by e-mail to luccagomescarvalho@gmail.com (shown in the app). Account deletion: DataPacks, My account, Delete account. No special code is needed.')

@@ -59,10 +59,28 @@ def quiet(pg):
     pg.evaluate("document.querySelectorAll('#dp-news').forEach(e=>e.remove());document.getElementById('modal').hidden=true")
 with sync_playwright() as p:
     br=p.chromium.launch(); errs=[]
-    def newpg():
+    def newpg(gate=False):
         cx=br.new_context(viewport={'width':915,'height':412},locale='pt-BR'); 
         for pat in ['**/*identitytoolkit.googleapis.com/**','**/*securetoken.googleapis.com/**','**/*firebaseio.com/**']: cx.route(pat,fb)
+        if not gate: cx.add_init_script("localStorage.setItem('rodix-dpa-safe',JSON.stringify({ok:1,tip:1}))")
         pg=cx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(5000); quiet(pg); return pg
+    def dob(pg,y,consent=False):
+        pg.fill('#dpa-d','10'); pg.fill('#dpa-m','3'); pg.fill('#dpa-y',str(y))
+        if consent: pg.check('#dpa-consent')
+        pg.click('#modal [data-dpa="age-ok"]'); pg.wait_for_timeout(500)
+    def conta_(pg): pg.click('#s-menu [data-dp="open"]'); pg.wait_for_timeout(900); pg.evaluate("DPC.open()"); pg.wait_for_timeout(900); pg.click('[data-dpc="account"]'); pg.wait_for_timeout(700)
+    g=newpg(True); conta_(g); box=lambda: g.inner_text('#modal')
+    check('idade: tela neutra', 'data de nascimento' in box() and '13' not in box()); g.screenshot(path='/tmp/g_age.png')
+    dob(g,2018); check('criança precisa de adulto', 'Chame um adulto' in box()); g.screenshot(path='/tmp/g_adult.png')
+    dob(g,2010,True); check('adolescente não autoriza', 'Só um adulto' in box())
+    g.uncheck('#dpa-consent'); dob(g,1980); check('exige autorização do adulto', 'Marque a autorização' in box())
+    dob(g,1980,True); check('aviso de segurança', 'Fique seguro' in box()); g.screenshot(path='/tmp/g_tip.png')
+    g.click('#modal [data-dpa="tip-ok"]'); g.wait_for_timeout(700); check('depois vai para o login', g.locator('#dpa-nick').count()==1)
+    g.click('#dp-root [data-dpa="guest"]'); g.wait_for_timeout(600)
+    g.evaluate("localStorage.setItem('rodix-dpa-safe',JSON.stringify({ok:1,tip:1,off:1}))"); g.click('[data-dpc="account"]'); g.wait_for_timeout(600)
+    check('pais desligam a comunidade', 'desligou a comunidade' in box())
+    g.click('#modal [data-dpa="parents"]'); dob(g,1980); check('controle dos pais', 'Ligar a comunidade' in box()); g.screenshot(path='/tmp/g_parents.png')
+    g.click('#modal [data-dpa="social"]'); g.wait_for_timeout(600); check('religa', g.evaluate("!JSON.parse(localStorage.getItem('rodix-dpa-safe')).off"))
     a=newpg()
     check('banner do evento no menu', 'primeiros criadores' in a.inner_text('#dp-banner').lower() and a.locator('#s-menu [data-dpc="open"]').count()==0)
     a.click('#dp-banner [data-dpe="open"]'); a.wait_for_timeout(1200); a.screenshot(path='/tmp/ev.png')

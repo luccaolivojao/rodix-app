@@ -64,7 +64,7 @@ const DPA_MAKE = ctx => {
 .dpa-pick.row12{grid-template-columns:repeat(12,1fr);gap:4px;margin:0}
 .dpa-set{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:760px),(max-width:860px) and (orientation:portrait){.dpa{grid-template-columns:1fr}.dpa-side{display:none}.dpa-two:not(.dpa-keep){grid-template-columns:1fr}.dpa-pick{grid-template-columns:repeat(4,1fr)}.dpa-pick.row12{grid-template-columns:repeat(6,1fr)}}
-.dpa-del .dpa-in input{flex:1;width:100%;min-width:0;background:transparent;border:0;outline:0;color:inherit;font:inherit}.dpa-del .row{margin-top:12px}.dpa-del .dpa-msg:empty{display:none}
+.dpa-del .dpa-in input{flex:1;width:100%;min-width:0;background:transparent;border:0;outline:0;color:inherit;font:inherit}.dpa-del .row{margin-top:12px}.dpa-dob{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin:6px 0}.dpa-del .dpa-msg:empty{display:none}
 @media (max-height:500px){.dpa-box{padding:12px 14px;gap:7px}.dpa-box[data-act=login]>h3,.dpa-box[data-act=signup]>h3{display:none}.dpa-mail{width:54px;height:54px;border-radius:18px}.dpa-mail svg{width:30px;height:30px}.dpa-ok{width:70px;height:70px}.dpa-in{min-height:42px}.dpa-go{min-height:44px}.dpa-side h3{font-size:25px}.dpa-ball{width:62px;height:62px}.dpa-head{padding:12px}.dpa-head .dpa-av{width:60px;height:60px}}
 @media (prefers-reduced-motion:reduce){.dpa,.dpa-ball,.dpa-mail,.dpa-ok,.dpa-head{animation:none}}
 `;
@@ -215,6 +215,7 @@ const DPA_MAKE = ctx => {
   }
   const ACT = {
     async login() {
+      if (!allowed()) return gate();
       const typed = $('#dpa-nick').value.trim(), pass = $('#dpa-pass').value, rem = $('#dpa-remember').checked;
       if (!typed) return say('Digite seu nome de usuário.');
       if (!pass) return say('Digite sua senha.');
@@ -222,6 +223,7 @@ const DPA_MAKE = ctx => {
       await session(j, rem, typed); try { await loadMe(); } catch (e) { } await ctx.sync(); await next();
     },
     async signup() {
+      if (!allowed()) return gate();
       const nick = $('#dpa-nick').value.trim(), pass = $('#dpa-pass').value, rem = $('#dpa-remember').checked;
       const bad = nickError(nick); if (bad) return say(bad);
       if (pass.length < 6) return say('A senha precisa ter pelo menos 6 caracteres.');
@@ -258,6 +260,48 @@ const DPA_MAKE = ctx => {
     finally { busy = false; if (b && b.isConnected) b.disabled = false; }
   }
 
+  /* ---- proteção de crianças (o jogo é para todas as idades) ----
+     tela de idade neutra; menor de 13 precisa de um adulto; aviso de segurança; controle dos responsáveis.
+     A data nunca é guardada nem enviada: fica só o resultado, no aparelho. */
+  const safe = () => S.get('rodix-dpa-safe', {});
+  const setSafe = o => S.set('rodix-dpa-safe', Object.assign(safe(), o));
+  const allowed = () => { const s = safe(); return !!s.ok && !!s.tip && !s.off; };
+  let after = null, ageMode = '';
+  const AGE = { first: ['Antes de continuar', 'Qual é a sua data de nascimento?'], adult: ['Chame um adulto', 'Para usar a conta e publicar, um adulto responsável precisa informar a própria data de nascimento e autorizar.'], parents: ['Controle dos pais', 'Só para adultos responsáveis. Informe a sua data de nascimento.'] };
+  const num = (id, label, max) => `<label class="dpa-f"><span>${E(T(label))}</span><span class="dpa-in"><input id="${id}" type="text" inputmode="numeric" maxlength="${max}" autocomplete="off"></span></label>`;
+  function ageBox(mode) {
+    ageMode = mode;
+    modal(`<h2>${E(T(AGE[mode][0]))}</h2><p>${E(T(AGE[mode][1]))}</p><form class="dpa-del" novalidate><div class="dpa-dob">${num('dpa-d', 'Dia', 2)}${num('dpa-m', 'Mês', 2)}${num('dpa-y', 'Ano', 4)}</div>${mode === 'adult' ? check('dpa-consent', 'Sou o responsável e autorizo.') : ''}<div class="dpa-msg" id="dpa-agemsg" role="alert"></div><div class="row" style="gap:8px">${btn('close', 'Cancelar', 'btn')}<button type="submit" class="btn pri" data-dpa="age-ok">${E(T('Continuar'))}</button></div></form>`);
+  }
+  function years() {
+    const d = +$('#dpa-d').value, m = +$('#dpa-m').value, y = +$('#dpa-y').value, t = new Date(), x = new Date(y, m - 1, d);
+    if (!(y > 1900) || x.getFullYear() !== y || x.getMonth() !== m - 1 || x.getDate() !== d || x > t) return null;
+    return t.getFullYear() - y - (t.getMonth() < m - 1 || (t.getMonth() === m - 1 && t.getDate() < d) ? 1 : 0);
+  }
+  function parentsBox() {
+    const off = !!safe().off;
+    modal(`<h2>${E(T('Controle dos pais'))}</h2><p>${E(T(off ? 'A comunidade está desligada neste aparelho.' : 'A comunidade está ligada neste aparelho.'))}</p><div class="row" style="gap:8px;flex-wrap:wrap">${btn('social', off ? 'Ligar a comunidade' : 'Desligar a comunidade', 'btn pri')}${btn('unblock', 'Desbloquear jogadores', 'btn')}${btn('close', 'Fechar', 'btn')}</div>`);
+  }
+  function tipBox() {
+    modal(`<h2>${E(T('Fique seguro na internet'))}</h2><p>${E(T('Nunca publique seu nome verdadeiro, endereço, escola, telefone, senhas ou fotos suas. Pessoas na internet podem não ser quem dizem. Se algo incomodar, denuncie, bloqueie e conte a um adulto.'))}</p><div class="row" style="gap:8px">${btn('close', 'Cancelar', 'btn')}${btn('tip-ok', 'Entendi', 'btn pri')}</div>`);
+  }
+  function gate(f) {
+    after = f; const s = safe();
+    if (s.off) return modal(`<h2>${E(T('Comunidade desligada'))}</h2><p>${E(T('Um responsável desligou a comunidade neste aparelho.'))}</p><div class="row" style="gap:8px">${btn('parents', 'Controle dos pais', 'btn')}${btn('close', 'Fechar', 'btn pri')}</div>`);
+    if (!s.ok) return ageBox(s.child ? 'adult' : 'first');
+    if (!s.tip) return tipBox();
+    after = null; closeModal(); return f && f();
+  }
+  function ageOk() {
+    const n = years(), say_ = t => { $('#dpa-agemsg').textContent = T(t); };
+    if (n === null) return say_('Data inválida.');
+    if (ageMode === 'first') { if (n >= 13) setSafe({ ok: 1 }); else { setSafe({ child: 1 }); return ageBox('adult'); } return gate(after); }
+    if (n < 18) return say_('Só um adulto responsável pode continuar.');
+    if (ageMode === 'parents') return parentsBox();
+    if (!$('#dpa-consent').checked) return say_('Marque a autorização.');
+    setSafe({ ok: 1 }); return gate(after);
+  }
+
   /* ---- excluir conta: só pede a senha atual ---- */
   const DELWARN = 'Esta ação é permanente. Sua conta, seu perfil, suas publicações e seus favoritos serão apagados e não poderão ser recuperados.';
   let removing = false;
@@ -290,7 +334,7 @@ const DPA_MAKE = ctx => {
       + (own && !u.nick ? `<div class="dpx-upd" style="margin-top:12px"><b>${E(T('Falta escolher seu nome de jogador.'))}</b>${btn('nickname', 'Escolher nome', 'dpx-b pri')}</div>` : '')
       + `<div class="dpx-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${stat(list.length, 'DataPacks publicados')}${stat(dl, 'downloads recebidos')}${stat(rn ? (rs / rn).toFixed(1) + ' ★' : '–', 'média das avaliações')}</div>`
       + `<div class="dpx-h"><b>${E(T('Publicações'))}</b></div>` + (list.length ? `<div class="dpx-grid">${list.map(x => ctx.card(x)).join('')}</div>` : `<div class="dpx-empty"><span>${E(T('Nenhuma publicação ainda.'))}</span></div>`)
-      + (own ? `<div class="dpx-h"><b>${E(T('Configurações da conta'))}</b></div><div class="dpa-box">${internal(u) ? '' : `<span class="mut" style="font-size:13px">${E(T('E-mail (só você vê):'))} <span translate="no">${E(u.email)}</span></span>`}<div class="dpa-set">${btn('change-pass', 'Trocar senha', 'dpa-alt')}${btn('rules', 'Regras e privacidade', 'dpa-alt')}${btn('logout', 'Sair', 'dpa-alt')}${btn('delete', 'Excluir conta', 'dpa-link')}</div></div>` : ''));
+      + (own ? `<div class="dpx-h"><b>${E(T('Configurações da conta'))}</b></div><div class="dpa-box">${internal(u) ? '' : `<span class="mut" style="font-size:13px">${E(T('E-mail (só você vê):'))} <span translate="no">${E(u.email)}</span></span>`}<div class="dpa-set">${btn('change-pass', 'Trocar senha', 'dpa-alt')}${btn('rules', 'Regras e privacidade', 'dpa-alt')}${btn('parents', 'Controle dos pais', 'dpa-alt')}${btn('logout', 'Sair', 'dpa-alt')}${btn('delete', 'Excluir conta', 'dpa-link')}</div></div>` : ''));
     ctx.covers(); fill();
   }
   const me = () => showProfile(U().uid);
@@ -300,12 +344,13 @@ const DPA_MAKE = ctx => {
 
   /* ---- porta de entrada ---- */
   async function require_(f) {
+    if (!allowed()) return gate(() => require_(f));
     then = f; const u = U(); if (!u) return login();
     if (u.nick === undefined) { try { await loadMe(); } catch (e) { return ctx.info(friendly(e)); } }
     if (!u.nick) return nickScreen();
     then = null; return f();
   }
-  async function open() { then = null; const u = U(); if (!u) return login(); if (u.nick === undefined) { try { await loadMe(); } catch (e) { } } return u.nick === '' ? nickScreen() : me(); }
+  async function open() { if (!allowed()) return gate(open); then = null; const u = U(); if (!u) return login(); if (u.nick === undefined) { try { await loadMe(); } catch (e) { } } return u.nick === '' ? nickScreen() : me(); }
   /* conta antiga sem nome: pede uma vez por sessão */
   async function prompt() {
     const u = U(); if (!u || asked) return;
@@ -330,6 +375,11 @@ const DPA_MAKE = ctx => {
     if (a === 'avatar') return picker();
     if (a === 'set-av') { closeModal(); try { await ctx.patch({ ['dp/users/' + U().uid + '/av']: +k }, await ctx.token()); U().av = +k; ctx.save(); keep(U().uid, U()); paintProfiles(U().uid); } catch (e) { ctx.info(friendly(e)); } return; }
     if (a === 'logout') { ctx.logout(); return back(); }
+    if (a === 'age-ok') return ageOk();
+    if (a === 'tip-ok') { setSafe({ tip: 1 }); return gate(after); }
+    if (a === 'parents') return ageBox('parents');
+    if (a === 'social') { setSafe({ off: safe().off ? 0 : 1 }); closeModal(); back(); return ctx.info(safe().off ? 'A comunidade está desligada neste aparelho.' : 'A comunidade está ligada neste aparelho.'); }
+    if (a === 'unblock') { S.set('rodix-dpc-blocked', []); closeModal(); back(); return ctx.info('Jogadores desbloqueados.'); }
     if (a === 'delete') { modal(`<h2>${E(T('Excluir conta'))}</h2><p>${E(T(DELWARN))}</p><form class="dpa-del" data-act="delete" novalidate>${pwd('dpa-delpw', 'Senha atual', 'current-password')}<div class="dpa-msg" id="dpa-delmsg" role="alert"></div><div class="row" style="gap:8px">${btn('close', 'Cancelar', 'btn')}<button type="submit" class="btn pri" data-dpa="delete-ok">${E(T('Excluir definitivamente'))}</button></div></form>`); return; }
     if (a === 'delete-ok') return remove_(b);
     run(a, b);

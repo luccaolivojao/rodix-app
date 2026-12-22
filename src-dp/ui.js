@@ -13,10 +13,10 @@ const DPUI = (() => {
   async function open() { await DP.ready; show('s-dp'); home(); }
   const coverOf = p => { const c = p.manifest.cover && p.images[p.manifest.cover]; return c ? DPS.art(' ') + `<img class="dpx-badge" src="${c}" alt="">` : DPS.art(p.manifest.name); };
   const pb = (a, label, k, cls) => `<button type="button" class="dpx-b ${cls || ''}" data-dp="${a}" data-k="${E(k)}">${E(T(label))}</button>`;
-  let msub = 'inst';
+  let msub = 'inst', sample = null; /* sample: só o tutorial usa */
   function mine(mode) {
     if (mode !== 'export' && mode) msub = mode;
-    const exp = mode === 'export', fav = !exp && msub === 'fav', all = DP.list(), cf = fav ? DPC.favCards() : { html: '', ids: [] };
+    const exp = mode === 'export', fav = !exp && msub === 'fav', all = sample || DP.list(), cf = fav ? DPC.favCards() : { html: '', ids: [] };
     const list = fav ? all.filter(p => DPC.isFav(DPC.favId(p)) && !cf.ids.includes(DPC.favId(p))) : all;
     const cards = list.map(p => { const s = DP.stats(p), m = p.manifest, old = !exp && DPC.outdated(p);
       return `<div class="dpx-w"><div class="dpx-card" style="cursor:default"><span class="dpx-cv">${coverOf(p)}${p.on ? `<span class="dpx-pill"><i style="background:var(--good)">${E(T('ativo'))}</i></span>` : ''}${old ? `<span class="dpx-seal">${E(T('Atualização disponível'))}</span>` : ''}</span><span class="dpx-tx"><span style="display:flex;gap:10px;align-items:center"><span style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b><small>v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''}</small></span>${mode === 'export' ? '' : `<button type="button" class="dpx-sw" role="switch" aria-checked="${!!p.on}" aria-label="${E(T(p.on ? 'Desativar' : 'Ativar'))}" data-dp="${p.on ? 'off' : 'on'}" data-k="${E(p.key)}"></button>`}</span><small>${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</small><span class="dpx-btns" style="margin-top:10px">${exp ? pb('dl', 'Exportar DataPack', p.key, 'pri') : (old ? `<button type="button" class="dpx-b pri" data-dpc="upd" data-k="${E(p.key)}">${E(T('Atualizar'))}</button>` : '') + pb('edit', 'Editar', p.key) + `<button type="button" class="dpx-b pri" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + pb('share', 'Compartilhar', p.key) + pb('dl', 'Exportar', p.key, 'ghost') + pb('del', 'Excluir', p.key, 'ghost') + (p.prev ? `<button type="button" class="dpx-b ghost" data-dpc="rev" data-k="${E(p.key)}">${E(T('Voltar à versão anterior'))}</button>` : '')}</span></span></div>${exp ? '' : DPC.heart(DPC.favId(p))}</div>`; }).join('');
@@ -56,8 +56,6 @@ const DPUI = (() => {
     if (!native && navigator.canShare) { const f = new File([DP.toZip(pk)], 'datapack.zip', { type: 'application/zip' }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: typeof text === 'string' ? text : undefined }); } catch (e) { } return; } }
     return exportPack(pk, text); /* no app, exportar já abre a folha de compartilhamento do sistema */
   }
-  const TUT = ['Toque em Criar DataPack e escolha a liga e o clube.', 'Mude nome, sigla, cores, uniformes e estádio. Para o escudo, escolha uma imagem da galeria.', 'Nas abas Jogadores e Campeonatos, edite nomes, transferências e logotipos.', 'Toque em Salvar. O pacote fica ativo e aparece em Meus DataPacks.', 'Toque em Compartilhar para enviar o arquivo por um app de mensagens.', 'Quem receber usa Importar DataPack, confere a prévia e ativa.', 'Para publicar: toque em Publicar, entre na sua conta, preencha os dados e confirme a autorização.'];
-  const tutorial = i => modal(`<span class="lbl">${E(T('Tutorial'))} · ${i + 1}/${TUT.length}</span><p style="font-size:1.1em">${E(T(TUT[i]))}</p><div class="row" style="gap:8px">${i ? B('tstep', 'Voltar', '', `data-k="${i - 1}"`) : ''}${i < TUT.length - 1 ? B('tstep', 'Próximo', 'pri', `data-k="${i + 1}"`) : B('close', 'Entendi', 'pri')}</div>`);
   /* ---- editor ---- */
   function templateWorld() {
     const cur = DP.current() || (typeof G !== 'undefined' ? G : null); if (cur && cur.clubs && Object.keys(cur.clubs).length) return cur;
@@ -162,8 +160,7 @@ const DPUI = (() => {
     if (a === 'bk-ok') { closeModal(); try { await DP.restoreBackup(+k); if (typeof G !== 'undefined') { DP.strip(); G = null; } await refreshSaves(); toast(T('Backup restaurado.')); } catch (x) { say(false); } return; }
     if (a === 'share') return sharePack(DP.find(k));
     if (a === 'ed-share') return sharePack(draft);
-    if (a === 'tut') return tutorial(0);
-    if (a === 'tstep') return tutorial(+k);
+    if (a === 'tut') return DPTUT.menu();
     if (a === 'how') return modal(`<h2>${E(T('Como funciona?'))}</h2>${HOW.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<p class="fine">${E(T(NOTICE))}</p><div class="row" style="gap:8px">${B('demo', 'Instalar pacote de demonstração', 'pri')}${B('close', 'Entendi')}</div>`);
     if (a === 'create') return edit(null);
     if (a === 'editor') { const own = DP.list().find(p => p.manifest.id.startsWith('pack.user-')); return edit(own || null); }
@@ -177,5 +174,11 @@ const DPUI = (() => {
     if (a === 'leave') { root().onchange = null; return home(); }
   }, true);
   document.addEventListener('change', async e => { const f = e.target; if (f.id !== 'dp-file') return; const x = f.files[0]; f.value = ''; if (!x) return; if (x.size > DPZ.LIM.zip) return toast(T('Arquivo grande demais.')); importBuf(await x.arrayBuffer()); });
-  return { open, importBuf, exportPack, sharePack, tut: () => tutorial(0), edit: async pk => { await DP.ready; show('s-dp'); await edit(pk); }, mine: async () => { await DP.ready; show('s-dp'); mine(); } };
+  return { open, importBuf, exportPack, sharePack, tut: () => DPTUT.menu(),
+    /* telas de exemplo para o tutorial: nada é gravado */
+    tourMine: list => { show('s-dp'); msub = 'inst'; sample = list; try { mine(); } finally { sample = null; } },
+    tourEdit: async (tab, keep) => { show('s-dp'); if (!keep || !root().querySelector('[data-dp="ed-save"]')) await edit(null); ed.tab = tab; editor(); DPS.top(); },
+    tourPreview: pk => { preview(pk); pending = null; },
+    tourDone: () => { draft = null; ed = null; undo = []; },
+    edit: async pk => { await DP.ready; show('s-dp'); await edit(pk); }, mine: async () => { await DP.ready; show('s-dp'); mine(); } };
 })();

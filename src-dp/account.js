@@ -107,7 +107,8 @@ const DPA_MAKE = ctx => {
   }
   const ERR = [['EMAIL_EXISTS', 'Esse nome já está em uso.'], ['INVALID_LOGIN', 'Nome ou senha incorretos.'], ['INVALID_PASSWORD', 'Nome ou senha incorretos.'], ['EMAIL_NOT_FOUND', 'Nome ou senha incorretos.'], ['INVALID_EMAIL', 'Nome ou senha incorretos.'],
     ['WEAK_PASSWORD', 'A senha precisa ter pelo menos 6 caracteres.'], ['TOO_MANY', 'Muitas tentativas. Espere um pouco e tente de novo.'], ['USER_DISABLED', 'Esta conta foi desativada.'],
-    ['CREDENTIAL_TOO_OLD', 'Por segurança, saia da conta, entre de novo e repita.'], ['TOKEN_EXPIRED', 'Por segurança, saia da conta, entre de novo e repita.'], ['OFFLINE', 'Sem internet. Confira sua conexão e tente de novo.']];
+    ['CREDENTIAL_TOO_OLD', 'Por segurança, saia da conta, entre de novo e repita.'], ['TOKEN_EXPIRED', 'Por segurança, saia da conta, entre de novo e repita.'], ['OFFLINE', 'Sem internet. Confira sua conexão e tente de novo.'],
+    ['image-bad', 'Uma imagem deste pacote parece imprópria e foi bloqueada.'], ['img-model', 'Não foi possível conferir as imagens agora. Tente de novo.'], ['moderation', 'Este pacote tem um texto não permitido e foi bloqueado.']];
   const friendly = e => { const m = String((e && e.message) || e), x = ERR.find(q => m.includes(q[0])); return x ? x[1] : 'Não deu certo agora. Tente de novo em instantes.'; };
   /* o Firebase pede um e-mail: usamos um endereço interno que não existe (.invalid é reservado, ninguém consegue registrar) */
   const DOMAIN = '@jogador.rodix.invalid';
@@ -194,13 +195,13 @@ const DPA_MAKE = ctx => {
     const p = await ctx.get('dp/users/' + u.uid);
     u.nick = p && p.nick ? p.nick : ''; if (p && p.nick) { u.av = p.av; u.at = p.at; keep(u.uid, p); } ctx.save();
   }
-  async function claim(nick, isNew, pick) {
+  async function claim(nick, pick) {
     const u = U(), who = await ctx.get('dp/names/' + nick.toLowerCase());
     if (who && who !== u.uid) throw new Error('NAME_TAKEN');
-    const n = Number.isInteger(pick) ? pick : Math.floor(Math.random() * 12), at = !isNew && u.created ? u.created : { '.sv': 'timestamp' };
+    const n = Number.isInteger(pick) ? pick : Math.floor(Math.random() * 12), at = { '.sv': 'timestamp' }; /* o servidor marca a data: é ela que libera as denúncias */
     try { await ctx.patch({ ['dp/names/' + nick.toLowerCase()]: u.uid, ['dp/users/' + u.uid]: { nick, av: n, at } }, await ctx.token()); }
     catch (e) { if (!/denied|401/i.test(e.message)) throw e; throw new Error((await ctx.get('dp/names/' + nick.toLowerCase())) ? 'NAME_TAKEN' : 'NAME_REFUSED'); }
-    u.nick = nick; u.av = n; u.at = typeof at === 'number' ? at : Date.now(); keep(u.uid, u); ctx.save();
+    u.nick = nick; u.av = n; u.at = Date.now(); keep(u.uid, u); ctx.save();
   }
   const nickMsg = e => e.message === 'NAME_TAKEN' ? 'Esse nome já está em uso.' : e.message === 'NAME_REFUSED' ? 'Não foi possível guardar esse nome agora. Tente outro ou volte mais tarde.' : friendly(e);
   const finish = () => { const f = then; then = null; if (f) return f(); return me(); };
@@ -228,7 +229,7 @@ const DPA_MAKE = ctx => {
       if (await ctx.get('dp/names/' + nick.toLowerCase())) return say('Esse nome já está em uso.');
       const j = await ctx.post('signUp', { email: login_id(nick), password: pass, returnSecureToken: true });
       await session(j, rem, nick);
-      try { await claim(nick, true, chosen); }
+      try { await claim(nick, chosen); }
       catch (e) { try { await ctx.post('delete', { idToken: j.idToken }); } catch (x) { console.warn(x); } ctx.logout(); return say(nickMsg(e)); } /* não deixa conta pela metade */
       await ctx.sync(); await next();
     },
@@ -316,5 +317,5 @@ const DPA_MAKE = ctx => {
     run(a, b);
   }, true);
 
-  return { open, require: require_, prompt, by, av, fill, friendly, nickError, avatar, loadMe, leave: () => { screen = ''; clearInterval(timer); } };
+  return { tour: w => { then = null; if (w === 'signup') signup(''); else login(''); DPS.top(); }, open, require: require_, prompt, by, av, fill, friendly, nickError, avatar, loadMe, leave: () => { screen = ''; clearInterval(timer); } };
 };

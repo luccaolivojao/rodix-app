@@ -4,7 +4,7 @@ const DPC = (() => {
   const KEY = 'AIzaSyBQx2m_Dh6B2AIlPRf4sb0TJVaFTJPjn_w'; /* chave pública do app web */
   const DB = 'https://rodix-football-5790f-default-rtdb.firebaseio.com';
   const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:', TOKEN = 'https://securetoken.googleapis.com/v1/token?key=' + KEY;
-  const HIDE = 3, MAXZIP = 1100000;
+  const HIDE = 3, MINAGE = 864e5, MAXZIP = 1100000;
   const store = {
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } },
     set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -42,9 +42,11 @@ const DPC = (() => {
 
   /* ---- moderação automática ---- */
   const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const BAD = /(^|[^a-z0-9])(porra|caralho|buceta|boceta|xoxota|piroca|punheta|arrombad[oa]|fdp|puta|putaria|viado|traveco|macac[oa]s? imund[oa]|nazista|nazismo|hitler|estupro|estuprador|pedofil[oa]|pedofilia|porn|porno|pornografia|xvideos|fuck|fucking|shit|bitch|cunt|nigger|nigga|faggot|whore|rape|pedophile|nazi|mierda|pendejo|maricon|puto|chinga|salope|encule|hurensohn|fotze|orospu|amk)($|[^a-z0-9])/;
-  const CONTACT = /(https?:|www\.|\.com\b|\.net\b|\.br\b|@[a-z0-9]|\bpix\b|\d[\d ().-]{7,}\d)/i;
-  const clean = v => !BAD.test(norm(v).replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/[4]/g, 'a'));
+  /* mesma lista das regras do banco (firebase/words.py); o texto é conferido como veio e com os números trocados por letras */
+  const BAD = new RegExp(DP_FILTER.bad), LINK = new RegExp(DP_FILTER.contact);
+  const leet = v => DP_FILTER.leet.reduce((t, [a, b]) => t.split(a).join(b), v);
+  const clean = v => { const t = norm(v), l = leet(t); return ![t, l, l.split('!').join('i')].some(x => BAD.test(' ' + x + ' ')); };
+  const contact = v => LINK.test(' ' + norm(v) + ' ');
   const texts = pk => [pk.manifest.name, pk.manifest.description, pk.manifest.author]
     .concat(pk.teams.flatMap(t => [t.name, t.short, t.stadium]), pk.stadiums.map(x => x.name), pk.competitions.map(x => x.name),
       pk.players.edits.flatMap(e => [e.firstName, e.lastName]), Object.values(pk.players.squads).flat().flatMap(e => [e.firstName, e.lastName])).filter(Boolean);
@@ -52,7 +54,7 @@ const DPC = (() => {
     if (!f.authorized) return 'Confirme que você tem autorização para publicar este conteúdo.';
     if (!f.nick) return 'Escolha seu nome de jogador.';
     if (f.name.length < 2) return 'Dê um nome ao pacote.';
-    if (![f.name, f.desc].every(v => clean(v) && !CONTACT.test(v))) return 'O texto tem palavras ou contatos não permitidos.';
+    if (![f.name, f.desc].every(v => clean(v) && !contact(v))) return 'O texto tem palavras ou contatos não permitidos.';
     if (!texts(pk).every(clean)) return 'Um nome dentro do pacote não é permitido.';
     const st = DP.stats(pk); if (!st.clubs && !st.players && !st.comps) return 'O pacote ainda não muda nada.';
     return null;
@@ -89,7 +91,7 @@ const DPC = (() => {
 
   /* ---- atualizações: nunca instala nada sem o jogador tocar ---- */
   const installed = id => DP.list().find(p => p.comm && p.comm.id === id);
-  const outdated = pk => !!(pk && pk.comm && latest()[pk.comm.id] > pk.comm.up);
+  const outdated = pk => !!(pk && pk.comm && (pk.tourNew || latest()[pk.comm.id] > pk.comm.up));
   const pendingList = () => DP.list().filter(outdated);
   const favUpdated = id => { const seen = favs()[id]; return !!seen && latest()[id] > seen && !installed(id); };
   const seal = id => { const p = installed(id); return p && outdated(p) ? `<span class="dpx-seal">${E(T('Atualização disponível'))}</span>` : favUpdated(id) ? `<span class="dpx-seal">${E(T('Atualizado'))}</span>` : ''; };
@@ -191,7 +193,7 @@ const DPC = (() => {
   }
   const card = (p, rank) => `<div class="dpx-w"><button type="button" class="dpx-card" data-dpc="view" data-k="${E(p.id)}"><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span><span class="dpx-pill"><i>⬇ ${+p.dl || 0}</i><i>★ ${p.rn ? avg(p).toFixed(1) : '–'}</i></span>${rank ? `<span class="dpx-rank">${rank}</span>` : ''}${seal(p.id)}</span><span class="dpx-tx"><b translate="no">${E(p.name)}</b><small>${E(catName(p.cat))}</small></span></button>${A.by(p)}${heart(p.id)}</div>`;
   async function cover(id) {
-    if (covers[id] === undefined) { try { const d = await get('dp/cover/' + encodeURIComponent(id)); covers[id] = typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) ? d : ''; } catch (e) { return; } }
+    if (covers[id] === undefined) { try { const d = await get('dp/cover/' + encodeURIComponent(id)); covers[id] = typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) && await DPIMG.ok(d) ? d : ''; } catch (e) { return; /* sem conferir, fica a arte padrão */ } }
     if (covers[id]) document.querySelectorAll('#dp-root [data-cover]').forEach(el => { if (el.dataset.cover === id && !el.querySelector('img')) el.innerHTML = `<img src="${covers[id]}" alt="">`; });
   }
   const loadCovers = () => A.fill() || [...new Set([...document.querySelectorAll('#dp-root [data-cover]')].map(el => el.dataset.cover))].forEach(cover);
@@ -273,6 +275,7 @@ const DPC = (() => {
     if (typeof b64 !== 'string' || b64.length > 1500000) throw new Error('404');
     const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const pk = await DP.parse(bytes); if (!texts(pk).every(clean)) throw new Error('moderation');
+    if (!await DPIMG.all(Object.values(pk.images))) throw new Error('image-bad');
     return { bytes, pk };
   }
   async function countDownload(p) {
@@ -285,16 +288,17 @@ const DPC = (() => {
   /* publicações antigas passam a mostrar o nome de usuário da conta */
   async function syncNick() {
     if (!user || !user.nick) return;
-    try { if (!items) await load(); const body = {}; for (const p of items) if (p.uid === user.uid && p.nick !== user.nick) body['dp/pub/' + p.id + '/nick'] = user.nick; if (!Object.keys(body).length) return; await patch(body, await token('user')); for (const p of items) if (p.uid === user.uid) p.nick = user.nick; } catch (e) { console.warn('autor', e); }
+    try { if (!items) await load(); const body = {}; for (const p of items) if (p.uid === user.uid && p.nick !== user.nick && p.rep < HIDE) body['dp/pub/' + p.id + '/nick'] = user.nick; if (!Object.keys(body).length) return; await patch(body, await token('user')); for (const p of items) if (p.uid === user.uid) p.nick = user.nick; } catch (e) { console.warn('autor', e); }
   }
   async function deleteAccount() {
     const id = await token('user', true), uid = user.uid; await load(); await A.loadMe();
     const own = items.filter(x => x.uid === uid);
     for (const p of own) await patch({ ['dp/hist/' + p.id]: null }, id).catch(() => { });
     const body = {}; for (const p of own) Object.assign(body, { ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null });
+    for (const p of own) if (p.h && p.rep < HIDE) body['dp/hash/' + p.h] = null; /* o de pacote oculto fica, para não voltar */
+    if (user.nick) Object.assign(body, { ['dp/users/' + uid]: null, ['dp/names/' + user.nick.toLowerCase()]: null });
     if (Object.keys(body).length) await patch(body, id);
     await patch({ ['dp/fav/' + uid]: null }, id).catch(() => { });
-    if (user.nick) await patch({ ['dp/users/' + uid]: null, ['dp/names/' + user.nick.toLowerCase()]: null }, id);
     await post('delete', { idToken: id }); logout(); store.set('rodix-dpc-pubs', null); loadedAt = 0;
   }
   const A = DPA_MAKE({
@@ -309,7 +313,28 @@ const DPC = (() => {
 
   /* ---- publicar ---- */
   const links = () => store.get('rodix-dpc-pubs', {});
+  const FROZEN = 'Este pacote está oculto por denúncias e não pode ser alterado. Para apagar tudo, exclua sua conta.';
+  const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  /* identificador do aparelho (no app: o do sistema, que continua o mesmo se reinstalar o jogo). Só vai embaralhado com o código do pacote */
+  async function deviceMark(packId) {
+    let id = null;
+    try { const P = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins; if (P && P.Device) id = (await P.Device.getId()).identifier; } catch (e) { console.warn(e); }
+    if (!id) { id = store.get('rodix-dpc-device', null); if (!id) { id = [...crypto.getRandomValues(new Uint8Array(16))].join('.'); store.set('rodix-dpc-device', id); } }
+    return sha(id + ':' + packId);
+  }
+  /* impressão digital do conteúdo (não conta nome, descrição nem capa): SHA-256 com as chaves em ordem */
+  async function fingerprint(pk) {
+    const img = p => (p && pk.images[p]) || undefined;
+    const stable = v => Array.isArray(v) ? '[' + v.map(stable).join() + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] !== undefined && v[k] !== '').sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join() + '}' : JSON.stringify(v === undefined ? null : v);
+    const kits = k => k && Object.fromEntries(Object.entries(k).map(([n, x]) => [n, x && Object.assign({}, x, { image: img(x.image) })]));
+    const data = [pk.teams.map(t => Object.assign({}, t, { badge: img(t.badge), kits: kits(t.kits) })), pk.players, pk.competitions.map(c => Object.assign({}, c, { logo: img(c.logo) })), pk.stadiums];
+    return sha(stable(data));
+  }
   let pub = null;
+  function paintForm(pk, old, mine, me) {
+    const m = pk.manifest, nats = [['', T('(nenhum)')]].concat(Object.keys(NATIONS).map(k => [k, NATIONS[k].n]).sort((a, b) => a[1].localeCompare(b[1])));
+    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}<div class="row" style="gap:8px;align-items:center"><span class="lbl">${E(T('Autor'))}</span>${A.av(me.uid)}<b translate="no">${E(me.nick)}</b></div>${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}${old ? fld('dpc-notes', 'Novidades desta versão', '', 'maxlength="300"') : ''}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? (/^\d+$/.test(old.ver) ? String(+old.ver + 1) : old.ver) : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
+  }
   async function form(key, pubId) {
     await DP.ready; show('s-dp');
     if (!items) { try { await load(); } catch (e) { items = null; return fail(e); } }
@@ -318,13 +343,14 @@ const DPC = (() => {
     const old = items.find(x => x.id === (pubId || links()[key]) && x.uid === user.uid);
     const pk = DP.find(key) || DP.find(Object.keys(links()).find(k => links()[k] === pubId)) || mine[0];
     pub = { key: pk.key, id: old ? old.id : null, cover: '' };
-    const m = pk.manifest, nats = [['', T('(nenhum)')]].concat(Object.keys(NATIONS).map(k => [k, NATIONS[k].n]).sort((a, b) => a[1].localeCompare(b[1])));
-    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}<div class="row" style="gap:8px;align-items:center"><span class="lbl">${E(T('Autor'))}</span>${A.av(user.uid)}<b translate="no">${E(user.nick)}</b></div>${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}${old ? fld('dpc-notes', 'Novidades desta versão', '', 'maxlength="300"') : ''}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? (/^\d+$/.test(old.ver) ? String(+old.ver + 1) : old.ver) : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
+    paintForm(pk, old, mine, user);
     A.fill(); root().onchange = async ev => {
       if (ev.target.id === 'dpc-pack') return form(ev.target.value, null);
       if (ev.target.id !== 'dpc-img') return;
       const f = ev.target.files[0]; if (!f) return;
-      try { pub.cover = await shrink(f); $('#dpc-prev').innerHTML = `<img src="${pub.cover}" alt="" style="max-width:200px;border-radius:8px">`; } catch (e) { pub.cover = ''; info('Imagem inválida ou grande demais.'); }
+      pub.cover = ''; $('#dpc-prev').innerHTML = '';
+      try { const c = await shrink(f); if (!await DPIMG.ok(c)) return info('Esta imagem parece imprópria e não pode ser usada.'); pub.cover = c; $('#dpc-prev').innerHTML = `<img src="${c}" alt="" style="max-width:200px;border-radius:8px">`; }
+      catch (e) { info(e.message === 'img-model' ? A.friendly(e) : 'Imagem inválida ou grande demais.'); }
     };
   }
   async function shrink(file) {
@@ -342,17 +368,24 @@ const DPC = (() => {
     const pk = DP.find(pub.key), val = id => $('#' + id).value.trim().replace(/[<>]/g, '');
     const f = { nick: user.nick, name: val('dpc-name'), desc: val('dpc-desc'), ver: val('dpc-ver') || '1', authorized: $('#dpc-auth').checked };
     const notes = $('#dpc-notes') ? val('dpc-notes') : '';
-    const bad = review(f, pk) || (clean(notes) && !CONTACT.test(notes) ? null : 'O texto tem palavras ou contatos não permitidos.'); if (bad) return info(bad);
+    const bad = review(f, pk) || (clean(notes) && !contact(notes) ? null : 'O texto tem palavras ou contatos não permitidos.'); if (bad) return info(bad);
     const out = JSON.parse(JSON.stringify(pk)); Object.assign(out.manifest, { name: f.name, author: f.nick, description: f.desc, version: f.ver });
     const bytes = DP.toZip(out); if (bytes.length > MAXZIP) return info('Pacote grande demais para publicar (máximo 1 MB). Use imagens menores.');
-    await DP.parse(bytes); /* mesma validação de quem vai baixar */
+    const sent = await DP.parse(bytes); /* mesma validação de quem vai baixar */
+    if (!await DPIMG.all((pub.cover ? [pub.cover] : []).concat(Object.values(sent.images)))) return info('Uma imagem do pacote parece imprópria e não pode ser publicada.');
+    const prev = pub.id && items.find(x => x.id === pub.id);
+    if (prev && prev.rep >= HIDE) return info(FROZEN);
+    /* conteúdo idêntico: confere o que vai subir e o que está no aparelho (cópia baixada de outra pessoa) */
+    const h = await fingerprint(sent);
+    for (const x of new Set([h, await fingerprint(pk)])) { const owner = await get('dp/hash/' + x); if (owner && owner !== pub.id) return info('Este conteúdo já foi publicado.'); }
     let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
     const st = DP.stats(pk), id = pub.id || 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const data = { uid: user.uid, nick: f.nick, name: f.name, desc: f.desc, cat: $('#dpc-fcat').value, ver: f.ver, country: $('#dpc-fnat').value, comp: $('#dpc-fcomp').value, size: bytes.length, up: NOW, ok: true, clubs: st.clubs, players: st.players, comps: st.comps };
     const body = { ['dp/file/' + id]: btoa(bin), 'dp/meta/first': true };
     if (pub.cover) body['dp/cover/' + id] = pub.cover;
+    if (!prev || prev.h !== h) { data.h = h; body['dp/hash/' + h] = id; if (prev && prev.h) body['dp/hash/' + prev.h] = null; }
     if (pub.id) { delete data.uid; for (const k in data) body['dp/pub/' + id + '/' + k] = data[k]; }
-    else { body['dp/pub/' + id] = Object.assign(data, { dl: 0, rsum: 0, rn: 0, rep: 0 }); body['dp/last/' + user.uid] = NOW; }
+    else { body['dp/pub/' + id] = Object.assign(data, { dl: 0, rsum: 0, rn: 0, rep: 0 }); body['dp/last/' + user.uid] = { id, at: NOW }; }
     try { await patch(body, await token('user', true)); }
     catch (e) { if (/denied|401/i.test(e.message) && !pub.id) return info('Publicação recusada. Espere 10 minutos entre publicações novas.'); throw e; }
     try { await patch({ ['dp/hist/' + id + '/v' + Date.now().toString(36)]: { ver: f.ver, notes, at: NOW } }, await token('user')); } catch (e) { console.warn('histórico', e); }
@@ -385,7 +418,10 @@ const DPC = (() => {
     if (!creatorsDone()) try { countCreators(await req(DB + '/dp/pub.json?orderBy=%22%24key%22&limitToFirst=60')); } catch (e) { }
   }
 
-  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu nome de usuário, seus favoritos e o que você publicar. Não pedimos e-mail.', 'Para apagar tudo: Minha conta, Excluir conta.'];
+  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias, de contas e aparelhos diferentes, ocultam o pacote. Contas novas podem denunciar depois de 24 horas.', 'Guardamos seu nome de usuário, seus favoritos e o que você publicar. Não pedimos e-mail.', 'Para apagar tudo: Minha conta, Excluir conta.'];
+
+  const WAIT = 'Contas novas podem denunciar depois de 24 horas.';
+  const young = () => !user.at || Date.now() - user.at < MINAGE;
 
   document.addEventListener('click', async ev => {
     const b = ev.target.closest && ev.target.closest('[data-dpc]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
@@ -428,8 +464,9 @@ const DPC = (() => {
     if (a === 'apply') return once(async () => { const { bytes } = await fetchPack(p); await countDownload(p); remember({ [p.id]: p.up }); await DPUI.importBuf(bytes, { id: p.id, up: p.up, ver: p.ver }); });
     if (a === 'share') return once(async () => { const { pk } = await fetchPack(p); toast(T('Código do pacote') + ': ' + p.id); await DPUI.sharePack(pk, 'Rodix Football · ' + p.name + ' · ' + T('Código do pacote') + ': ' + p.id); });
     if (a === 'update') return once(() => form(null, p.id));
+    if ((a === 'unpub' || a === 'unpub-ok' || a === 'update') && p.rep >= HIDE) { closeModal(); return info(FROZEN); }
     if (a === 'unpub') return modal(`<h2>${E(T('Excluir publicação'))}</h2><p>${E(T('O pacote sai da comunidade. A cópia no seu aparelho continua.'))}</p><div class="row" style="gap:8px">${B('unpub-ok', 'Excluir publicação', 'pri', `data-k="${E(p.id)}"`)}${B('close', 'Cancelar')}</div>`);
-    if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/hist/' + p.id]: null }, await token('user')).catch(() => { }); await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null }, await token('user')); await load(); paint(); }); }
+    if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/hist/' + p.id]: null }, await token('user')).catch(() => { }); await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null, ...(p.h ? { ['dp/hash/' + p.h]: null } : {}) }, await token('user')); await load(); paint(); }); }
     if (a === 'block') { store.set('rodix-dpc-blocked', blocked().concat(p.uid)); paint(); return info('Você não verá mais os pacotes deste criador.'); }
     if (a === 'star') return once(async () => {
       if (!user || !user.nick) return A.require(() => view(p.id));
@@ -440,13 +477,32 @@ const DPC = (() => {
     });
     if (a === 'report') {
       if (!user || !user.nick) return A.require(() => view(p.id));
-      return modal(`<h2>${E(T('Denunciar'))}</h2><div class="stack" style="gap:6px">${['Conteúdo ofensivo', 'Usa material sem autorização', 'Arquivo com problema', 'Spam'].map(x => B('report-ok', x, '', `data-k="${E(p.id)}" data-n="${E(x)}"`)).join('')}${B('close', 'Cancelar')}</div>`);
+      return once(async () => {
+        if (!user.at) await A.loadMe();
+        if (young()) return info(WAIT);
+        modal(`<h2>${E(T('Denunciar'))}</h2><div class="stack" style="gap:6px">${['Conteúdo ofensivo', 'Usa material sem autorização', 'Arquivo com problema', 'Spam'].map(x => B('report-ok', x, '', `data-k="${E(p.id)}" data-n="${E(x)}"`)).join('')}${B('close', 'Cancelar')}</div>`);
+      });
     }
     if (a === 'report-ok') { closeModal(); return once(async () => {
-      try { await patch({ ['dp/report/' + p.id + '/' + user.uid]: b.dataset.n, ['dp/pub/' + p.id + '/rep']: inc(1) }, await token('user')); }
-      catch (e) { if (/denied|401/i.test(e.message)) return info('Você já denunciou este pacote.'); throw e; }
+      const dev = await deviceMark(p.id);
+      try { await patch({ ['dp/report/' + p.id + '/' + user.uid]: { why: b.dataset.n, dev }, ['dp/reportdev/' + p.id + '/' + dev]: user.uid, ['dp/pub/' + p.id + '/rep']: inc(1) }, await token('user')); }
+      catch (e) { if (/denied|401/i.test(e.message)) return info(young() ? WAIT : 'Este pacote já recebeu uma denúncia sua ou deste aparelho.'); throw e; }
       p.rep++; info('Denúncia enviada. Obrigado.');
     }); }
   }, true);
-  return { accountIcon: () => user && user.nick ? A.av(user.uid, 'big') : '', open, hub, form, banner, firstNotice, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
+  /* ---- telas de exemplo do tutorial (nada é enviado) ---- */
+  let touring = null;
+  function tourEnd() { if (!touring) return; items = touring.items; loadedAt = touring.at; touring = null; shown = null; }
+  function tourList(extra) { tourEnd(); touring = { items, at: loadedAt }; items = (items || []).concat(extra || []); }
+  function tourPage(mine, pk) {
+    show('s-dp'); from = 'home';
+    tourList([{ id: 'tour-ex', uid: mine && user ? user.uid : 'tour', nick: 'Rodix_Fan', name: pk.manifest.name, desc: '', cat: 'full', ver: '1', size: 20480, up: Date.now(), ok: true, clubs: 1, players: 0, comps: 0, dl: 0, rsum: 0, rn: 0, rep: 0 }]);
+    if (mine && !user) { user = { uid: 'tour', nick: 'Rodix_Fan' }; items[items.length - 1].uid = 'tour'; try { view('tour-ex'); } finally { user = null; } } else view('tour-ex');
+    shown = null;
+  }
+  function tourForm(pk) { show('s-dp'); paintForm(pk, null, [pk], user && user.nick ? user : { uid: 'tour', nick: 'Rodix_Fan' }); }
+  function tourHub() { show('s-dp'); shown = null; paintHub(items ? 'ok' : 'loading'); DPS.top(); }
+  function tourAccount(which) { show('s-dp'); A.tour(which); }
+
+  return { tourEnd, tourPage, tourForm, tourHub, tourAccount, accountIcon: () => user && user.nick ? A.av(user.uid, 'big') : '', open, hub, form, banner, firstNotice, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
 })();

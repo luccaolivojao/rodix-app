@@ -4,20 +4,24 @@ const now = Date.now(), ts = { '.sv': 'timestamp' };
 const ana = { uid: 'ana', email_verified: true, token: { email_verified: true } }, bia = { uid: 'bia', token: { email: 'bia@x.com', email_verified: true } }, anon = { uid: 'x', token: {} };
 ana.token = { email: 'ana@x.com', email_verified: true };
 const pub = o => Object.assign({ uid: 'ana', nick: 'Ana', name: 'Pacote', desc: '', cat: 'times', ver: '1', size: 100, up: ts, ok: true, dl: 0, rsum: 0, rn: 0, rep: 0 }, o);
-let fails = 0; const has = { dp: { users: { ana: { nick: 'Ana', av: 0, at: now - 5000 } }, names: { ana: 'ana' }, pub: { p1: pub({ up: now - 1000 }) }, file: { p1: 'abc' }, cover: {} } };
+let fails = 0; const H = c => c.repeat(64), old = now - 2 * 86400000;
+const rep = (uid, dev, id = 'p1') => ({ ['dp/report/' + id + '/' + uid]: { why: 'spam', dev: H(dev) }, ['dp/reportdev/' + id + '/' + H(dev)]: uid, ['dp/pub/' + id + '/rep']: 1 });
+const has = { dp: { users: { ana: { nick: 'Ana', av: 0, at: now - 5000 } }, names: { ana: 'ana' }, pub: { p1: pub({ up: now - 1000 }) }, file: { p1: 'abc' }, cover: {} } };
 const db = d => T.database(rules, d, now);
+/* quem denuncia precisa de conta com mais de 24 h */
+const aged = d => { const x = JSON.parse(JSON.stringify(d)); x.dp = x.dp || {}; x.dp.users = Object.assign({ bia: { nick: 'Bia', av: 0, at: old } }, x.dp.users); return x; };
 const me = (uid, verified) => ({ uid, token: { email: uid + '@x.com', email_verified: !!verified } });
 const claim = (uid, nick, extra) => Object.assign({ ['dp/names/' + nick.toLowerCase()]: uid, ['dp/users/' + uid]: { nick, av: 2, at: ts } }, extra);
 function check(name, res, want) { const ok = res.allowed === want; if (!ok) fails++; console.log(ok ? 'OK   ' : 'FALHA', name); if (!ok) console.log(res.info); }
 const up = (d, a, patch) => db(d).as(a).update('/', patch);
-const create = (who, id, extra) => ({ ['dp/pub/' + id]: pub(Object.assign({ uid: who }, extra)), ['dp/file/' + id]: 'UEs=', ['dp/last/' + who]: ts });
+const create = (who, id, extra, h) => ({ ['dp/pub/' + id]: pub(Object.assign({ uid: who, h: h || H('a') }, extra)), ['dp/file/' + id]: 'UEs=', ['dp/hash/' + (h || H('a'))]: id, ['dp/last/' + who]: { id, at: ts } });
 check('publicar com conta verificada', up({ dp: { users: has.dp.users, names: has.dp.names } }, ana, create('ana', 'p1')), true);
 check('sem login não publica', up({}, null, create('ana', 'p1')), false);
 check('anônimo não publica', up({}, anon, create('x', 'p1')), false);
 check('não publica em nome de outro', up({}, bia, create('ana', 'p1')), false);
 check('não nasce com downloads falsos', up({}, ana, create('ana', 'p1', { dl: 500 })), false);
 check('campo desconhecido é recusado', up({}, ana, create('ana', 'p1', { hack: 1 })), false);
-check('duas publicações em menos de 10 min', up({ dp: { last: { ana: now - 1000 } } }, ana, create('ana', 'p2')), false);
+check('duas publicações em menos de 10 min', up({ dp: { users: has.dp.users, names: has.dp.names, last: { ana: { id: 'p0', at: now - 1000 } } } }, ana, create('ana', 'p2')), false);
 check('outro não altera a publicação', up(has, bia, { 'dp/pub/p1/name': 'xx' }), false);
 check('outro não troca o arquivo', up(has, bia, { 'dp/file/p1': 'zzz' }), false);
 check('outro não apaga', up(has, bia, { 'dp/pub/p1': null, 'dp/file/p1': null }), false);
@@ -29,11 +33,57 @@ check('contador sem marca', up(has, anon, { 'dp/pub/p1/dl': 1 }), false);
 check('avaliar 5 estrelas', up(has, bia, { 'dp/rate/p1/bia': 5, 'dp/pub/p1/rsum': 5, 'dp/pub/p1/rn': 1 }), true);
 check('nota 50 recusada', up(has, bia, { 'dp/rate/p1/bia': 50, 'dp/pub/p1/rsum': 50, 'dp/pub/p1/rn': 1 }), false);
 check('autor não avalia o próprio', up(has, ana, { 'dp/rate/p1/ana': 5, 'dp/pub/p1/rsum': 5, 'dp/pub/p1/rn': 1 }), false);
-check('denúncia conta 1', up(has, bia, { 'dp/report/p1/bia': 'spam', 'dp/pub/p1/rep': 1 }), true);
-check('denúncia dupla', up({ dp: { pub: { p1: pub({ up: now, rep: 1 }) }, report: { p1: { bia: 'a' } } } }, bia, { 'dp/report/p1/bia': 'b', 'dp/pub/p1/rep': 2 }), false);
+check('denúncia conta 1', up(aged(has), bia, rep('bia', 'e')), true);
+check('denúncia dupla', up(aged({ dp: { pub: { p1: pub({ up: now, rep: 1 }) }, report: { p1: { bia: { why: 'a', dev: H('e') } } } } }), bia, Object.assign(rep('bia', 'f'), { 'dp/pub/p1/rep': 2 })), false);
 check('baixar pacote normal', db(has).as(null).read('dp/file/p1'), true);
 const hid = { dp: { pub: { p1: pub({ up: now, rep: 3 }) }, file: { p1: 'abc' } } };
 check('3 denúncias ocultam o arquivo', db(hid).as(bia).read('dp/file/p1'), false);
+check('2 denúncias ainda não ocultam', db({ dp: { pub: { p1: pub({ up: now, rep: 2 }) }, file: { p1: 'abc' } } }).as(bia).read('dp/file/p1'), true);
+/* 1a, 1b: marcador de tempo e publicação em lote */
+const base = { dp: { users: has.dp.users, names: has.dp.names } };
+const later = o => ({ dp: Object.assign({}, base.dp, o) });
+check('publicação nova completa', up(base, ana, create('ana', 'p2')), true);
+check('não apaga o marcador de tempo', up(later({ last: { ana: { id: 'p1', at: now - 1000 } } }), ana, { 'dp/last/ana': null }), false);
+check('duas publicações na mesma escrita', up(base, ana, Object.assign(create('ana', 'p2'), create('ana', 'p3', {}, H('b')))), false);
+check('marcador antigo (número) não trava', up(later({ last: { ana: now - 1000 } }), ana, create('ana', 'p2')), true);
+check('depois de 10 min publica de novo', up(later({ last: { ana: { id: 'p0', at: now - 700000 } } }), ana, create('ana', 'p2')), true);
+/* 1c: pacote oculto fica congelado */
+const oculto = { dp: { users: has.dp.users, names: has.dp.names, pub: { p1: pub({ up: now - 1000, rep: 3, h: H('a') }) }, file: { p1: 'abc' }, hash: { [H('a')]: 'p1' }, report: { p1: { bia: 'x' } } } };
+check('dono não apaga pacote oculto', up(oculto, ana, { 'dp/pub/p1': null, 'dp/file/p1': null }), false);
+check('dono não troca arquivo oculto', up(oculto, ana, { 'dp/file/p1': 'zzz' }), false);
+check('dono não apaga só o arquivo oculto', up(oculto, ana, { 'dp/file/p1': null }), false);
+check('dono não edita pacote oculto', up(oculto, ana, { 'dp/pub/p1/desc': 'novo' }), false);
+check('não apaga a impressão do oculto', up(oculto, ana, { ['dp/hash/' + H('a')]: null }), false);
+check('excluir a conta apaga o oculto', up(oculto, ana, { 'dp/pub/p1': null, 'dp/file/p1': null, 'dp/users/ana': null, 'dp/names/ana': null }), true);
+check('não recria código já denunciado', up(later({ report: { p9: { bia: 'x' } } }), ana, create('ana', 'p9')), false);
+/* 2: idade da conta */
+const nova = { dp: Object.assign({}, has.dp, { users: Object.assign({}, has.dp.users, { bia: { nick: 'Bia', av: 0, at: now - 3600000 } }) }) };
+check('conta com menos de 24 h não denuncia', up(nova, bia, rep('bia', 'e')), false);
+check('sem perfil não denuncia', up(has, me('zed'), rep('zed', 'e')), false);
+check('data de entrada não pode ser forjada', up({}, me('zed'), { 'dp/names/zed': 'zed', 'dp/users/zed': { nick: 'Zed', av: 0, at: old } }), false);
+check('não muda a data depois', up(has, me('ana'), { 'dp/users/ana/at': old }), false);
+/* um voto por aparelho */
+const votado = { dp: Object.assign({}, has.dp, { users: Object.assign({ bia: { nick: 'Bia', av: 0, at: old }, caio: { nick: 'Caio', av: 0, at: old } }, has.dp.users), pub: { p1: pub({ up: now - 1000, rep: 1 }) }, report: { p1: { bia: { why: 'x', dev: H('e') } } }, reportdev: { p1: { [H('e')]: 'bia' } } }) };
+check('outra conta no mesmo aparelho não conta', up(votado, me('caio'), Object.assign(rep('caio', 'e'), { 'dp/pub/p1/rep': 2 })), false);
+check('outra conta em outro aparelho conta', up(votado, me('caio'), Object.assign(rep('caio', 'f'), { 'dp/pub/p1/rep': 2 })), true);
+check('denúncia sem aparelho é recusada', up(votado, me('caio'), { 'dp/report/p1/caio': { why: 'x' }, 'dp/pub/p1/rep': 2 }), false);
+check('aparelho sem registro é recusado', up(votado, me('caio'), { 'dp/report/p1/caio': { why: 'x', dev: H('f') }, 'dp/pub/p1/rep': 2 }), false);
+check('não reserva aparelho sem denunciar', up(votado, me('caio'), { ['dp/reportdev/p1/' + H('f')]: 'caio' }), false);
+/* 4: palavras no servidor */
+for (const w of ['porra', 'P0RR@ total', 'p.o.r.r.a', 'p o r r a', 'Liga do Caralhooo', 'que pórra!', 'bangsat', 'veja www.x.com', 'zap 11 91234-5678', 'chama no pix', 'a@gmail'])
+  check('recusa no servidor: ' + w, up(base, ana, create('ana', 'p2', { desc: w })), false);
+check('recusa no nome', up(base, ana, create('ana', 'p2', { name: 'Puta FC' })), false);
+for (const w of ['Temporada 2025-2026', 'Computador e disputa', 'Liga de Curitiba', 'Clubes do Porto, Macaé e Pernambuco', 'Uniformes retrô de 1970 a 2026'])
+  check('aceita: ' + w, up(base, ana, create('ana', 'p2', { desc: w })), true);
+check('recusa nota de versão ofensiva', up(has, ana, { 'dp/hist/p1/v1': { ver: '2', notes: 'fuck', at: ts } }), false);
+/* 6: conteúdo idêntico */
+const um = { dp: Object.assign({}, base.dp, { pub: { p1: pub({ up: now - 1000, h: H('a') }) }, file: { p1: 'abc' }, hash: { [H('a')]: 'p1' } }) };
+check('mesmo conteúdo é recusado', up(um, ana, create('ana', 'p2')), false);
+check('pacote novo sem impressão é recusado', up(base, ana, { 'dp/pub/p2': pub({}), 'dp/file/p2': 'UEs=', 'dp/last/ana': { id: 'p2', at: ts } }), false);
+check('impressão sem registro é recusada', up(base, ana, { 'dp/pub/p2': pub({ h: H('c') }), 'dp/file/p2': 'UEs=', 'dp/last/ana': { id: 'p2', at: ts } }), false);
+check('não toma a impressão de outro', up(um, bia, { ['dp/hash/' + H('a')]: null }), false);
+check('atualizar troca a impressão', up(um, ana, { 'dp/pub/p1/h': H('d'), ['dp/hash/' + H('d')]: 'p1', ['dp/hash/' + H('a')]: null }), true);
+check('excluir libera a impressão', up(um, ana, { 'dp/pub/p1': null, 'dp/file/p1': null, ['dp/hash/' + H('a')]: null }), true);
 check('ligas não existem mais', db({}).as(anon).write('ligas/abc', { a: 1 }), false);
 check('raiz continua fechada', db(has).as(ana).read('/'), false);
 check('favorito próprio', up(has, bia, { 'dp/fav/bia/p1': true }), true);

@@ -91,7 +91,7 @@ ${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${350 + i * 43} 340L${-250 + i * 215
     const b = ev.target.closest && ev.target.closest('[data-dpe]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
     const a = b.dataset.dpe; if (a === 'open') return open();
     close(); if (a === 'create') { show('s-dp'); return DPUI.edit(null); }
-    if (a === 'learn') { show('s-dp'); DPC.hub(); return DPUI.tut(); }
+    if (a === 'learn') { show('s-dp'); DPC.hub(); return DPTUT.play('start'); }
   }, true);
   document.addEventListener('keydown', e => { if (box && e.code === 'Escape') close(); });
   return { open, close, banner };

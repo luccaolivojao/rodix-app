@@ -27,7 +27,7 @@ const DPC = (() => {
     const me = who === 'anon' ? anon : user; if (!me) return null;
     if (!force && tok[who] && tok[who].uid === me.uid && tok[who].exp > Date.now() + 60000) return tok[who].id;
     const j = await req(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(me.rt) });
-    me.rt = j.refresh_token; store.set('rodix-dpc-' + who, me); tok[who] = { id: j.id_token, uid: me.uid, exp: Date.now() + (+j.expires_in || 3600) * 1000 };
+    me.rt = j.refresh_token; if (me.remember !== false) store.set('rodix-dpc-' + who, me); tok[who] = { id: j.id_token, uid: me.uid, exp: Date.now() + (+j.expires_in || 3600) * 1000 };
     return j.id_token;
   }
   /* quem baixa sem conta usa um identificador anônimo, só para o contador */
@@ -50,9 +50,9 @@ const DPC = (() => {
       pk.players.edits.flatMap(e => [e.firstName, e.lastName]), Object.values(pk.players.squads).flat().flatMap(e => [e.firstName, e.lastName])).filter(Boolean);
   function review(f, pk) {
     if (!f.authorized) return 'Confirme que você tem autorização para publicar este conteúdo.';
-    if (f.nick.length < 2) return 'Escolha um apelido de criador.';
+    if (!f.nick) return 'Escolha seu nome de jogador.';
     if (f.name.length < 2) return 'Dê um nome ao pacote.';
-    if (![f.nick, f.name, f.desc].every(v => clean(v) && !CONTACT.test(v))) return 'O texto tem palavras ou contatos não permitidos.';
+    if (![f.name, f.desc].every(v => clean(v) && !CONTACT.test(v))) return 'O texto tem palavras ou contatos não permitidos.';
     if (!texts(pk).every(clean)) return 'Um nome dentro do pacote não é permitido.';
     const st = DP.stats(pk); if (!st.clubs && !st.players && !st.comps) return 'O pacote ainda não muda nada.';
     return null;
@@ -154,9 +154,9 @@ const DPC = (() => {
   const fld = (id, label, v, extra) => `<label class="stack" style="gap:4px"><span class="lbl">${E(T(label))}</span><input class="inp" style="width:100%;box-sizing:border-box" id="${id}" value="${E(v || '')}" ${extra || ''}></label>`;
   const sel = (id, label, opts, v) => `<label class="field"><span class="lbl">${E(T(label))}</span><select id="${id}">${opts.map(([k, n]) => `<option value="${E(k)}" ${k === v ? 'selected' : ''}>${E(n)}</option>`).join('')}</select></label>`;
   const check = (id, label) => `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="${id}" style="width:20px;height:20px;flex:none"><span class="fine">${E(T(label))}</span></label>`;
+  const showRules = () => modal(`<h2>${E(T('Regras e privacidade'))}</h2>${RULES.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<div class="row">${B('close', 'Entendi', 'pri')}</div>`);
   const info = msg => modal(`<p>${E(T(msg))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`);
-  const AERR = [['EMAIL_EXISTS', 'Este e-mail já tem conta. Toque em Entrar.'], ['INVALID_LOGIN', 'E-mail ou senha incorretos.'], ['INVALID_PASSWORD', 'E-mail ou senha incorretos.'], ['EMAIL_NOT_FOUND', 'E-mail ou senha incorretos.'], ['WEAK_PASSWORD', 'A senha precisa de pelo menos 6 caracteres.'], ['INVALID_EMAIL', 'E-mail inválido.'], ['TOO_MANY', 'Muitas tentativas. Tente mais tarde.'], ['CREDENTIAL_TOO_OLD', 'Entre de novo na conta e repita.'], ['OFFLINE', 'Sem conexão. O que está no aparelho continua funcionando.']];
-  const fail = e => { console.warn(e); const x = AERR.find(q => String(e && e.message).includes(q[0])); info(x ? x[1] : 'Não foi possível concluir. Tente de novo.'); if (!x) { const c = String((e && e.message) || e).slice(0, 80); $('#modal-box p').insertAdjacentHTML('beforeend', `<br><small translate="no">(${E(c)})</small>`); } };
+  const fail = e => { console.warn(e); info(A.friendly(e)); };
   const once = async fn => { if (busy) return; busy = true; try { await fn(); } catch (e) { fail(e); } finally { busy = false; } };
 
   const CATS = [['full', 'Completo'], ['teams', 'Clubes e escudos'], ['squads', 'Elencos'], ['comps', 'Campeonatos'], ['kits', 'Uniformes']];
@@ -190,12 +190,12 @@ const DPC = (() => {
     else l.sort((a, b) => b.up - a.up);
     return l;
   }
-  const card = (p, rank) => `<div class="dpx-w"><button type="button" class="dpx-card" data-dpc="view" data-k="${E(p.id)}"><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span><span class="dpx-pill"><i>⬇ ${+p.dl || 0}</i><i>★ ${p.rn ? avg(p).toFixed(1) : '–'}</i></span>${rank ? `<span class="dpx-rank">${rank}</span>` : ''}${seal(p.id)}</span><span class="dpx-tx"><b translate="no">${E(p.name)}</b><small translate="no">${E(p.nick)} · ${E(catName(p.cat))}</small></span></button>${heart(p.id)}</div>`;
+  const card = (p, rank) => `<div class="dpx-w"><button type="button" class="dpx-card" data-dpc="view" data-k="${E(p.id)}"><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span><span class="dpx-pill"><i>⬇ ${+p.dl || 0}</i><i>★ ${p.rn ? avg(p).toFixed(1) : '–'}</i></span>${rank ? `<span class="dpx-rank">${rank}</span>` : ''}${seal(p.id)}</span><span class="dpx-tx"><b translate="no">${E(p.name)}</b><small>${E(catName(p.cat))}</small></span></button>${A.by(p)}${heart(p.id)}</div>`;
   async function cover(id) {
     if (covers[id] === undefined) { try { const d = await get('dp/cover/' + encodeURIComponent(id)); covers[id] = typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) ? d : ''; } catch (e) { return; } }
     if (covers[id]) document.querySelectorAll('#dp-root [data-cover]').forEach(el => { if (el.dataset.cover === id && !el.querySelector('img')) el.innerHTML = `<img src="${covers[id]}" alt="">`; });
   }
-  const loadCovers = () => [...new Set([...document.querySelectorAll('#dp-root [data-cover]')].map(el => el.dataset.cover))].forEach(cover);
+  const loadCovers = () => A.fill() || [...new Set([...document.querySelectorAll('#dp-root [data-cover]')].map(el => el.dataset.cover))].forEach(cover);
   const empty = () => `<div class="dpx-empty"><b>${E(T('A comunidade começa com você!'))}</b><span>${E(T('Seja o primeiro a publicar um DataPack no Rodix Football.'))}</span>${X('create', 'Criar agora', 'pri')}</div>`;
   const offline = () => `<div class="dpx-empty"><span>${E(T('Sem conexão. O que está no aparelho continua funcionando.'))}</span>${X('reload', 'Tentar de novo', 'pri')}</div>`;
 
@@ -205,7 +205,7 @@ const DPC = (() => {
     const week = all.filter(p => p.up > Date.now() - 7 * 864e5), score = p => p.dl + avg(p) * Math.min(p.rn, 20) * 2;
     const top = (week.length ? week : all).slice().sort((a, b) => score(b) - score(a))[0];
     const hero = top
-      ? `<div class="dpx-hero"><span class="dpx-bg"><span data-cover="${E(top.id)}">${DPS.art(top.name)}</span></span><div class="dpx-in"><span class="dpx-tag">${E(T('Destaque'))}</span><h3 translate="no">${E(top.name)}</h3><p><span translate="no">${E(top.nick)}</span> · ⬇ ${+top.dl || 0} · ${E(stars(top))}</p><div class="dpx-btns">${X('view', 'Ver pacote', 'pri', `data-k="${E(top.id)}"`)}${X('explore', 'Explorar')}${heart(top.id)}</div></div></div>`
+      ? `<div class="dpx-hero"><span class="dpx-bg"><span data-cover="${E(top.id)}">${DPS.art(top.name)}</span></span><div class="dpx-in"><span class="dpx-tag">${E(T('Destaque'))}</span><h3 translate="no">${E(top.name)}</h3><p>⬇ ${+top.dl || 0} · ${E(stars(top))}</p>${A.by(top)}<div class="dpx-btns">${X('view', 'Ver pacote', 'pri', `data-k="${E(top.id)}"`)}${X('explore', 'Explorar')}${heart(top.id)}</div></div></div>`
       : `<div class="dpx-hero"><span class="dpx-bg">${DPS.art('Rodix Football', 145)}</span><div class="dpx-in"><span class="dpx-tag">DataPacks</span><h3>${E(T('Seu futebol, do seu jeito'))}</h3><p>${E(T('Crie clubes, escudos, uniformes e elencos, e compartilhe com a comunidade.'))}</p><div class="dpx-btns"><button type="button" class="dpx-b pri" data-dp="create">${E(T('Criar DataPack'))}</button><button type="button" class="dpx-b" data-dp="demo">${E(T('Testar pacote demo'))}</button></div></div></div>`;
     const act = (attr, icon, label) => `<button type="button" class="dpx-act" ${attr}><i>${ico(icon, 20)}</i><span>${E(T(label))}</span></button>`;
     const acts = `<div class="dpx-acts">${act('data-dp="create"', 'shield', 'Criar DataPack')}${act('data-dp="import"', 'folder', 'Importar .zip')}${act('data-dp="demo"', 'ball', 'Pacote demo')}${act('data-dp="tut"', 'boot', 'Tutorial')}</div>`;
@@ -227,7 +227,7 @@ const DPC = (() => {
     shown = null; paintHub(items ? 'ok' : 'loading'); DPS.top();
     let state = 'ok'; try { if (!items || Date.now() - loadedAt > 180000) { await load(); await sync(); } notify(); } catch (e) { state = items ? 'ok' : 'off'; }
     const s = document.querySelector('#s-dp'), y = s.scrollTop;
-    if (root().dataset.view === 'home') { paintHub(state); s.scrollTop = y; }
+    if (root().dataset.view === 'home') { paintHub(state); s.scrollTop = y; if (state === 'ok') A.prompt(); }
   }
 
   /* ---- explorar ---- */
@@ -265,7 +265,7 @@ const DPC = (() => {
     const stat = (v, l) => `<div><b>${E(v)}</b><small>${E(T(l))}</small></div>`;
     const inst = installed(p.id), old = inst && outdated(inst);
     const main = (old ? X('upd', 'Atualizar', 'pri', `data-k="${E(inst.key)}"`) : X('apply', 'Aplicar', 'pri', pid) + X('get', 'Baixar gratuitamente', '', pid)) + X('share', 'Compartilhar', '', pid) + (inst && inst.prev ? X('rev', 'Voltar à versão anterior', '', `data-k="${E(inst.key)}"`) : '') + `<div class="dpx-favline">${heart(p.id)}<span>${E(T('Favoritar'))}</span></div>`;
-    page('Página do pacote', 'list', `<h3 class="dpx-title" translate="no">${E(p.name)}</h3><div class="dpx-page"><div><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span></span><p class="mut" style="margin:12px 0 0" translate="no">${E(T('por'))} ${E(p.nick)} · v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</p><p style="white-space:pre-wrap" translate="no">${E(p.desc)}</p><p class="fine">${E(T('Compatível com Rodix Football 1.4'))}</p>${old ? `<p><span class="dpx-seal" style="position:static">${E(T('Atualização disponível'))}</span></p>` : ''}<div id="dpc-hist" data-k="${E(p.id)}"></div>${p.rep >= HIDE ? `<p class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</p>` : ''}</div><div><div class="dpx-btns" style="flex-direction:column;align-items:stretch">${main}</div><div class="dpx-stats">${stat(+p.dl || 0, 'downloads')}${stat(p.rn ? avg(p).toFixed(1) + ' ★' : '–', 'avaliações')}${stat(kb(p.size), 'Tamanho')}${stat(date(p), 'Atualizado em')}${stat(+p.clubs || 0, 'clubes')}${stat(+p.players || 0, 'jogadores')}</div>${mine ? `<div class="dpx-btns">${X('update', 'Atualizar publicação', '', pid)}${X('unpub', 'Excluir publicação', 'ghost', pid)}</div>` : `<div class="dpx-btns"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="dpx-star ${n <= mn ? 'on' : ''}" data-dpc="star" data-k="${E(p.id)}" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div><div class="dpx-btns" style="margin-top:8px">${X('report', 'Denunciar', 'ghost', pid)}${X('block', 'Ocultar criador', 'ghost', pid)}</div>`}</div></div>`);
+    page('Página do pacote', 'list', `<h3 class="dpx-title" translate="no">${E(p.name)}</h3><div class="dpx-page"><div><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span></span><div style="margin-top:10px">${A.by(p)}</div><p class="mut" style="margin:4px 0 0" translate="no">v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</p><p style="white-space:pre-wrap" translate="no">${E(p.desc)}</p><p class="fine">${E(T('Compatível com Rodix Football 1.4'))}</p>${old ? `<p><span class="dpx-seal" style="position:static">${E(T('Atualização disponível'))}</span></p>` : ''}<div id="dpc-hist" data-k="${E(p.id)}"></div>${p.rep >= HIDE ? `<p class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</p>` : ''}</div><div><div class="dpx-btns" style="flex-direction:column;align-items:stretch">${main}</div><div class="dpx-stats">${stat(+p.dl || 0, 'downloads')}${stat(p.rn ? avg(p).toFixed(1) + ' ★' : '–', 'avaliações')}${stat(kb(p.size), 'Tamanho')}${stat(date(p), 'Atualizado em')}${stat(+p.clubs || 0, 'clubes')}${stat(+p.players || 0, 'jogadores')}</div>${mine ? `<div class="dpx-btns">${X('update', 'Atualizar publicação', '', pid)}${X('unpub', 'Excluir publicação', 'ghost', pid)}</div>` : `<div class="dpx-btns"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="dpx-star ${n <= mn ? 'on' : ''}" data-dpc="star" data-k="${E(p.id)}" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div><div class="dpx-btns" style="margin-top:8px">${X('report', 'Denunciar', 'ghost', pid)}${X('block', 'Ocultar criador', 'ghost', pid)}</div>`}</div></div>`);
     shown = id; cover(id); history(p);
     if (isFav(id)) { const f = favs(); f[id] = p.up; store.set('rodix-dpc-fav', f); }
   }
@@ -280,28 +280,33 @@ const DPC = (() => {
     try { const me = await anyone(); await patch({ ['dp/dl/' + p.id + '/' + me.uid]: true, ['dp/pub/' + p.id + '/dl']: inc(1) }, me.id); p.dl++; } catch (e) { /* já contado */ }
   }
 
-  /* ---- conta ---- */
-  function account(then) {
-    after = then || null;
-    if (!user) return page('Entrar', 'list', `<div class="card stack">${fld('dpc-email', 'E-mail', '', 'type="email" autocomplete="email" maxlength="80"')}${fld('dpc-pass', 'Senha', '', 'type="password" autocomplete="current-password" maxlength="64"')}${check('dpc-terms', 'Li e aceito as regras e a privacidade da comunidade (para criar conta).')}<div class="row" style="gap:8px;flex-wrap:wrap">${B('login', 'Entrar', 'pri')}${B('signup', 'Criar conta')}${B('reset', 'Esqueci a senha')}${B('rules', 'Regras e privacidade')}</div></div>`);
-    page('Minha conta', 'list', `<div class="card stack"><b translate="no">${E(user.email)}</b><span class="fine">${E(T(user.verified ? 'E-mail confirmado.' : 'Confirme seu e-mail: abra o link que enviamos (veja também o spam) e toque em Já confirmei.'))}</span><div class="row" style="gap:8px;flex-wrap:wrap">${user.verified ? '' : B('verified', 'Já confirmei', 'pri') + B('resend', 'Reenviar e-mail')}${B('logout', 'Sair')}${B('delacc', 'Excluir conta')}</div></div>`);
-  }
-  async function signedIn(j) {
-    user = { uid: j.localId, rt: j.refreshToken, email: j.email, verified: false }; tok.user = { id: j.idToken, uid: j.localId, exp: Date.now() + 3500000 };
-    const look = await post('lookup', { idToken: j.idToken }); user.verified = !!(look.users && look.users[0] && look.users[0].emailVerified); store.set('rodix-dpc-user', user); await sync();
-    if (user.verified) return goOn();
-    account(after);
-  }
-  const goOn = () => { const f = after; after = null; if (f) return f(); paint(); };
+  /* ---- conta (telas em account.js) ---- */
+  const save = () => { if (user) store.set('rodix-dpc-user', user.remember === false ? null : user); };
   const logout = () => { user = null; tok = {}; store.set('rodix-dpc-user', null); store.set('rodix-dpc-favpend', null); };
-  async function deleteAccount() {
-    const id = await token('user', true); await load();
-    for (const p of items.filter(x => x.uid === user.uid)) await patch({ ['dp/hist/' + p.id]: null }, id).catch(() => { });
-    const body = {}; for (const p of items.filter(x => x.uid === user.uid)) Object.assign(body, { ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null });
-    if (Object.keys(body).length) await patch(body, id);
-    await patch({ ['dp/fav/' + user.uid]: null }, id).catch(() => { });
-    await post('delete', { idToken: id }); logout(); store.set('rodix-dpc-pubs', null); await load(); paint(); info('Conta e publicações excluídas.');
+  /* publicações antigas passam a mostrar o nome de usuário da conta */
+  async function syncNick() {
+    if (!user || !user.verified || !user.nick) return;
+    try { if (!items) await load(); const body = {}; for (const p of items) if (p.uid === user.uid && p.nick !== user.nick) body['dp/pub/' + p.id + '/nick'] = user.nick; if (!Object.keys(body).length) return; await patch(body, await token('user')); for (const p of items) if (p.uid === user.uid) p.nick = user.nick; } catch (e) { console.warn('autor', e); }
   }
+  async function deleteAccount() {
+    const id = await token('user', true), uid = user.uid; await load(); await A.loadMe();
+    const own = items.filter(x => x.uid === uid);
+    for (const p of own) await patch({ ['dp/hist/' + p.id]: null }, id).catch(() => { });
+    const body = {}; for (const p of own) Object.assign(body, { ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null });
+    if (Object.keys(body).length) await patch(body, id);
+    await patch({ ['dp/fav/' + uid]: null }, id).catch(() => { });
+    if (user.nick) await patch({ ['dp/users/' + uid]: null, ['dp/names/' + user.nick.toLowerCase()]: null }, id);
+    await post('delete', { idToken: id }); logout(); store.set('rodix-dpc-pubs', null); loadedAt = 0;
+  }
+  const A = DPA_MAKE({
+    store, get, post, patch, sync, load, logout, syncNick,
+    user: () => user, save,
+    setUser: (u, idToken) => { user = u; tok.user = { id: idToken, uid: u.uid, exp: Date.now() + 3500000 }; save(); },
+    token: force => token('user', force),
+    page: (title, body) => { shown = null; DPS.shell(null, title, 'data-dpa="back"', body); DPS.top(); },
+    info: m => info(m), rules: () => showRules(), home: () => hub(), covers: () => loadCovers(), card: p => card(p),
+    packsOf: uid => (items || []).filter(p => p.uid === uid && visible(p)).sort((a, b) => b.up - a.up), remove: deleteAccount
+  });
 
   /* ---- publicar ---- */
   const links = () => store.get('rodix-dpc-pubs', {});
@@ -309,14 +314,14 @@ const DPC = (() => {
   async function form(key, pubId) {
     await DP.ready; show('s-dp');
     if (!items) { try { await load(); } catch (e) { items = null; return fail(e); } }
-    if (!user || !user.verified) return account(() => form(key, pubId));
+    if (!user || !user.verified || !user.nick) return A.require(() => form(key, pubId), true);
     const mine = DP.list(); if (!mine.length) return info('Crie um DataPack primeiro.');
     const old = items.find(x => x.id === (pubId || links()[key]) && x.uid === user.uid);
     const pk = DP.find(key) || DP.find(Object.keys(links()).find(k => links()[k] === pubId)) || mine[0];
     pub = { key: pk.key, id: old ? old.id : null, cover: '' };
     const m = pk.manifest, nats = [['', T('(nenhum)')]].concat(Object.keys(NATIONS).map(k => [k, NATIONS[k].n]).sort((a, b) => a[1].localeCompare(b[1])));
-    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}${fld('dpc-nick', 'Apelido do criador', old ? old.nick : store.get('rodix-dpc-nick', m.author), 'maxlength="24"')}${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}${old ? fld('dpc-notes', 'Novidades desta versão', '', 'maxlength="300"') : ''}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? (/^\d+$/.test(old.ver) ? String(+old.ver + 1) : old.ver) : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
-    root().onchange = async ev => {
+    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}<div class="row" style="gap:8px;align-items:center"><span class="lbl">${E(T('Autor'))}</span>${A.av(user.uid)}<b translate="no">${E(user.nick)}</b></div>${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}${old ? fld('dpc-notes', 'Novidades desta versão', '', 'maxlength="300"') : ''}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? (/^\d+$/.test(old.ver) ? String(+old.ver + 1) : old.ver) : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
+    A.fill(); root().onchange = async ev => {
       if (ev.target.id === 'dpc-pack') return form(ev.target.value, null);
       if (ev.target.id !== 'dpc-img') return;
       const f = ev.target.files[0]; if (!f) return;
@@ -336,7 +341,7 @@ const DPC = (() => {
   }
   async function publish() {
     const pk = DP.find(pub.key), val = id => $('#' + id).value.trim().replace(/[<>]/g, '');
-    const f = { nick: val('dpc-nick'), name: val('dpc-name'), desc: val('dpc-desc'), ver: val('dpc-ver') || '1', authorized: $('#dpc-auth').checked };
+    const f = { nick: user.nick, name: val('dpc-name'), desc: val('dpc-desc'), ver: val('dpc-ver') || '1', authorized: $('#dpc-auth').checked };
     const notes = $('#dpc-notes') ? val('dpc-notes') : '';
     const bad = review(f, pk) || (clean(notes) && !CONTACT.test(notes) ? null : 'O texto tem palavras ou contatos não permitidos.'); if (bad) return info(bad);
     const out = JSON.parse(JSON.stringify(pk)); Object.assign(out.manifest, { name: f.name, author: f.nick, description: f.desc, version: f.ver });
@@ -352,7 +357,7 @@ const DPC = (() => {
     try { await patch(body, await token('user', true)); }
     catch (e) { if (/denied|401/i.test(e.message) && !pub.id) return info('Publicação recusada. Espere 10 minutos entre publicações novas.'); throw e; }
     try { await patch({ ['dp/hist/' + id + '/v' + Date.now().toString(36)]: { ver: f.ver, notes, at: NOW } }, await token('user')); } catch (e) { console.warn('histórico', e); }
-    store.set('rodix-dpc-nick', f.nick); const l = links(); l[pub.key] = id; store.set('rodix-dpc-pubs', l); if (pub.cover) covers[id] = pub.cover;
+    const l = links(); l[pub.key] = id; store.set('rodix-dpc-pubs', l); if (pub.cover) covers[id] = pub.cover;
     firstDone(); await load(); view(id); info('Publicado na comunidade!');
   }
 
@@ -368,12 +373,12 @@ const DPC = (() => {
   }
   async function refreshBanner() { banner(); checkNew(1800000); if (isDone()) return; try { if (await get('dp/meta/first') === true) firstDone(); } catch (e) { } }
 
-  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu apelido, seus favoritos e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
+  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu nome de usuário, seus favoritos e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
 
   document.addEventListener('click', async ev => {
     const b = ev.target.closest && ev.target.closest('[data-dpc]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
     const a = b.dataset.dpc, k = b.dataset.k, p = items && items.find(x => x.id === k);
-    const email = () => $('#dpc-email').value.trim(), pass = () => $('#dpc-pass').value;
+    A.leave();
     if (a === 'close') return closeModal();
     if (a === 'open') return open();
     if (a === 'reload') return open();
@@ -385,26 +390,10 @@ const DPC = (() => {
     if (a === 'see') { tab = k; query = ''; filt = { cat: '', country: '', comp: '' }; return paint(); }
     if (a === 'seecat') { tab = 'all'; query = ''; filt = { cat: k, country: '', comp: '' }; return paint(); }
     if (a === 'cat') { filt.cat = k; return paint(); }
-    if (a === 'tab') { if (k === 'mine') return DPUI.mine(); if (k === 'pubs' && !user) return account(() => { tab = 'pubs'; paint(); }); tab = k; return paint(); }
+    if (a === 'tab') { if (k === 'mine') return DPUI.mine(); if (k === 'pubs' && !user) return A.require(() => { tab = 'pubs'; paint(); }); tab = k; return paint(); }
     if (a === 'view') { from = root().dataset.view; return view(k); }
-    if (a === 'rules') return modal(`<h2>${E(T('Regras e privacidade'))}</h2>${RULES.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<div class="row">${B('close', 'Entendi', 'pri')}</div>`);
-    if (a === 'account') return account();
-    if (a === 'login') return once(async () => signedIn(await post('signInWithPassword', { email: email(), password: pass(), returnSecureToken: true })));
-    if (a === 'signup') return once(async () => {
-      if (!$('#dpc-terms').checked) return info('Marque que você aceita as regras para criar a conta.');
-      const j = await post('signUp', { email: email(), password: pass(), returnSecureToken: true });
-      await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken }); await signedIn(j); info('Enviamos um link para o seu e-mail. Confira também a pasta de spam. Confirme para publicar.');
-    });
-    if (a === 'reset') return once(async () => { await post('sendOobCode', { requestType: 'PASSWORD_RESET', email: email() }); info('Se existir uma conta, o e-mail para trocar a senha foi enviado. Confira também a pasta de spam.'); });
-    if (a === 'resend') return once(async () => { await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await token('user') }); info('E-mail reenviado. Confira também a pasta de spam.'); });
-    if (a === 'verified') return once(async () => {
-      const id = await token('user', true), look = await post('lookup', { idToken: id });
-      if (!(look.users && look.users[0] && look.users[0].emailVerified)) return info('O e-mail ainda não foi confirmado.');
-      user.verified = true; store.set('rodix-dpc-user', user); await token('user', true); goOn();
-    });
-    if (a === 'logout') { logout(); return paint(); }
-    if (a === 'delacc') return modal(`<h2>${E(T('Excluir conta'))}</h2><p>${E(T('Sua conta e todas as suas publicações serão apagadas. Não dá para desfazer.'))}</p><div class="row" style="gap:8px">${B('delacc-ok', 'Excluir conta', 'pri')}${B('close', 'Cancelar')}</div>`);
-    if (a === 'delacc-ok') { closeModal(); return once(deleteAccount); }
+    if (a === 'rules') return showRules();
+    if (a === 'account') { A.leave(); return A.open(); }
     if (a === 'form') return once(() => form(k));
     if (a === 'publish') return once(publish);
     if (a === 'fav') {
@@ -431,14 +420,14 @@ const DPC = (() => {
     if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/hist/' + p.id]: null }, await token('user')).catch(() => { }); await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null }, await token('user')); await load(); paint(); }); }
     if (a === 'block') { store.set('rodix-dpc-blocked', blocked().concat(p.uid)); paint(); return info('Você não verá mais os pacotes deste criador.'); }
     if (a === 'star') return once(async () => {
-      if (!user || !user.verified) return account(() => view(p.id));
+      if (!user || !user.verified || !user.nick) return A.require(() => view(p.id), true);
       const n = +b.dataset.n;
       try { await patch({ ['dp/rate/' + p.id + '/' + user.uid]: n, ['dp/pub/' + p.id + '/rsum']: inc(n), ['dp/pub/' + p.id + '/rn']: inc(1) }, await token('user')); }
       catch (e) { if (/denied|401/i.test(e.message)) return info('Você já avaliou este pacote.'); throw e; }
       p.rsum += n; p.rn++; const r = store.get('rodix-dpc-myrate', {}); r[p.id] = n; store.set('rodix-dpc-myrate', r); view(p.id);
     });
     if (a === 'report') {
-      if (!user || !user.verified) return account(() => view(p.id));
+      if (!user || !user.verified || !user.nick) return A.require(() => view(p.id), true);
       return modal(`<h2>${E(T('Denunciar'))}</h2><div class="stack" style="gap:6px">${['Conteúdo ofensivo', 'Usa material sem autorização', 'Arquivo com problema', 'Spam'].map(x => B('report-ok', x, '', `data-k="${E(p.id)}" data-n="${E(x)}"`)).join('')}${B('close', 'Cancelar')}</div>`);
     }
     if (a === 'report-ok') { closeModal(); return once(async () => {
@@ -447,5 +436,5 @@ const DPC = (() => {
       p.rep++; info('Denúncia enviada. Obrigado.');
     }); }
   }, true);
-  return { open, hub, form, banner, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
+  return { accountIcon: () => user && user.nick ? A.av(user.uid, 'big') : '', open, hub, form, banner, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
 })();

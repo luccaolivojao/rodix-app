@@ -1,6 +1,32 @@
 {
   "rules": {
     "dp": {
+      "users": {
+        "$uid": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === $uid && (newData.exists() || !newData.parent().parent().child('names/'+data.child('nick').val().toLowerCase()).exists())",
+          ".validate": "newData.hasChildren(['nick','av','at'])",
+          "nick": {
+            ".validate": "(!data.exists() || newData.val() === data.val()) && newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{3,20}$/) && !newData.val().toLowerCase().replace('0','o').replace('1','i').replace('3','e').replace('4','a').replace('5','s').replace('_','').matches(/(rodix|admin|moderad|suporte|support|oficial|official|equipe|staff|system|sistema)/) && !newData.val().toLowerCase().replace('0','o').replace('1','i').replace('3','e').replace('4','a').replace('5','s').replace('_','').matches(/(porra|caralho|buceta|boceta|xoxota|piroca|punheta|arrombad|putaria|nazi|hitler|estupr|pedofil|porn|xvideos|fuck|shit|nigg|viado|cuzao|vagabund|merda)/) && !newData.val().toLowerCase().replace('0','o').replace('1','i').replace('3','e').replace('4','a').replace('5','s').replace('_','').matches(/^(puta|puto|cu|mod|root|fdp)$/) && newData.parent().parent().parent().child('names/'+newData.val().toLowerCase()).val() === auth.uid"
+          },
+          "av": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 11"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() > 1600000000000 && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "names": {
+        "$key": {
+          ".read": true,
+          ".write": "auth != null && auth.token.email != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists() && !newData.parent().parent().child('users/'+auth.uid).exists()))",
+          ".validate": "newData.val() === auth.uid && newData.parent().parent().child('users/'+auth.uid+'/nick').val().toLowerCase() === $key"
+        }
+      },
       "fav": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
@@ -54,7 +80,7 @@
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 128"
           },
           "nick": {
-            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
+            ".validate": "newData.val() === root.child('dp/users/'+auth.uid+'/nick').val()"
           },
           "name": {
             ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40"

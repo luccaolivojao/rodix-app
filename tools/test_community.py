@@ -43,14 +43,15 @@ def fb(route):
             uid=b['email'].split('@')[0]
             if users.get(uid,{}).get('pw')!=b['password']: return out({'error':{'message':'INVALID_LOGIN_CREDENTIALS'}},400)
             return out({'localId':uid,'idToken':uid,'refreshToken':uid,'email':b['email']})
-        if op=='lookup': return out({'users':[{'emailVerified':users[b['idToken']]['ok']}]})
+        if op=='lookup': u=users[b['idToken']]; return out({'users':[{'emailVerified':u['ok'],'email':u['email'],'createdAt':str(int(time.time()*1000)-86400000)}]})
+        if op=='update': users[b['idToken']]['email']=b['email']; return out({'idToken':b['idToken'],'refreshToken':b['idToken'],'email':b['email']})
         if op=='delete': users.pop(b['idToken']); return out({})
         return out({})
     path=u.path.strip('/')[:-5].strip('/'); who=q.get('auth',[None])[0]
     if r.method=='GET': return out(get(path) if path else db)
     body=json.loads(r.post_data); before=copy.deepcopy(db)
     if any(k.split('/')[1] in ('dl','rate','report') and get(k) is not None for k in body): return out({'error':'Permission denied'},401)  # marca já existe
-    log.append({'uid':who,'verified':bool(users.get(who,{}).get('ok')),'data':before,'patch':body})
+    log.append({'uid':who,'email':users.get(who,{}).get('email'),'verified':bool(users.get(who,{}).get('ok')),'data':before,'patch':body})
     for k,v in {k:resolve(k,v) for k,v in body.items()}.items(): put(k,v)
     out(body)
 def quiet(pg):
@@ -71,14 +72,28 @@ with sync_playwright() as p:
     a.click('[data-dp="ed-draft"]'); a.wait_for_timeout(800)
     check('rascunho salvo sem ativar', a.evaluate("DP.list().length==1 && !DP.list()[0].on"))
     a.click('[data-dp="ed-publish"]'); a.wait_for_timeout(800)
-    check('pede login para publicar', a.locator('#dpc-email').count()==1)
-    a.fill('#dpc-email','ana@x.com'); a.fill('#dpc-pass','segredo1'); a.click('[data-dpc="signup"]'); a.wait_for_timeout(300)
-    check('exige aceitar as regras', 'ana' not in users); a.click('#modal [data-dpc="close"]')
-    a.check('#dpc-terms'); a.click('[data-dpc="signup"]'); a.wait_for_timeout(900); a.click('#modal [data-dpc="close"]')
-    a.click('[data-dpc="verified"]'); a.wait_for_timeout(500); check('sem confirmar e-mail não passa', a.locator('#dpc-pack').count()==0); a.click('#modal [data-dpc="close"]')
-    users['ana']['ok']=True; a.click('[data-dpc="verified"]'); a.wait_for_timeout(900)
+    check('pede login para publicar', a.locator('#dpa-email').count()==1 and a.locator('#dpa-pass2').count()==0); a.screenshot(path='/tmp/a_login.png')
+    a.click('#dp-root [data-dpa="signup"]'); a.wait_for_timeout(400); a.screenshot(path='/tmp/a_signup.png')
+    def conta(pg,nick,email,pw,pw2=None,terms=True):
+        pg.fill('#dpa-nick',nick); pg.fill('#dpa-email',email); pg.fill('#dpa-pass',pw); pg.fill('#dpa-pass2',pw2 or pw)
+        pg.set_checked('#dpa-terms',terms); pg.click('#dp-root .dpa-go'); pg.wait_for_timeout(1200)
+    def aviso(pg): return pg.inner_text('#dpa-msg')
+    conta(a,'Rodix_Oficial','ana@x.com','segredo1'); check('nome reservado', 'reservado' in aviso(a) and 'ana' not in users)
+    conta(a,'Ana','ana@x.com','segredo1','outra99'); check('confirmação de senha', 'não são iguais' in aviso(a) and 'ana' not in users)
+    conta(a,'Ana','ana@x.com','segredo1',terms=False); check('exige aceitar as regras', 'ana' not in users)
+    a.click('#dp-root [data-dpa="eye"][data-k="dpa-pass"]'); check('mostrar senha', a.get_attribute('#dpa-pass','type')=='text')
+    conta(a,'Ana','anna@x.com','segredo1')
+    check('nome reservado no servidor', get('dp/names/ana')=='anna' and get('dp/users/anna/nick')=='Ana' and 'email' not in get('dp/users/anna'))
+    check('tela de confirmação', 'anna@x.com' in a.inner_text('#dp-root')); a.screenshot(path='/tmp/a_verify.png')
+    a.click('[data-dpa="verified"]'); a.wait_for_timeout(600); check('sem confirmar e-mail não passa', 'Ainda não' in aviso(a))
+    a.click('[data-dpa="fix"]'); a.fill('#dpa-email','ana.certo@x.com'); a.click('#dp-root .dpa-go'); a.wait_for_timeout(900)
+    check('corrige o endereço sem trocar de conta', users['anna']['email']=='ana.certo@x.com' and 'ana.certo@x.com' in a.inner_text('#dp-root'))
+    users['anna']['ok']=True
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(1200)
+    check('confirma sozinho ao voltar ao jogo', 'E-mail confirmado' in a.inner_text('#dp-root') or 'E-MAIL CONFIRMADO' in a.inner_text('#dp-root')); a.screenshot(path='/tmp/a_ok.png')
+    a.click('[data-dpa="done"]'); a.wait_for_timeout(900)
     check('formulário de publicação', a.locator('#dpc-pack').count()==1)
-    a.fill('#dpc-nick','Ana'); a.fill('#dpc-name','Pacote da Ana'); a.fill('#dpc-desc','Clubes novos')
+    check('autor automático', a.locator('#dpc-nick').count()==0 and 'Ana' in a.inner_text('#dp-root')); a.fill('#dpc-name','Pacote da Ana'); a.fill('#dpc-desc','Clubes novos')
     a.click('[data-dpc="publish"]'); a.wait_for_timeout(500); check('exige autorização', not get('dp/pub')); a.click('#modal [data-dpc="close"]')
     a.check('#dpc-auth'); a.fill('#dpc-desc','veja www.site.com'); a.click('[data-dpc="publish"]'); a.wait_for_timeout(500); check('bloqueia link', not get('dp/pub')); a.click('#modal [data-dpc="close"]')
     a.fill('#dpc-desc','porra'); a.click('[data-dpc="publish"]'); a.wait_for_timeout(500); check('bloqueia palavrão', not get('dp/pub')); a.click('#modal [data-dpc="close"]')
@@ -101,8 +116,12 @@ with sync_playwright() as p:
     b.click('[data-dpc="apply"]'); b.wait_for_timeout(1200); b.click('#modal [data-dp="install-on"]'); b.wait_for_timeout(1200)
     check('aplicar ativa o pacote', b.evaluate("DP.list().some(p=>p.on)") and get('dp/pub/'+pid+'/dl')==1); quiet(b)
     b.evaluate("DPC.open()"); b.wait_for_timeout(900); b.click('[data-dpc="view"]')
-    b.click('[data-dpc="star"][data-n="4"]'); b.fill('#dpc-email','bia@x.com'); b.fill('#dpc-pass','segredo2'); b.check('#dpc-terms'); b.click('[data-dpc="signup"]'); b.wait_for_timeout(900); quiet(b)
-    users['bia']['ok']=True; b.click('[data-dpc="verified"]'); b.wait_for_timeout(900)
+    b.click('[data-dpc="star"][data-n="4"]'); b.wait_for_timeout(500); b.click('#dp-root [data-dpa="signup"]')
+    def conta2(pg,nick,email,pw):
+        pg.fill('#dpa-nick',nick); pg.fill('#dpa-email',email); pg.fill('#dpa-pass',pw); pg.fill('#dpa-pass2',pw); pg.check('#dpa-terms'); pg.click('#dp-root .dpa-go'); pg.wait_for_timeout(1200)
+    conta2(b,'ANA','bia@x.com','segredo2'); check('nome repetido com outra caixa', 'já está em uso' in b.inner_text('#dpa-msg') and 'bia' not in users)
+    conta2(b,'Bia10','bia@x.com','segredo2')
+    users['bia']['ok']=True; b.click('[data-dpa="verified"]'); b.wait_for_timeout(1200); b.click('[data-dpa="done"]'); b.wait_for_timeout(900)
     b.click('[data-dpc="star"][data-n="4"]'); b.wait_for_timeout(900)
     check('nota 4', get('dp/pub/'+pid+'/rsum')==4 and get('dp/pub/'+pid+'/rn')==1)
     b.click('[data-dpc="report"]'); b.click('#modal [data-dpc="report-ok"] >> nth=0'); b.wait_for_timeout(900); quiet(b)
@@ -140,9 +159,24 @@ with sync_playwright() as p:
     b.click('#dpc-list [data-dpc="fav"]'); b.wait_for_timeout(900)
     put('dp/pub/'+pid+'/rep',3); b.evaluate("DPC.open()"); b.wait_for_timeout(900)
     check('3 denúncias escondem', 'Pacote da Ana' not in b.inner_text('#dpc-list'))
+    # perfil público do criador, visto por outra pessoa
+    put('dp/pub/'+pid+'/rep',0); n.evaluate("DPC.open()"); n.wait_for_timeout(900); n.click('#dpc-list [data-dpa="profile"]'); n.wait_for_timeout(1500)
+    t=n.inner_text('#dp-root'); check('perfil público sem e-mail', 'Ana' in t and 'Pacote da Ana' in t and '@x.com' not in t and 'Excluir conta' not in t); n.screenshot(path='/tmp/a_public.png')
+    put('dp/pub/'+pid+'/rep',3)
+    # conta antiga sem nome: pede o nome ao entrar
+    users['velho']={'email':'velho@x.com','pw':'segredo3','ok':True}
+    o2=newpg(); o2.evaluate("DPC.open()"); o2.wait_for_timeout(900); o2.click('[data-dpc="account"]'); o2.fill('#dpa-email','velho@x.com'); o2.fill('#dpa-pass','errada1'); o2.click('#dp-root .dpa-go'); o2.wait_for_timeout(900)
+    check('erro amigável', o2.inner_text('#dpa-msg')=='E-mail ou senha incorretos.')
+    o2.fill('#dpa-pass','segredo3'); o2.uncheck('#dpa-remember'); o2.click('#dp-root .dpa-go'); o2.wait_for_timeout(1200)
+    check('conta antiga escolhe nome', o2.locator('#dpa-nick').count()==1); o2.screenshot(path='/tmp/a_nick.png')
+    check('não permanecer conectado', o2.evaluate("localStorage.getItem('rodix-dpc-user')") is None)
+    o2.fill('#dpa-nick','Veterano'); o2.click('#dp-root .dpa-go'); o2.wait_for_timeout(1500)
+    check('nome salvo na conta antiga', get('dp/users/velho/nick')=='Veterano' and get('dp/names/veterano')=='velho')
     # dona exclui a conta
-    a.evaluate("DPC.open()"); a.wait_for_timeout(900); a.click('[data-dpc="account"]'); a.click('[data-dpc="delacc"]'); a.click('#modal [data-dpc="delacc-ok"]'); a.wait_for_timeout(2000)
-    check('excluir conta apaga publicações', not get('dp/pub') and not get('dp/file') and not get('dp/hist') and 'ana' not in users)
+    a.evaluate("DPC.open()"); a.wait_for_timeout(900); a.click('[data-dpc="account"]'); a.wait_for_timeout(1500); t=a.inner_text('#dp-root'); check('meu perfil', 'Ana' in t and 'Pacote da Ana' in t and 'Excluir conta' in t); a.screenshot(path='/tmp/a_profile.png', full_page=True)
+    a.click('[data-dpa="avatar"] >> nth=0'); a.click('#modal [data-dpa="set-av"][data-k="7"]'); a.wait_for_timeout(600); check('troca avatar', get('dp/users/anna/av')==7)
+    a.click('[data-dpa="delete"]'); a.click('#modal [data-dpa="delete-ok"]'); a.wait_for_timeout(2000)
+    check('excluir conta apaga publicações', not get('dp/pub') and not get('dp/file') and not get('dp/hist') and 'anna' not in users and not get('dp/names/ana') and not get('dp/users/anna'))
     # offline
     c=br.new_context(viewport={'width':915,'height':412},locale='pt-BR'); c.route('**/*firebaseio.com/**',lambda r:r.abort()); o=c.new_page(); o.on('pageerror',lambda e:errs.append(str(e))); o.goto(URL); o.wait_for_timeout(5000); quiet(o)
     o.click('#dp-banner [data-dpc="open"]'); o.wait_for_timeout(900); check('sem internet avisa e não quebra', 'Sem conexão' in o.inner_text('#dp-root'))
@@ -150,7 +184,7 @@ with sync_playwright() as p:
 json.dump(log,open('/tmp/patches.json','w'))
 js=r"""const T=require(process.cwd()+'/node_modules/targaryen'),rules=require(process.cwd()+'/firebase/database.rules.json'),log=require('/tmp/patches.json');let bad=0;
 for(const x of log){for(const k in x.patch){const v=x.patch[k];if(v&&v['.sv']&&v['.sv'].increment!==undefined){let d=x.data;for(const q of k.split('/'))d=d&&d[q];x.patch[k]=(d||0)+v['.sv'].increment}}
-const auth=x.uid?{uid:x.uid,token:{email_verified:x.verified}}:null;const r=T.database(rules,x.data,Date.now()).as(auth).update('/',x.patch);
+const auth=x.uid?{uid:x.uid,token:x.email?{email:x.email,email_verified:x.verified}:{}}:null;const r=T.database(rules,x.data,Date.now()).as(auth).update('/',x.patch);
 if(!r.allowed){bad++;console.log('recusado',x.uid,Object.keys(x.patch),r.info.slice(-1500))}}console.log(log.length,bad)"""
 r=subprocess.run(['node','-e',js],capture_output=True,text=True); n=r.stdout.strip().split('\n')[-1] if r.stdout.strip() else ''
 check('escritas do app aceitas pelas regras reais', n.endswith(' 0'), n if n.endswith(' 0') else r.stdout[-3000:]+r.stderr[-1500:])

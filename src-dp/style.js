@@ -96,7 +96,7 @@ const DPS = (() => {
     const h = hue === undefined ? hash(name) % 360 : hue, ini = String(name).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
     return `<span class="dpx-art" style="background:linear-gradient(135deg,hsl(${h} 58% 38%),hsl(${(h + 48) % 360} 62% 17%))"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.2"><path d="M80 0V90M0 22H24V68H0M160 22H136V68H160"/><circle cx="80" cy="45" r="21"/></svg><span translate="no">${E(ini)}</span></span>`;
   }
-  const acc = () => `<button type="button" class="dpx-ic" data-dpc="account" aria-label="${E(T('Minha conta'))}">${ico('crown', 20)}</button>`;
+  const acc = () => `<button type="button" class="dpx-ic" data-dpc="account" aria-label="${E(T('Minha conta'))}">${(typeof DPC === 'object' && DPC.accountIcon()) || ico('crown', 20)}</button>`;
   /* active: aba marcada (home, explore, mine, create); null = tela interna, sem abas */
   function shell(active, title, back, body) {
     const r = $('#dp-root');

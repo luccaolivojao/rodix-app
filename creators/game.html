@@ -1878,7 +1878,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=315;
+const RX_BUILD=316;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -12259,7 +12259,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 315. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 316. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -14521,6 +14521,86 @@ const DPT = {
 'E-mail reenviado. Confira também a pasta de spam.':['Email sent again. Check your spam folder too.','Correo reenviado. Revisa también la carpeta de spam.','E-mail renvoyé. Vérifiez aussi vos spams.','E-Mail erneut gesendet. Prüfe auch den Spam-Ordner.','E-posta tekrar gönderildi. Spam klasörüne de bak.'],
 'Se existir uma conta, o e-mail para trocar a senha foi enviado. Confira também a pasta de spam.':['If an account exists, a password email was sent. Check your spam folder too.','Si existe la cuenta, enviamos el correo. Revisa también la carpeta de spam.','Si le compte existe, l\'e-mail a été envoyé. Vérifiez aussi vos spams.','Falls ein Konto existiert, wurde die E-Mail gesendet. Prüfe auch den Spam-Ordner.','Hesap varsa şifre e-postası gönderildi. Spam klasörüne de bak.'],
 'Confirme seu e-mail: abra o link que enviamos (veja também o spam) e toque em Já confirmei.':['Confirm your email: open the link we sent, then tap I\'ve confirmed. Check your spam folder too.','Confirma tu correo: abre el enlace y toca Ya confirmé. Revisa también la carpeta de spam.','Confirmez votre e-mail : ouvrez le lien puis touchez J\'ai confirmé. Vérifiez aussi vos spams.','Bestätige deine E-Mail: Link öffnen, dann auf Bestätigt tippen. Prüfe auch den Spam-Ordner.','E-postanı doğrula: bağlantıyı aç, sonra Doğruladım\'a dokun. Spam klasörüne de bak.'],
+'Seu time, sua comunidade':['Your team, your community','Tu equipo, tu comunidad','Votre équipe, votre communauté','Dein Team, deine Community','Senin takımın, senin topluluğun'],
+'Publique DataPacks, avalie e guarde seus favoritos.':['Publish DataPacks, rate them and keep your favorites.','Publica DataPacks, valora y guarda tus favoritos.','Publiez des DataPacks, notez et gardez vos favoris.','Veröffentliche DataPacks, bewerte und speichere Favoriten.','DataPack yayınla, puan ver, favorilerini sakla.'],
+'✓ Nome disponível':['✓ Name available','✓ Nombre disponible','✓ Nom disponible','✓ Name verfügbar','✓ Ad uygun'],
+'Esse nome já está em uso.':['This name is already taken.','Ese nombre ya está en uso.','Ce nom est déjà pris.','Dieser Name ist schon vergeben.','Bu ad kullanılıyor.'],
+'Aparece para todos nos seus pacotes.':['Everyone sees it on your packs.','Todos lo verán en tus paquetes.','Visible par tous sur vos packs.','Alle sehen ihn bei deinen Paketen.','Paketlerinde herkes görür.'],
+'Meu perfil':['My profile','Mi perfil','Mon profil','Mein Profil','Profilim'],
+'Perfil do jogador':['Player profile','Perfil del jugador','Profil du joueur','Spielerprofil','Oyuncu profili'],
+'Mostrar senha':['Show password','Mostrar contraseña','Afficher le mot de passe','Passwort anzeigen','Şifreyi göster'],
+'Bem-vindo de volta!':['Welcome back!','¡Bienvenido de nuevo!','Content de vous revoir !','Willkommen zurück!','Tekrar hoş geldin!'],
+'Crie seu jogador':['Create your player','Crea tu jugador','Créez votre joueur','Erstelle deinen Spieler','Oyuncunu oluştur'],
+'Esqueceu a senha?':['Forgot your password?','¿Olvidaste la contraseña?','Mot de passe oublié ?','Passwort vergessen?','Şifreni mi unuttun?'],
+'Mandamos um link para você criar outra.':['We will send a link to create a new one.','Te enviaremos un enlace para crear otra.','Nous envoyons un lien pour en créer un autre.','Wir senden dir einen Link für ein neues.','Yenisi için bir bağlantı göndeririz.'],
+'Como quer ser chamado?':['What should we call you?','¿Cómo quieres llamarte?','Comment voulez-vous être appelé ?','Wie möchtest du heißen?','Sana ne diyelim?'],
+'Escolha com calma: o nome não pode ser trocado depois.':['Choose carefully: the name cannot be changed later.','Elige con calma: no se puede cambiar después.','Choisissez bien : le nom ne change plus.','Wähle in Ruhe: Der Name bleibt.','Dikkatli seç: ad sonradan değişmez.'],
+'Olhe seu e-mail':['Check your email','Revisa tu correo','Consultez vos e-mails','Sieh in deine E-Mails','E-postana bak'],
+'Enviamos um link para':['We sent a link to','Enviamos un enlace a','Nous avons envoyé un lien à','Wir haben einen Link gesendet an','Bağlantı gönderdik:'],
+'Abra o e-mail':['Open the email','Abre el correo','Ouvrez l\'e-mail','E-Mail öffnen','E-postayı aç'],
+'Toque no link':['Tap the link','Toca el enlace','Touchez le lien','Link antippen','Bağlantıya dokun'],
+'Volte ao jogo':['Return to the game','Vuelve al juego','Revenez au jeu','Zurück ins Spiel','Oyuna dön'],
+'Não achou? Veja a pasta de spam.':['Not there? Check the spam folder.','¿No está? Mira en spam.','Introuvable ? Vérifiez les spams.','Nicht da? Sieh im Spam nach.','Yok mu? Spam klasörüne bak.'],
+'Já confirmei meu e-mail':['I have confirmed my email','Ya confirmé mi correo','J\'ai confirmé mon e-mail','E-Mail ist bestätigt','E-postamı onayladım'],
+'Qual é o e-mail certo?':['What is the correct email?','¿Cuál es el correo correcto?','Quel est le bon e-mail ?','Wie lautet die richtige E-Mail?','Doğru e-posta ne?'],
+'E-mail confirmado!':['Email confirmed!','¡Correo confirmado!','E-mail confirmé !','E-Mail bestätigt!','E-posta onaylandı!'],
+'Sua conta está pronta,':['Your account is ready,','Tu cuenta está lista,','Votre compte est prêt,','Dein Konto ist bereit,','Hesabın hazır,'],
+'Continuar':['Continue','Continuar','Continuer','Weiter','Devam'],
+'Olá':['Hello','Hola','Bonjour','Hallo','Merhaba'],
+'Jogador':['Player','Jugador','Joueur','Spieler','Oyuncu'],
+'Na comunidade desde':['In the community since','En la comunidad desde','Dans la communauté depuis','In der Community seit','Topluluğa katılım'],
+'Trocar avatar':['Change avatar','Cambiar avatar','Changer d\'avatar','Avatar ändern','Avatarı değiştir'],
+'Confirme seu e-mail para publicar e avaliar.':['Confirm your email to publish and rate.','Confirma tu correo para publicar y valorar.','Confirmez votre e-mail pour publier et noter.','Bestätige deine E-Mail zum Veröffentlichen und Bewerten.','Yayınlamak ve puanlamak için e-postanı onayla.'],
+'Falta escolher seu nome de jogador.':['You still need to choose your player name.','Falta elegir tu nombre de jugador.','Il reste à choisir votre nom de joueur.','Wähle noch deinen Spielernamen.','Oyuncu adını seçmen gerekiyor.'],
+'Publicações':['Publications','Publicaciones','Publications','Veröffentlichungen','Yayınlar'],
+'Nenhuma publicação ainda.':['No publications yet.','Aún no hay publicaciones.','Aucune publication.','Noch keine Veröffentlichungen.','Henüz yayın yok.'],
+'Configurações da conta':['Account settings','Ajustes de la cuenta','Paramètres du compte','Kontoeinstellungen','Hesap ayarları'],
+'E-mail (só você vê):':['Email (only you see it):','Correo (solo tú lo ves):','E-mail (visible par vous seul) :','E-Mail (nur für dich):','E-posta (yalnızca sen görürsün):'],
+'Escolha seu avatar':['Choose your avatar','Elige tu avatar','Choisissez votre avatar','Wähle deinen Avatar','Avatarını seç'],
+'Ainda não recebemos a confirmação. Abra o link do e-mail e tente de novo.':['We have not received the confirmation yet. Open the link and try again.','Aún no llegó la confirmación. Abre el enlace e inténtalo de nuevo.','Pas encore de confirmation. Ouvrez le lien et réessayez.','Noch keine Bestätigung. Öffne den Link und versuche es erneut.','Onay henüz gelmedi. Bağlantıyı açıp tekrar dene.'],
+'Se você já abriu o link, entre com o novo e-mail.':['If you already opened the link, sign in with the new email.','Si ya abriste el enlace, entra con el correo nuevo.','Si vous avez ouvert le lien, connectez-vous avec le nouvel e-mail.','Wenn du den Link geöffnet hast, melde dich mit der neuen E-Mail an.','Bağlantıyı açtıysan yeni e-postayla giriş yap.'],
+'Esse e-mail não parece certo.':['That email does not look right.','Ese correo no parece correcto.','Cet e-mail semble incorrect.','Diese E-Mail sieht nicht richtig aus.','Bu e-posta doğru görünmüyor.'],
+'Digite sua senha.':['Enter your password.','Escribe tu contraseña.','Saisissez votre mot de passe.','Gib dein Passwort ein.','Şifreni yaz.'],
+'A senha precisa ter pelo menos 6 caracteres.':['The password needs at least 6 characters.','La contraseña necesita 6 caracteres o más.','Le mot de passe doit avoir au moins 6 caractères.','Das Passwort braucht mindestens 6 Zeichen.','Şifre en az 6 karakter olmalı.'],
+'As senhas não são iguais.':['The passwords do not match.','Las contraseñas no coinciden.','Les mots de passe diffèrent.','Die Passwörter stimmen nicht überein.','Şifreler aynı değil.'],
+'Se existir uma conta com esse e-mail, o link já foi enviado. Veja também o spam.':['If there is an account with this email, the link was sent. Check spam too.','Si hay una cuenta con ese correo, el enlace ya fue enviado. Mira también en spam.','Si un compte existe, le lien a été envoyé. Vérifiez aussi les spams.','Falls ein Konto existiert, wurde der Link gesendet. Prüfe auch Spam.','Bu e-postayla hesap varsa bağlantı gönderildi. Spam\'e de bak.'],
+'Link enviado para o novo endereço.':['Link sent to the new address.','Enlace enviado a la nueva dirección.','Lien envoyé à la nouvelle adresse.','Link an die neue Adresse gesendet.','Bağlantı yeni adrese gönderildi.'],
+'Enviamos para o seu e-mail um link para trocar a senha. Veja também o spam.':['We emailed you a link to change the password. Check spam too.','Te enviamos un enlace para cambiar la contraseña. Mira también en spam.','Un lien pour changer le mot de passe a été envoyé. Vérifiez aussi les spams.','Wir haben dir einen Link zum Ändern gesendet. Prüfe auch Spam.','Şifre değiştirme bağlantısı gönderdik. Spam\'e de bak.'],
+'Continuar como visitante':['Continue as guest','Continuar como invitado','Continuer en invité','Als Gast fortfahren','Misafir olarak devam et'],
+'Esqueci minha senha':['I forgot my password','Olvidé mi contraseña','Mot de passe oublié','Passwort vergessen','Şifremi unuttum'],
+'Ler as regras':['Read the rules','Leer las reglas','Lire les règles','Regeln lesen','Kuralları oku'],
+'Já tenho conta':['I already have an account','Ya tengo cuenta','J\'ai déjà un compte','Ich habe schon ein Konto','Zaten hesabım var'],
+'Voltar para Entrar':['Back to sign in','Volver a Entrar','Retour à la connexion','Zurück zur Anmeldung','Girişe dön'],
+'Agora não':['Not now','Ahora no','Pas maintenant','Nicht jetzt','Şimdi değil'],
+'Corrigir endereço':['Fix the address','Corregir dirección','Corriger l\'adresse','Adresse korrigieren','Adresi düzelt'],
+'Confirmar depois':['Confirm later','Confirmar después','Confirmer plus tard','Später bestätigen','Sonra onayla'],
+'Confirmar e-mail':['Confirm email','Confirmar correo','Confirmer l\'e-mail','E-Mail bestätigen','E-postayı onayla'],
+'Escolher nome':['Choose name','Elegir nombre','Choisir un nom','Namen wählen','Ad seç'],
+'Trocar senha':['Change password','Cambiar contraseña','Changer le mot de passe','Passwort ändern','Şifre değiştir'],
+'Enviar link':['Send link','Enviar enlace','Envoyer le lien','Link senden','Bağlantı gönder'],
+'Salvar nome':['Save name','Guardar nombre','Enregistrer le nom','Namen speichern','Adı kaydet'],
+'Nome de usuário':['Username','Nombre de usuario','Nom d\'utilisateur','Benutzername','Kullanıcı adı'],
+'Repita a senha':['Repeat password','Repite la contraseña','Répétez le mot de passe','Passwort wiederholen','Şifre tekrar'],
+'Novo e-mail':['New email','Nuevo correo','Nouvel e-mail','Neue E-Mail','Yeni e-posta'],
+'Permanecer conectado':['Stay signed in','Seguir conectado','Rester connecté','Angemeldet bleiben','Oturumu açık tut'],
+'Aceito as regras e a privacidade da comunidade.':['I accept the community rules and privacy.','Acepto las reglas y la privacidad.','J\'accepte les règles et la confidentialité.','Ich akzeptiere Regeln und Datenschutz.','Kuralları ve gizliliği kabul ediyorum.'],
+'DataPacks publicados':['published DataPacks','DataPacks publicados','DataPacks publiés','veröffentlichte DataPacks','yayınlanan DataPack'],
+'downloads recebidos':['downloads received','descargas recibidas','téléchargements reçus','erhaltene Downloads','alınan indirme'],
+'Recuperar senha':['Recover password','Recuperar contraseña','Récupérer le mot de passe','Passwort zurücksetzen','Şifre kurtarma'],
+'Seu nome de jogador':['Your player name','Tu nombre de jugador','Votre nom de joueur','Dein Spielername','Oyuncu adın'],
+'Confirme seu e-mail':['Confirm your email','Confirma tu correo','Confirmez votre e-mail','Bestätige deine E-Mail','E-postanı onayla'],
+'Corrigir e-mail':['Fix email','Corregir correo','Corriger l\'e-mail','E-Mail korrigieren','E-postayı düzelt'],
+'Tudo certo':['All set','Todo listo','C\'est prêt','Alles klar','Hazır'],
+'Use de 3 a 20 letras, números ou _ (sem espaços).':['Use 3 to 20 letters, numbers or _ (no spaces).','Usa de 3 a 20 letras, números o _ (sin espacios).','De 3 à 20 lettres, chiffres ou _ (sans espaces).','3 bis 20 Buchstaben, Zahlen oder _ (ohne Leerzeichen).','3-20 harf, rakam veya _ (boşluksuz).'],
+'Esse nome é reservado. Escolha outro.':['This name is reserved. Choose another.','Ese nombre está reservado. Elige otro.','Ce nom est réservé. Choisissez-en un autre.','Dieser Name ist reserviert. Wähle einen anderen.','Bu ad ayrılmış. Başka seç.'],
+'Esse nome não é permitido.':['This name is not allowed.','Ese nombre no está permitido.','Ce nom n\'est pas autorisé.','Dieser Name ist nicht erlaubt.','Bu ada izin verilmiyor.'],
+'Muitas tentativas. Espere um pouco e tente de novo.':['Too many attempts. Wait a little and try again.','Demasiados intentos. Espera un poco.','Trop de tentatives. Patientez un peu.','Zu viele Versuche. Warte kurz.','Çok fazla deneme. Biraz bekle.'],
+'Esta conta foi desativada.':['This account was disabled.','Esta cuenta fue desactivada.','Ce compte a été désactivé.','Dieses Konto wurde deaktiviert.','Bu hesap devre dışı.'],
+'Por segurança, saia da conta, entre de novo e repita.':['For safety, sign out, sign in again and repeat.','Por seguridad, sal, entra de nuevo y repite.','Par sécurité, reconnectez-vous puis recommencez.','Zur Sicherheit: ab- und wieder anmelden.','Güvenlik için çıkıp tekrar giriş yap.'],
+'Sem internet. Confira sua conexão e tente de novo.':['No internet. Check your connection and try again.','Sin internet. Revisa tu conexión.','Pas d\'internet. Vérifiez la connexion.','Kein Internet. Prüfe die Verbindung.','İnternet yok. Bağlantını kontrol et.'],
+'Não deu certo agora. Tente de novo em instantes.':['That did not work. Try again shortly.','No funcionó. Inténtalo en un momento.','Échec. Réessayez dans un instant.','Das ging nicht. Versuche es gleich noch einmal.','Olmadı. Birazdan tekrar dene.'],
+'Não foi possível guardar esse nome agora. Tente outro ou volte mais tarde.':['We could not save this name now. Try another or come back later.','No se pudo guardar el nombre. Prueba otro o vuelve luego.','Impossible d\'enregistrer ce nom. Essayez-en un autre.','Name konnte nicht gespeichert werden. Versuche einen anderen.','Ad kaydedilemedi. Başka dene ya da sonra gel.'],
+'média das avaliações':['average rating','valoración media','note moyenne','Ø-Bewertung','ortalama puan'],
 };
 const DPL = ['en', 'es', 'fr', 'de', 'tr'];
 const T = s => { const i = DPL.indexOf(typeof LANG === 'string' ? LANG : 'pt'); return i < 0 || !DPT[s] ? s : DPT[s][i]; };
@@ -14847,7 +14927,7 @@ const DPS = (() => {
     const h = hue === undefined ? hash(name) % 360 : hue, ini = String(name).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
     return `<span class="dpx-art" style="background:linear-gradient(135deg,hsl(${h} 58% 38%),hsl(${(h + 48) % 360} 62% 17%))"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.2"><path d="M80 0V90M0 22H24V68H0M160 22H136V68H160"/><circle cx="80" cy="45" r="21"/></svg><span translate="no">${E(ini)}</span></span>`;
   }
-  const acc = () => `<button type="button" class="dpx-ic" data-dpc="account" aria-label="${E(T('Minha conta'))}">${ico('crown', 20)}</button>`;
+  const acc = () => `<button type="button" class="dpx-ic" data-dpc="account" aria-label="${E(T('Minha conta'))}">${(typeof DPC === 'object' && DPC.accountIcon()) || ico('crown', 20)}</button>`;
   /* active: aba marcada (home, explore, mine, create); null = tela interna, sem abas */
   function shell(active, title, back, body) {
     const r = $('#dp-root');
@@ -15041,6 +15121,360 @@ const DPUI = (() => {
   document.addEventListener('change', async e => { const f = e.target; if (f.id !== 'dp-file') return; const x = f.files[0]; f.value = ''; if (!x) return; if (x.size > DPZ.LIM.zip) return toast(T('Arquivo grande demais.')); importBuf(await x.arrayBuffer()); });
   return { open, importBuf, exportPack, sharePack, edit: async pk => { await DP.ready; show('s-dp'); await edit(pk); }, mine: async () => { await DP.ready; show('s-dp'); mine(); } };
 })();
+/* ---------- CONTA E PERFIL: entrar, criar conta, confirmar e-mail, perfil público ---------- */
+const DPA_MAKE = ctx => {
+  const E = v => esc(v), S = ctx.store;
+  const css = `
+.dpa{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:stretch;max-width:860px;margin:0 auto;animation:dpa-in .28s ease-out}
+.dpa.one{grid-template-columns:1fr;max-width:520px}
+.dpa.one.wide{max-width:700px}
+.dpa-two{align-items:start}
+@keyframes dpa-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes dpa-float{50%{transform:translateY(-6px)}}
+@keyframes dpa-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes dpa-spin{to{transform:rotate(360deg)}}
+.dpa-side{border-radius:22px;border:1px solid var(--line2);background:radial-gradient(120% 90% at 20% 0%,#1f7a45 0%,#0f3a24 55%,#0a1f14 100%);padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;color:#fff;position:relative;overflow:hidden}
+.dpa-side>svg.f{position:absolute;inset:0;width:100%;height:100%;opacity:.13}
+.dpa-side>*:not(svg.f){position:relative}
+.dpa-side h3{margin:0;font:900 30px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase}
+.dpa-side p{margin:0;font-size:13.5px;color:#d7eade}
+.dpa-ball{width:78px;height:78px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;animation:dpa-float 3.2s ease-in-out infinite}
+.dpa-box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dpa-box h3{margin:0;font:900 26px/1.05 'Big Shoulders Display',sans-serif;text-transform:uppercase}
+.dpa-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dpa-f>span{font-size:12px;font-weight:700;color:var(--mut)}
+.dpa-in{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1.5px solid var(--line2);border-radius:14px;padding:0 6px 0 12px;min-height:48px;color:var(--mut);transition:border-color .2s}
+.dpa-in:focus-within{border-color:var(--acc);color:var(--acc)}
+#dp-root .dpa-in input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--fg);font:600 16px 'Hanken Grotesk',sans-serif;padding:10px 0}
+.dpa-eye{border:0;background:none;color:var(--mut);width:40px;height:40px;cursor:pointer;display:grid;place-items:center;flex:none}
+.dpa-hint{font-size:12px;color:var(--mut);min-height:15px}
+.dpa-hint.ok{color:var(--good)}.dpa-hint.no{color:var(--bad)}
+.dpa-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dpa-chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);cursor:pointer}
+.dpa-chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.dpa-go{border:0;border-radius:14px;background:var(--acc);color:var(--acc-ink);font:900 19px 'Big Shoulders Display',sans-serif;text-transform:uppercase;letter-spacing:.03em;min-height:50px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s}
+.dpa-go:active{transform:scale(.98)}
+.dpa-go[disabled]{opacity:.65}
+.dpa-go[disabled]::after{content:'';width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:dpa-spin .7s linear infinite}
+.dpa-alt{border:1.5px solid var(--line2);border-radius:14px;background:transparent;color:var(--fg);font:700 14px 'Hanken Grotesk',sans-serif;min-height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.dpa-alt[disabled]{opacity:.5}
+.dpa-link{border:0;background:none;color:var(--acc);font:700 13.5px 'Hanken Grotesk',sans-serif;cursor:pointer;padding:6px 0}
+.dpa-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dpa-msg{border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;background:rgba(240,98,98,.14);border:1px solid var(--bad)}
+.dpa-msg.ok{background:rgba(76,195,138,.14);border-color:var(--good)}
+.dpa-msg:empty{display:none}
+.dpa-center{align-items:center;text-align:center}
+.dpa-mail{width:84px;height:84px;border-radius:26px;background:var(--panel2);color:var(--acc);display:grid;place-items:center;animation:dpa-float 3s ease-in-out infinite}
+.dpa-ok{width:96px;height:96px;border-radius:50%;background:var(--good);color:#06210f;display:grid;place-items:center;animation:dpa-pop .5s ease-out}
+.dpa-steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.dpa-steps i{font-style:normal;background:var(--panel2);border-radius:999px;padding:6px 12px}
+.dpa-av{display:inline-block;border-radius:50%;overflow:hidden;flex:none;width:22px;height:22px;vertical-align:middle}
+.dpa-av svg{display:block;width:100%;height:100%}
+.dpa-av.big{width:34px;height:34px}
+.dpx-w>.dpx-by,.dpx-by{display:inline-flex;align-items:center;gap:7px;border:0;background:none;color:var(--mut);font:700 13px 'Hanken Grotesk',sans-serif;cursor:pointer;padding:6px 0;min-width:0;max-width:100%}
+.dpx-w>.dpx-card{border-bottom:0;border-radius:18px 18px 0 0}
+.dpx-w>.dpx-card+.dpx-by{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;padding:0 12px 10px;justify-content:flex-start}
+.dpx-by b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpx-hero .dpx-by{color:#fff;padding:0}
+.dpa-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:22px;padding:18px;background:radial-gradient(120% 140% at 0% 0%,#1f7a45,#0d2a1b 70%);color:#fff;animation:dpa-in .28s ease-out}
+.dpa-head .dpa-av{width:84px;height:84px;border:3px solid var(--acc)}
+.dpa-head h3{margin:0;font:900 34px/1 'Big Shoulders Display',sans-serif}
+.dpa-head small{display:block;color:#cfe6d8;margin-top:4px}
+.dpa-pick{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:10px 0}
+.dpa-pick button{border:3px solid transparent;border-radius:50%;background:none;padding:0;cursor:pointer;aspect-ratio:1}
+.dpa-pick button[aria-pressed=true]{border-color:var(--acc)}
+.dpa-pick .dpa-av{width:100%;height:100%}
+.dpa-set{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:760px),(max-width:860px) and (orientation:portrait){.dpa{grid-template-columns:1fr}.dpa-side{display:none}.dpa-two:not(.dpa-keep){grid-template-columns:1fr}.dpa-pick{grid-template-columns:repeat(4,1fr)}}
+@media (max-height:500px){.dpa-box{padding:12px 14px;gap:7px}.dpa-box[data-act=login]>h3,.dpa-box[data-act=signup]>h3{display:none}.dpa-mail{width:54px;height:54px;border-radius:18px}.dpa-mail svg{width:30px;height:30px}.dpa-ok{width:70px;height:70px}.dpa-in{min-height:42px}.dpa-go{min-height:44px}.dpa-side h3{font-size:25px}.dpa-ball{width:62px;height:62px}.dpa-head{padding:12px}.dpa-head .dpa-av{width:60px;height:60px}}
+@media (prefers-reduced-motion:reduce){.dpa,.dpa-ball,.dpa-mail,.dpa-ok,.dpa-head{animation:none}}
+`;
+  document.head.insertAdjacentHTML('beforeend', '<style id="dpa-css">' + css + '</style>');
+
+  /* ---- ícones e avatares (desenhos próprios) ---- */
+  const P = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.500-4 5-5 8-5s6.500 1 8 5"/>',
+    eye: '<path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    off: '<path d="M3 3l18 18M10 6c.600-.200 1.300-.300 2-.300 6.500 0 10 6.300 10 6.300s-1 1.900-3 3.600M7 7.600C3.800 9.300 2 12 2 12s3.500 6.500 10 6.500c1.600 0 3-.400 4.200-1"/>',
+    check: '<path d="m5 13 4 4L19 7"/>'
+  };
+  const icon = (n, s) => `<svg width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+  const ART = [
+    '<circle cx="24" cy="24" r="12"/><path d="m24 18 6 4-2 7h-8l-2-7z" fill="#111"/>',
+    '<path d="M14 13h9l3 9 10 5c2 1 2 6-1 6H14z"/><path d="M17 37v2M25 37v2M32 37v2" stroke="#fff" stroke-width="3"/>',
+    '<path d="M16 38V24l-4-6c-1-3 2-4 4-2l3 4V12c0-3 4-3 4 0v-2c0-3 4-3 4 0v2c0-3 4-3 4 0v4c0-3 4-3 4 0v14l-3 8z"/>',
+    '<path d="M15 12h18v8c0 6-4 9-7 10v5h6v3H16v-3h6v-5c-3-1-7-4-7-10z"/><path d="M15 15h-4c0 6 2 8 5 8M33 15h4c0 6-2 8-5 8" stroke="#fff" stroke-width="2.500" fill="none"/>',
+    '<circle cx="21" cy="28" r="10"/><path d="M21 18h18v7h-9z"/><circle cx="21" cy="28" r="3.500" fill="#111"/>',
+    '<path d="m18 11-9 6 4 7 4-2v16h14V22l4 2 4-7-9-6c-2 4-10 4-12 0z"/>',
+    '<path d="M9 36V14h30v22" fill="none" stroke="#fff" stroke-width="3"/><path d="M17 14v18M24 14v18M31 14v18M9 22h30M9 29h30" stroke="#fff" stroke-width="1.400"/>',
+    '<path d="M14 9v30M14 11h22l-6 7 6 7H14" stroke="#fff" stroke-width="2.500"/>',
+    '<path d="m24 9 4.500 10 11 1-8.500 7.500 2.500 11L24 33l-9.500 5.500 2.500-11L8.500 20l11-1z"/>',
+    '<path d="M27 8 13 27h9l-2 13 15-20h-9z"/>',
+    '<path d="m10 17 8 8 6-13 6 13 8-8-3 19H13z"/>',
+    '<path d="M24 9 37 14v10c0 8-6 13-13 16-7-3-13-8-13-16V14z"/><path d="m24 17 2 5h5l-4 3 1.500 6-4.500-3-4.500 3 1.500-6-4-3h5z" fill="#111"/>'
+  ];
+  const HUES = [145, 210, 0, 42, 275, 190, 100, 330, 25, 230, 310, 165];
+  const avatar = i => { const n = Number.isInteger(i) && i >= 0 && i < 12 ? i : 0; return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="hsl(${HUES[n]} 55% 34%)"/><g fill="#fff">${ART[n]}</g></svg>`; };
+
+  /* ---- nome de jogador: as mesmas regras do servidor ---- */
+  const norm = v => String(v).toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/_/g, '');
+  function nickError(n) {
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(n)) return 'Use de 3 a 20 letras, números ou _ (sem espaços).';
+    const x = norm(n);
+    if (/(rodix|admin|moderad|suporte|support|oficial|official|equipe|staff|system|sistema)/.test(x)) return 'Esse nome é reservado. Escolha outro.';
+    if (/(porra|caralho|buceta|boceta|xoxota|piroca|punheta|arrombad|putaria|nazi|hitler|estupr|pedofil|porn|xvideos|fuck|shit|nigg|viado|cuzao|vagabund|merda)/.test(x) || /^(puta|puto|cu|mod|root|fdp)$/.test(x)) return 'Esse nome não é permitido.';
+    return null;
+  }
+  const ERR = [['EMAIL_EXISTS', 'Este e-mail já tem conta. Toque em Entrar.'], ['INVALID_LOGIN', 'E-mail ou senha incorretos.'], ['INVALID_PASSWORD', 'E-mail ou senha incorretos.'], ['EMAIL_NOT_FOUND', 'E-mail ou senha incorretos.'],
+    ['INVALID_EMAIL', 'Esse e-mail não parece certo.'], ['WEAK_PASSWORD', 'A senha precisa ter pelo menos 6 caracteres.'], ['TOO_MANY', 'Muitas tentativas. Espere um pouco e tente de novo.'], ['USER_DISABLED', 'Esta conta foi desativada.'],
+    ['CREDENTIAL_TOO_OLD', 'Por segurança, saia da conta, entre de novo e repita.'], ['TOKEN_EXPIRED', 'Por segurança, saia da conta, entre de novo e repita.'], ['OFFLINE', 'Sem internet. Confira sua conexão e tente de novo.']];
+  const friendly = e => { const m = String((e && e.message) || e), x = ERR.find(q => m.includes(q[0])); return x ? x[1] : 'Não deu certo agora. Tente de novo em instantes.'; };
+  const mailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+  /* ---- perfis públicos (nome, avatar e data; nunca o e-mail) ---- */
+  const cache = S.get('rodix-dpa-prof', {}), fetched = {};
+  const keep = (uid, p) => { cache[uid] = { nick: p.nick, av: p.av, at: p.at }; S.set('rodix-dpa-prof', cache); };
+  const av = (uid, cls) => `<span class="dpa-av ${cls || ''}" data-av="${E(uid)}">${avatar((cache[uid] || {}).av)}</span>`;
+  const nickOf = (uid, fallback) => (cache[uid] || {}).nick || fallback || '';
+  const by = p => `<button type="button" class="dpx-by" data-dpa="profile" data-k="${E(p.uid)}">${av(p.uid)}<b translate="no" data-nick="${E(p.uid)}">${E(nickOf(p.uid, p.nick))}</b></button>`;
+  function paintProfiles(uid) {
+    const p = cache[uid]; if (!p) return;
+    document.querySelectorAll('#dp-root [data-av]').forEach(el => { if (el.dataset.av === uid) el.innerHTML = avatar(p.av); });
+    document.querySelectorAll('#dp-root [data-nick]').forEach(el => { if (el.dataset.nick === uid) el.textContent = p.nick; });
+  }
+  async function profile(uid) {
+    if (!fetched[uid]) fetched[uid] = ctx.get('dp/users/' + encodeURIComponent(uid)).then(p => { if (p && /^[A-Za-z0-9_]{3,20}$/.test(p.nick)) keep(uid, p); else { delete cache[uid]; delete fetched[uid]; } }).catch(() => { delete fetched[uid]; });
+    await fetched[uid]; paintProfiles(uid); return cache[uid];
+  }
+  const fill = () => [...new Set([...document.querySelectorAll('#dp-root [data-av]')].map(el => el.dataset.av))].forEach(profile);
+
+  /* ---- telas ---- */
+  let then = null, screen = '', busy = false, timer = 0, asked = false;
+  const U = () => ctx.user();
+  const btn = (a, label, cls, extra) => `<button type="button" class="${cls}" data-dpa="${a}" ${extra || ''}>${E(T(label))}</button>`;
+  const go = label => `<button type="submit" class="dpa-go">${E(T(label))}</button>`;
+  const field = (id, label, ic, attrs, eye) => `<label class="dpa-f"><span>${E(T(label))}</span><span class="dpa-in">${icon(ic)}<input id="${id}" ${attrs}>${eye ? `<button type="button" class="dpa-eye" data-dpa="eye" data-k="${id}" aria-label="${E(T('Mostrar senha'))}">${icon('eye')}</button>` : ''}</span></label>`;
+  const check = (id, label, on) => `<label class="dpa-chk"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span>${E(T(label))}</span></label>`;
+  const side = (title, text) => `<div class="dpa-side"><svg class="f" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.500"><path d="M0 100H160M40 0V30H120V0M40 200V170H120V200"/><circle cx="80" cy="100" r="34"/></svg><span class="dpa-ball">${ico('ball', 40)}</span><h3>${E(T(title))}</h3><p>${E(T(text))}</p></div>`;
+  function show_(name, title, body, sideText) {
+    screen = name; clearInterval(timer);
+    ctx.page(T(title), sideText ? `<div class="dpa">${side(sideText[0], sideText[1])}${body}</div>` : `<div class="dpa one${name === 'signup' ? ' wide' : ''}">${body}</div>`);
+    const f = $('#dp-root form'); if (f) f.onsubmit = ev => { ev.preventDefault(); run(f.dataset.act); };
+  }
+  const say = (text, ok) => { const m = $('#dpa-msg'); if (!m) return ctx.info(text); m.className = 'dpa-msg' + (ok ? ' ok' : ''); m.textContent = T(text); if (m.scrollIntoView) m.scrollIntoView({ block: 'nearest' }); };
+  const msg = '<div class="dpa-msg" id="dpa-msg" role="alert"></div>';
+  const guest = () => btn('guest', 'Continuar como visitante', 'dpa-link');
+  const WELCOME = ['Seu time, sua comunidade', 'Publique DataPacks, avalie e guarde seus favoritos.'];
+
+  function login(email) {
+    show_('login', 'Entrar', `<form class="dpa-box" data-act="login" novalidate><h3>${E(T('Bem-vindo de volta!'))}</h3>${field('dpa-email', 'E-mail', 'mail', `type="email" autocomplete="email" maxlength="80" value="${E(email || S.get('rodix-dpa-email', ''))}"`)}${field('dpa-pass', 'Senha', 'lock', 'type="password" autocomplete="current-password" maxlength="64"', true)}<div class="dpa-row">${check('dpa-remember', 'Permanecer conectado', true)}${btn('recover', 'Esqueci minha senha', 'dpa-link')}</div>${msg}${go('Entrar')}<div class="dpa-two dpa-keep">${btn('signup', 'Criar conta', 'dpa-alt')}${btn('guest', 'Continuar como visitante', 'dpa-alt')}</div></form>`, WELCOME);
+  }
+  function signup(v) {
+    v = v || {};
+    show_('signup', 'Criar conta', `<form class="dpa-box" data-act="signup" novalidate><h3>${E(T('Crie seu jogador'))}</h3><div class="dpa-two"><div class="dpa-f">${field('dpa-nick', 'Nome de usuário', 'user', `type="text" autocomplete="username" maxlength="20" spellcheck="false" autocapitalize="off" value="${E(v.nick || '')}"`)}<div class="dpa-hint" id="dpa-nickhint">${E(T('Aparece para todos nos seus pacotes.'))}</div></div>${field('dpa-email', 'E-mail', 'mail', `type="email" autocomplete="email" maxlength="80" value="${E(v.email || '')}"`)}</div><div class="dpa-two">${field('dpa-pass', 'Senha', 'lock', 'type="password" autocomplete="new-password" maxlength="64"', true)}${field('dpa-pass2', 'Repita a senha', 'lock', 'type="password" autocomplete="new-password" maxlength="64"', true)}</div>${check('dpa-terms', 'Aceito as regras e a privacidade da comunidade.')}<div class="dpa-row">${check('dpa-remember', 'Permanecer conectado', true)}${btn('rules', 'Ler as regras', 'dpa-link')}</div>${msg}${go('Criar conta')}<div class="dpa-row">${btn('login', 'Já tenho conta', 'dpa-link')}${guest()}</div></form>`);
+    watchNick();
+  }
+  function watchNick() {
+    const i = $('#dpa-nick'), h = $('#dpa-nickhint'); let t = 0;
+    i.oninput = () => {
+      clearTimeout(t); const n = i.value.trim(), bad = n && nickError(n);
+      h.className = 'dpa-hint' + (bad ? ' no' : ''); h.textContent = T(bad || 'Aparece para todos nos seus pacotes.');
+      if (!n || bad) return;
+      t = setTimeout(async () => { try { const who = await ctx.get('dp/names/' + n.toLowerCase()); if (i.value.trim() !== n || !h.isConnected) return; const free = !who || (U() && who === U().uid); h.className = 'dpa-hint ' + (free ? 'ok' : 'no'); h.textContent = T(free ? '✓ Nome disponível' : 'Esse nome já está em uso.'); } catch (e) { } }, 450);
+    };
+  }
+  function recover() {
+    const v = ($('#dpa-email') || {}).value || '';
+    show_('recover', 'Recuperar senha', `<form class="dpa-box dpa-center" data-act="send-reset" novalidate><span class="dpa-mail">${icon('lock', 40)}</span><h3>${E(T('Esqueceu a senha?'))}</h3><p class="mut" style="margin:0">${E(T('Mandamos um link para você criar outra.'))}</p><div style="width:100%;text-align:left">${field('dpa-email', 'E-mail', 'mail', `type="email" autocomplete="email" maxlength="80" value="${E(v)}"`)}</div>${msg}${go('Enviar link')}${btn('login', 'Voltar para Entrar', 'dpa-link')}</form>`);
+  }
+  function nickScreen(error) {
+    asked = true;
+    show_('nick', 'Seu nome de jogador', `<form class="dpa-box dpa-center" data-act="claim" novalidate><span class="dpa-mail">${icon('user', 40)}</span><h3>${E(T('Como quer ser chamado?'))}</h3><p class="mut" style="margin:0">${E(T('Escolha com calma: o nome não pode ser trocado depois.'))}</p><div style="width:100%;text-align:left">${field('dpa-nick', 'Nome de usuário', 'user', 'type="text" maxlength="20" spellcheck="false" autocapitalize="off"')}<div class="dpa-hint" id="dpa-nickhint"></div></div>${msg}${go('Salvar nome')}${btn('guest', 'Agora não', 'dpa-link')}</form>`);
+    watchNick(); if (error) say(error);
+  }
+  function verify() {
+    const u = U(); if (!u) return login();
+    show_('verify', 'Confirme seu e-mail', `<div class="dpa-box dpa-center"><span class="dpa-mail">${icon('mail', 44)}</span><h3>${E(T('Olhe seu e-mail'))}</h3><p style="margin:0">${E(T('Enviamos um link para'))} <b translate="no">${E(u.newEmail || u.email)}</b></p><div class="dpa-steps"><i>1. ${E(T('Abra o e-mail'))}</i><i>2. ${E(T('Toque no link'))}</i><i>3. ${E(T('Volte ao jogo'))}</i></div><p class="mut" style="margin:0;font-size:13px">${E(T('Não achou? Veja a pasta de spam.'))}</p>${msg}<button type="button" class="dpa-go" style="width:100%" data-dpa="verified">${E(T('Já confirmei meu e-mail'))}</button><div class="dpa-two" style="width:100%">${btn('resend', 'Reenviar e-mail', 'dpa-alt')}${btn('fix', 'Corrigir endereço', 'dpa-alt')}</div>${btn('guest', 'Confirmar depois', 'dpa-link')}</div>`);
+    cool();
+  }
+  function cool() {
+    const tick = () => { const b = $('#dp-root [data-dpa="resend"]'); if (!b) return clearInterval(timer); const s = Math.ceil((60000 - (Date.now() - S.get('rodix-dpa-sent', 0))) / 1000); b.disabled = s > 0; b.textContent = T('Reenviar e-mail') + (s > 0 ? ` (${s})` : ''); if (s <= 0) clearInterval(timer); };
+    clearInterval(timer); timer = setInterval(tick, 1000); tick();
+  }
+  function fix() {
+    show_('fix', 'Corrigir e-mail', `<form class="dpa-box dpa-center" data-act="change" novalidate><span class="dpa-mail">${icon('mail', 40)}</span><h3>${E(T('Qual é o e-mail certo?'))}</h3><div style="width:100%;text-align:left">${field('dpa-email', 'Novo e-mail', 'mail', 'type="email" autocomplete="email" maxlength="80"')}</div>${msg}${go('Enviar link')}${btn('back-verify', 'Cancelar', 'dpa-link')}</form>`);
+  }
+  function success() {
+    show_('success', 'Tudo certo', `<div class="dpa-box dpa-center"><span class="dpa-ok">${icon('check', 54)}</span><h3>${E(T('E-mail confirmado!'))}</h3><p class="mut" style="margin:0">${E(T('Sua conta está pronta,'))} <b translate="no">${E(U().nick || '')}</b>.</p><button type="button" class="dpa-go" style="width:100%" data-dpa="done">${E(T('Continuar'))}</button></div>`);
+  }
+
+  /* ---- ações ---- */
+  const send = async id => { await ctx.post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: id }); S.set('rodix-dpa-sent', Date.now()); };
+  async function session(j, remember) {
+    const u = { uid: j.localId, rt: j.refreshToken, email: j.email, verified: false, remember: !!remember };
+    ctx.setUser(u, j.idToken); S.set('rodix-dpa-email', remember ? j.email : null);
+    const look = await ctx.post('lookup', { idToken: j.idToken }), me = (look.users || [])[0] || {};
+    u.verified = !!me.emailVerified; u.created = +me.createdAt || 0; ctx.save(); return u;
+  }
+  async function loadMe() {
+    const u = U(); if (!u) return;
+    const p = await ctx.get('dp/users/' + u.uid);
+    u.nick = p && p.nick ? p.nick : ''; if (p && p.nick) { u.av = p.av; u.at = p.at; keep(u.uid, p); } ctx.save();
+  }
+  async function claim(nick, isNew) {
+    const u = U(), who = await ctx.get('dp/names/' + nick.toLowerCase());
+    if (who && who !== u.uid) throw new Error('NAME_TAKEN');
+    const n = Math.floor(Math.random() * 12), at = !isNew && u.created ? u.created : { '.sv': 'timestamp' };
+    try { await ctx.patch({ ['dp/names/' + nick.toLowerCase()]: u.uid, ['dp/users/' + u.uid]: { nick, av: n, at } }, await ctx.token()); }
+    catch (e) { if (!/denied|401/i.test(e.message)) throw e; throw new Error((await ctx.get('dp/names/' + nick.toLowerCase())) ? 'NAME_TAKEN' : 'NAME_REFUSED'); }
+    u.nick = nick; u.av = n; u.at = typeof at === 'number' ? at : Date.now(); keep(u.uid, u); ctx.save();
+  }
+  const nickMsg = e => e.message === 'NAME_TAKEN' ? 'Esse nome já está em uso.' : e.message === 'NAME_REFUSED' ? 'Não foi possível guardar esse nome agora. Tente outro ou volte mais tarde.' : friendly(e);
+  const finish = () => { const f = then; then = null; if (f) return f(); return me(); };
+  /* depois de entrar: falta nome? falta confirmar? */
+  function next(fresh) {
+    const u = U(); if (!u) return login();
+    if (!u.nick) return nickScreen();
+    if (!u.verified) return verify();
+    ctx.syncNick(); toast(T('Olá') + ', ' + u.nick + '!'); return finish();
+  }
+  async function verified(silent) {
+    const u = U(); if (!u) return false;
+    try {
+      const id = await ctx.token(true), look = await ctx.post('lookup', { idToken: id }), m = (look.users || [])[0] || {};
+      if (!m.emailVerified || (u.newEmail && m.email !== u.newEmail)) { if (!silent) say('Ainda não recebemos a confirmação. Abra o link do e-mail e tente de novo.'); return false; }
+      u.verified = true; u.email = m.email; delete u.newEmail; ctx.save(); await ctx.token(true); ctx.syncNick(); if (screen === 'verify') success(); return true;
+    } catch (e) {
+      if (u.newEmail && /TOKEN_EXPIRED|INVALID_REFRESH|USER_NOT_FOUND|INVALID_ID/.test(e.message)) { const m = u.newEmail; ctx.logout(); login(m); say('Se você já abriu o link, entre com o novo e-mail.', true); return false; }
+      if (!silent) say(friendly(e)); return false;
+    }
+  }
+
+  const ACT = {
+    async login() {
+      const email = $('#dpa-email').value.trim(), pass = $('#dpa-pass').value, rem = $('#dpa-remember').checked;
+      if (!mailOk(email)) return say('Esse e-mail não parece certo.');
+      if (!pass) return say('Digite sua senha.');
+      const j = await ctx.post('signInWithPassword', { email, password: pass, returnSecureToken: true });
+      await session(j, rem); try { await loadMe(); } catch (e) { } await ctx.sync(); next();
+    },
+    async signup() {
+      const nick = $('#dpa-nick').value.trim(), email = $('#dpa-email').value.trim(), pass = $('#dpa-pass').value, rem = $('#dpa-remember').checked;
+      const bad = nickError(nick); if (bad) return say(bad);
+      if (!mailOk(email)) return say('Esse e-mail não parece certo.');
+      if (pass.length < 6) return say('A senha precisa ter pelo menos 6 caracteres.');
+      if (pass !== $('#dpa-pass2').value) return say('As senhas não são iguais.');
+      if (!$('#dpa-terms').checked) return say('Marque que você aceita as regras para criar a conta.');
+      if (await ctx.get('dp/names/' + nick.toLowerCase())) return say('Esse nome já está em uso.');
+      const j = await ctx.post('signUp', { email, password: pass, returnSecureToken: true });
+      await session(j, rem);
+      let lost = null; try { await claim(nick, true); } catch (e) { lost = e; }
+      try { await send(j.idToken); } catch (e) { console.warn(e); }
+      await ctx.sync(); if (lost) return nickScreen(nickMsg(lost)); verify();
+    },
+    async claim() {
+      const nick = $('#dpa-nick').value.trim(), bad = nickError(nick); if (bad) return say(bad);
+      try { await claim(nick); } catch (e) { return say(nickMsg(e)); }
+      next();
+    },
+    async 'send-reset'() {
+      const email = $('#dpa-email').value.trim(); if (!mailOk(email)) return say('Esse e-mail não parece certo.');
+      try { await ctx.post('sendOobCode', { requestType: 'PASSWORD_RESET', email }); } catch (e) { if (!/EMAIL_NOT_FOUND/.test(e.message)) throw e; }
+      say('Se existir uma conta com esse e-mail, o link já foi enviado. Veja também o spam.', true);
+    },
+    async resend() { await send(await ctx.token(true)); cool(); say('E-mail reenviado. Confira também a pasta de spam.', true); },
+    async verified() { await verified(false); },
+    async change() {
+      const email = $('#dpa-email').value.trim(), u = U(); if (!mailOk(email)) return say('Esse e-mail não parece certo.');
+      const id = await ctx.token(true);
+      try {
+        const j = await ctx.post('update', { idToken: id, email, returnSecureToken: true });
+        u.email = email; delete u.newEmail; if (j.refreshToken) u.rt = j.refreshToken; ctx.setUser(u, j.idToken || id); await send(j.idToken || id);
+      } catch (e) {
+        if (!/OPERATION_NOT_ALLOWED/.test(e.message)) throw e;
+        await ctx.post('sendOobCode', { requestType: 'VERIFY_AND_CHANGE_EMAIL', idToken: id, newEmail: email }); u.newEmail = email; ctx.save(); S.set('rodix-dpa-sent', Date.now());
+      }
+      verify(); say('Link enviado para o novo endereço.', true);
+    },
+    async password() { await ctx.post('sendOobCode', { requestType: 'PASSWORD_RESET', email: U().email }); ctx.info('Enviamos para o seu e-mail um link para trocar a senha. Veja também o spam.'); }
+  };
+  async function run(a, el) {
+    if (busy || !ACT[a]) return; busy = true;
+    const b = el && el.tagName === 'BUTTON' ? el : $('#dp-root .dpa-go'); if (b) b.disabled = true;
+    try { await ACT[a](); } catch (e) { console.warn(e); say(friendly(e)); }
+    finally { busy = false; if (b && b.isConnected && b.dataset.dpa !== 'resend') b.disabled = false; }
+  }
+
+  /* ---- perfil (próprio e público) ---- */
+  let viewing = null;
+  async function showProfile(uid) {
+    const u = U(), own = !!u && u.uid === uid; viewing = uid; screen = 'profile';
+    ctx.page(T(own ? 'Meu perfil' : 'Perfil do jogador'), `<p class="mut">${E(T('Carregando…'))}</p>`);
+    try { await ctx.load(); } catch (e) { }
+    const p = (await profile(uid)) || {}; if (viewing !== uid || screen !== 'profile') return;
+    const list = ctx.packsOf(uid), dl = list.reduce((s, x) => s + (+x.dl || 0), 0), rn = list.reduce((s, x) => s + (+x.rn || 0), 0), rs = list.reduce((s, x) => s + (+x.rsum || 0), 0);
+    const name = p.nick || (list[0] || {}).nick || T('Jogador');
+    const since = p.at ? T('Na comunidade desde') + ' ' + new Date(p.at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : '';
+    const stat = (v, l) => `<div><b>${E(v)}</b><small>${E(T(l))}</small></div>`;
+    ctx.page(T(own ? 'Meu perfil' : 'Perfil do jogador'), `<div class="dpa-head">${own && u.nick ? `<button type="button" class="dpx-by" style="padding:0" data-dpa="avatar" aria-label="${E(T('Trocar avatar'))}">${av(uid)}</button>` : av(uid)}<div style="min-width:0"><h3 translate="no">${E(name)}</h3><small>${E(since)}</small>${own && u.nick ? `<button type="button" class="dpa-link" data-dpa="avatar">${E(T('Trocar avatar'))}</button>` : ''}</div></div>`
+      + (own && !u.verified ? `<div class="dpx-upd" style="margin-top:12px"><b>${E(T('Confirme seu e-mail para publicar e avaliar.'))}</b>${btn('back-verify', 'Confirmar e-mail', 'dpx-b pri')}</div>` : '')
+      + (own && !u.nick ? `<div class="dpx-upd" style="margin-top:12px"><b>${E(T('Falta escolher seu nome de jogador.'))}</b>${btn('nickname', 'Escolher nome', 'dpx-b pri')}</div>` : '')
+      + `<div class="dpx-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${stat(list.length, 'DataPacks publicados')}${stat(dl, 'downloads recebidos')}${stat(rn ? (rs / rn).toFixed(1) + ' ★' : '–', 'média das avaliações')}</div>`
+      + `<div class="dpx-h"><b>${E(T('Publicações'))}</b></div>` + (list.length ? `<div class="dpx-grid">${list.map(x => ctx.card(x)).join('')}</div>` : `<div class="dpx-empty"><span>${E(T('Nenhuma publicação ainda.'))}</span></div>`)
+      + (own ? `<div class="dpx-h"><b>${E(T('Configurações da conta'))}</b></div><div class="dpa-box"><span class="mut" style="font-size:13px">${E(T('E-mail (só você vê):'))} <span translate="no">${E(u.email)}</span></span><div class="dpa-set">${btn('password', 'Trocar senha', 'dpa-alt')}${btn('rules', 'Regras e privacidade', 'dpa-alt')}${btn('logout', 'Sair', 'dpa-alt')}${btn('delete', 'Excluir conta', 'dpa-link')}</div></div>` : ''));
+    ctx.covers(); fill();
+  }
+  const me = () => showProfile(U().uid);
+  function picker() {
+    modal(`<h2>${E(T('Escolha seu avatar'))}</h2><div class="dpa-pick">${ART.map((x, i) => `<button type="button" data-dpa="set-av" data-k="${i}" aria-pressed="${i === U().av}" aria-label="${i + 1}"><span class="dpa-av">${avatar(i)}</span></button>`).join('')}</div><div class="row">${btn('close', 'Cancelar', 'btn')}</div>`);
+  }
+
+  /* ---- porta de entrada ---- */
+  async function require_(f, needVerified) {
+    then = f; const u = U(); if (!u) return login();
+    if (u.nick === undefined) { try { await loadMe(); } catch (e) { return ctx.info(friendly(e)); } }
+    if (!u.nick) return nickScreen();
+    if (needVerified && !u.verified) return verify();
+    then = null; return f();
+  }
+  async function open() { then = null; const u = U(); if (!u) return login(); if (u.nick === undefined) { try { await loadMe(); } catch (e) { } } return u.nick === '' ? nickScreen() : me(); }
+  /* conta antiga sem nome: pede uma vez por sessão */
+  async function prompt() {
+    const u = U(); if (!u || asked) return;
+    if (u.nick === undefined) { try { await loadMe(); } catch (e) { return; } }
+    if (!u.nick) { asked = true; if ($('#dp-root').dataset.view === 'home') { then = () => ctx.home(); nickScreen(); } }
+  }
+  const back = () => { const f = () => ctx.home(); then = null; screen = ''; return f(); };
+  const returned = () => { if (document.visibilityState === 'visible' && screen === 'verify' && $('#dp-root [data-dpa="resend"]') && U()) verified(true); };
+  document.addEventListener('visibilitychange', returned); window.addEventListener('focus', returned);
+
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest && ev.target.closest('[data-dpa]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+    const a = b.dataset.dpa, k = b.dataset.k;
+    if (a === 'eye') { const i = $('#' + k), hidden = i.type === 'password'; i.type = hidden ? 'text' : 'password'; b.innerHTML = icon(hidden ? 'off' : 'eye'); return; }
+    if (a === 'close') return closeModal();
+    if (a === 'login') return login(($('#dpa-email') || {}).value);
+    if (a === 'signup') return signup({ email: ($('#dpa-email') || {}).value });
+    if (a === 'recover') return recover();
+    if (a === 'fix') return fix();
+    if (a === 'back-verify') return verify();
+    if (a === 'nickname') { then = null; return nickScreen(); }
+    if (a === 'guest' || a === 'back') return back();
+    if (a === 'done') return finish();
+    if (a === 'rules') return ctx.rules();
+    if (a === 'profile') return showProfile(k);
+    if (a === 'avatar') return picker();
+    if (a === 'set-av') { closeModal(); try { await ctx.patch({ ['dp/users/' + U().uid + '/av']: +k }, await ctx.token()); U().av = +k; ctx.save(); keep(U().uid, U()); paintProfiles(U().uid); } catch (e) { ctx.info(friendly(e)); } return; }
+    if (a === 'logout') { ctx.logout(); return back(); }
+    if (a === 'delete') return modal(`<h2>${E(T('Excluir conta'))}</h2><p>${E(T('Sua conta e todas as suas publicações serão apagadas. Não dá para desfazer.'))}</p><div class="row" style="gap:8px">${btn('delete-ok', 'Excluir conta', 'btn pri')}${btn('close', 'Cancelar', 'btn')}</div>`);
+    if (a === 'delete-ok') { closeModal(); try { await ctx.remove(); delete cache[k]; back(); ctx.info('Conta e publicações excluídas.'); } catch (e) { console.warn(e); ctx.info(friendly(e)); } return; }
+    run(a, b);
+  }, true);
+
+  return { open, require: require_, prompt, by, av, fill, friendly, nickError, avatar, verify, loadMe, leave: () => { screen = ''; clearInterval(timer); } };
+};
 /* ---------- DATAPACKS · Central da Comunidade (Firebase: Auth + Realtime Database por REST) ----------
    A segurança de verdade fica em firebase/database.rules.json; a moderação automática daqui é a primeira barreira. */
 const DPC = (() => {
@@ -15070,7 +15504,7 @@ const DPC = (() => {
     const me = who === 'anon' ? anon : user; if (!me) return null;
     if (!force && tok[who] && tok[who].uid === me.uid && tok[who].exp > Date.now() + 60000) return tok[who].id;
     const j = await req(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(me.rt) });
-    me.rt = j.refresh_token; store.set('rodix-dpc-' + who, me); tok[who] = { id: j.id_token, uid: me.uid, exp: Date.now() + (+j.expires_in || 3600) * 1000 };
+    me.rt = j.refresh_token; if (me.remember !== false) store.set('rodix-dpc-' + who, me); tok[who] = { id: j.id_token, uid: me.uid, exp: Date.now() + (+j.expires_in || 3600) * 1000 };
     return j.id_token;
   }
   /* quem baixa sem conta usa um identificador anônimo, só para o contador */
@@ -15093,9 +15527,9 @@ const DPC = (() => {
       pk.players.edits.flatMap(e => [e.firstName, e.lastName]), Object.values(pk.players.squads).flat().flatMap(e => [e.firstName, e.lastName])).filter(Boolean);
   function review(f, pk) {
     if (!f.authorized) return 'Confirme que você tem autorização para publicar este conteúdo.';
-    if (f.nick.length < 2) return 'Escolha um apelido de criador.';
+    if (!f.nick) return 'Escolha seu nome de jogador.';
     if (f.name.length < 2) return 'Dê um nome ao pacote.';
-    if (![f.nick, f.name, f.desc].every(v => clean(v) && !CONTACT.test(v))) return 'O texto tem palavras ou contatos não permitidos.';
+    if (![f.name, f.desc].every(v => clean(v) && !CONTACT.test(v))) return 'O texto tem palavras ou contatos não permitidos.';
     if (!texts(pk).every(clean)) return 'Um nome dentro do pacote não é permitido.';
     const st = DP.stats(pk); if (!st.clubs && !st.players && !st.comps) return 'O pacote ainda não muda nada.';
     return null;
@@ -15197,9 +15631,9 @@ const DPC = (() => {
   const fld = (id, label, v, extra) => `<label class="stack" style="gap:4px"><span class="lbl">${E(T(label))}</span><input class="inp" style="width:100%;box-sizing:border-box" id="${id}" value="${E(v || '')}" ${extra || ''}></label>`;
   const sel = (id, label, opts, v) => `<label class="field"><span class="lbl">${E(T(label))}</span><select id="${id}">${opts.map(([k, n]) => `<option value="${E(k)}" ${k === v ? 'selected' : ''}>${E(n)}</option>`).join('')}</select></label>`;
   const check = (id, label) => `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="${id}" style="width:20px;height:20px;flex:none"><span class="fine">${E(T(label))}</span></label>`;
+  const showRules = () => modal(`<h2>${E(T('Regras e privacidade'))}</h2>${RULES.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<div class="row">${B('close', 'Entendi', 'pri')}</div>`);
   const info = msg => modal(`<p>${E(T(msg))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`);
-  const AERR = [['EMAIL_EXISTS', 'Este e-mail já tem conta. Toque em Entrar.'], ['INVALID_LOGIN', 'E-mail ou senha incorretos.'], ['INVALID_PASSWORD', 'E-mail ou senha incorretos.'], ['EMAIL_NOT_FOUND', 'E-mail ou senha incorretos.'], ['WEAK_PASSWORD', 'A senha precisa de pelo menos 6 caracteres.'], ['INVALID_EMAIL', 'E-mail inválido.'], ['TOO_MANY', 'Muitas tentativas. Tente mais tarde.'], ['CREDENTIAL_TOO_OLD', 'Entre de novo na conta e repita.'], ['OFFLINE', 'Sem conexão. O que está no aparelho continua funcionando.']];
-  const fail = e => { console.warn(e); const x = AERR.find(q => String(e && e.message).includes(q[0])); info(x ? x[1] : 'Não foi possível concluir. Tente de novo.'); if (!x) { const c = String((e && e.message) || e).slice(0, 80); $('#modal-box p').insertAdjacentHTML('beforeend', `<br><small translate="no">(${E(c)})</small>`); } };
+  const fail = e => { console.warn(e); info(A.friendly(e)); };
   const once = async fn => { if (busy) return; busy = true; try { await fn(); } catch (e) { fail(e); } finally { busy = false; } };
 
   const CATS = [['full', 'Completo'], ['teams', 'Clubes e escudos'], ['squads', 'Elencos'], ['comps', 'Campeonatos'], ['kits', 'Uniformes']];
@@ -15233,12 +15667,12 @@ const DPC = (() => {
     else l.sort((a, b) => b.up - a.up);
     return l;
   }
-  const card = (p, rank) => `<div class="dpx-w"><button type="button" class="dpx-card" data-dpc="view" data-k="${E(p.id)}"><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span><span class="dpx-pill"><i>⬇ ${+p.dl || 0}</i><i>★ ${p.rn ? avg(p).toFixed(1) : '–'}</i></span>${rank ? `<span class="dpx-rank">${rank}</span>` : ''}${seal(p.id)}</span><span class="dpx-tx"><b translate="no">${E(p.name)}</b><small translate="no">${E(p.nick)} · ${E(catName(p.cat))}</small></span></button>${heart(p.id)}</div>`;
+  const card = (p, rank) => `<div class="dpx-w"><button type="button" class="dpx-card" data-dpc="view" data-k="${E(p.id)}"><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span><span class="dpx-pill"><i>⬇ ${+p.dl || 0}</i><i>★ ${p.rn ? avg(p).toFixed(1) : '–'}</i></span>${rank ? `<span class="dpx-rank">${rank}</span>` : ''}${seal(p.id)}</span><span class="dpx-tx"><b translate="no">${E(p.name)}</b><small>${E(catName(p.cat))}</small></span></button>${A.by(p)}${heart(p.id)}</div>`;
   async function cover(id) {
     if (covers[id] === undefined) { try { const d = await get('dp/cover/' + encodeURIComponent(id)); covers[id] = typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) ? d : ''; } catch (e) { return; } }
     if (covers[id]) document.querySelectorAll('#dp-root [data-cover]').forEach(el => { if (el.dataset.cover === id && !el.querySelector('img')) el.innerHTML = `<img src="${covers[id]}" alt="">`; });
   }
-  const loadCovers = () => [...new Set([...document.querySelectorAll('#dp-root [data-cover]')].map(el => el.dataset.cover))].forEach(cover);
+  const loadCovers = () => A.fill() || [...new Set([...document.querySelectorAll('#dp-root [data-cover]')].map(el => el.dataset.cover))].forEach(cover);
   const empty = () => `<div class="dpx-empty"><b>${E(T('A comunidade começa com você!'))}</b><span>${E(T('Seja o primeiro a publicar um DataPack no Rodix Football.'))}</span>${X('create', 'Criar agora', 'pri')}</div>`;
   const offline = () => `<div class="dpx-empty"><span>${E(T('Sem conexão. O que está no aparelho continua funcionando.'))}</span>${X('reload', 'Tentar de novo', 'pri')}</div>`;
 
@@ -15248,7 +15682,7 @@ const DPC = (() => {
     const week = all.filter(p => p.up > Date.now() - 7 * 864e5), score = p => p.dl + avg(p) * Math.min(p.rn, 20) * 2;
     const top = (week.length ? week : all).slice().sort((a, b) => score(b) - score(a))[0];
     const hero = top
-      ? `<div class="dpx-hero"><span class="dpx-bg"><span data-cover="${E(top.id)}">${DPS.art(top.name)}</span></span><div class="dpx-in"><span class="dpx-tag">${E(T('Destaque'))}</span><h3 translate="no">${E(top.name)}</h3><p><span translate="no">${E(top.nick)}</span> · ⬇ ${+top.dl || 0} · ${E(stars(top))}</p><div class="dpx-btns">${X('view', 'Ver pacote', 'pri', `data-k="${E(top.id)}"`)}${X('explore', 'Explorar')}${heart(top.id)}</div></div></div>`
+      ? `<div class="dpx-hero"><span class="dpx-bg"><span data-cover="${E(top.id)}">${DPS.art(top.name)}</span></span><div class="dpx-in"><span class="dpx-tag">${E(T('Destaque'))}</span><h3 translate="no">${E(top.name)}</h3><p>⬇ ${+top.dl || 0} · ${E(stars(top))}</p>${A.by(top)}<div class="dpx-btns">${X('view', 'Ver pacote', 'pri', `data-k="${E(top.id)}"`)}${X('explore', 'Explorar')}${heart(top.id)}</div></div></div>`
       : `<div class="dpx-hero"><span class="dpx-bg">${DPS.art('Rodix Football', 145)}</span><div class="dpx-in"><span class="dpx-tag">DataPacks</span><h3>${E(T('Seu futebol, do seu jeito'))}</h3><p>${E(T('Crie clubes, escudos, uniformes e elencos, e compartilhe com a comunidade.'))}</p><div class="dpx-btns"><button type="button" class="dpx-b pri" data-dp="create">${E(T('Criar DataPack'))}</button><button type="button" class="dpx-b" data-dp="demo">${E(T('Testar pacote demo'))}</button></div></div></div>`;
     const act = (attr, icon, label) => `<button type="button" class="dpx-act" ${attr}><i>${ico(icon, 20)}</i><span>${E(T(label))}</span></button>`;
     const acts = `<div class="dpx-acts">${act('data-dp="create"', 'shield', 'Criar DataPack')}${act('data-dp="import"', 'folder', 'Importar .zip')}${act('data-dp="demo"', 'ball', 'Pacote demo')}${act('data-dp="tut"', 'boot', 'Tutorial')}</div>`;
@@ -15270,7 +15704,7 @@ const DPC = (() => {
     shown = null; paintHub(items ? 'ok' : 'loading'); DPS.top();
     let state = 'ok'; try { if (!items || Date.now() - loadedAt > 180000) { await load(); await sync(); } notify(); } catch (e) { state = items ? 'ok' : 'off'; }
     const s = document.querySelector('#s-dp'), y = s.scrollTop;
-    if (root().dataset.view === 'home') { paintHub(state); s.scrollTop = y; }
+    if (root().dataset.view === 'home') { paintHub(state); s.scrollTop = y; if (state === 'ok') A.prompt(); }
   }
 
   /* ---- explorar ---- */
@@ -15308,7 +15742,7 @@ const DPC = (() => {
     const stat = (v, l) => `<div><b>${E(v)}</b><small>${E(T(l))}</small></div>`;
     const inst = installed(p.id), old = inst && outdated(inst);
     const main = (old ? X('upd', 'Atualizar', 'pri', `data-k="${E(inst.key)}"`) : X('apply', 'Aplicar', 'pri', pid) + X('get', 'Baixar gratuitamente', '', pid)) + X('share', 'Compartilhar', '', pid) + (inst && inst.prev ? X('rev', 'Voltar à versão anterior', '', `data-k="${E(inst.key)}"`) : '') + `<div class="dpx-favline">${heart(p.id)}<span>${E(T('Favoritar'))}</span></div>`;
-    page('Página do pacote', 'list', `<h3 class="dpx-title" translate="no">${E(p.name)}</h3><div class="dpx-page"><div><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span></span><p class="mut" style="margin:12px 0 0" translate="no">${E(T('por'))} ${E(p.nick)} · v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</p><p style="white-space:pre-wrap" translate="no">${E(p.desc)}</p><p class="fine">${E(T('Compatível com Rodix Football 1.4'))}</p>${old ? `<p><span class="dpx-seal" style="position:static">${E(T('Atualização disponível'))}</span></p>` : ''}<div id="dpc-hist" data-k="${E(p.id)}"></div>${p.rep >= HIDE ? `<p class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</p>` : ''}</div><div><div class="dpx-btns" style="flex-direction:column;align-items:stretch">${main}</div><div class="dpx-stats">${stat(+p.dl || 0, 'downloads')}${stat(p.rn ? avg(p).toFixed(1) + ' ★' : '–', 'avaliações')}${stat(kb(p.size), 'Tamanho')}${stat(date(p), 'Atualizado em')}${stat(+p.clubs || 0, 'clubes')}${stat(+p.players || 0, 'jogadores')}</div>${mine ? `<div class="dpx-btns">${X('update', 'Atualizar publicação', '', pid)}${X('unpub', 'Excluir publicação', 'ghost', pid)}</div>` : `<div class="dpx-btns"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="dpx-star ${n <= mn ? 'on' : ''}" data-dpc="star" data-k="${E(p.id)}" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div><div class="dpx-btns" style="margin-top:8px">${X('report', 'Denunciar', 'ghost', pid)}${X('block', 'Ocultar criador', 'ghost', pid)}</div>`}</div></div>`);
+    page('Página do pacote', 'list', `<h3 class="dpx-title" translate="no">${E(p.name)}</h3><div class="dpx-page"><div><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span></span><div style="margin-top:10px">${A.by(p)}</div><p class="mut" style="margin:4px 0 0" translate="no">v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</p><p style="white-space:pre-wrap" translate="no">${E(p.desc)}</p><p class="fine">${E(T('Compatível com Rodix Football 1.4'))}</p>${old ? `<p><span class="dpx-seal" style="position:static">${E(T('Atualização disponível'))}</span></p>` : ''}<div id="dpc-hist" data-k="${E(p.id)}"></div>${p.rep >= HIDE ? `<p class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</p>` : ''}</div><div><div class="dpx-btns" style="flex-direction:column;align-items:stretch">${main}</div><div class="dpx-stats">${stat(+p.dl || 0, 'downloads')}${stat(p.rn ? avg(p).toFixed(1) + ' ★' : '–', 'avaliações')}${stat(kb(p.size), 'Tamanho')}${stat(date(p), 'Atualizado em')}${stat(+p.clubs || 0, 'clubes')}${stat(+p.players || 0, 'jogadores')}</div>${mine ? `<div class="dpx-btns">${X('update', 'Atualizar publicação', '', pid)}${X('unpub', 'Excluir publicação', 'ghost', pid)}</div>` : `<div class="dpx-btns"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="dpx-star ${n <= mn ? 'on' : ''}" data-dpc="star" data-k="${E(p.id)}" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div><div class="dpx-btns" style="margin-top:8px">${X('report', 'Denunciar', 'ghost', pid)}${X('block', 'Ocultar criador', 'ghost', pid)}</div>`}</div></div>`);
     shown = id; cover(id); history(p);
     if (isFav(id)) { const f = favs(); f[id] = p.up; store.set('rodix-dpc-fav', f); }
   }
@@ -15323,28 +15757,33 @@ const DPC = (() => {
     try { const me = await anyone(); await patch({ ['dp/dl/' + p.id + '/' + me.uid]: true, ['dp/pub/' + p.id + '/dl']: inc(1) }, me.id); p.dl++; } catch (e) { /* já contado */ }
   }
 
-  /* ---- conta ---- */
-  function account(then) {
-    after = then || null;
-    if (!user) return page('Entrar', 'list', `<div class="card stack">${fld('dpc-email', 'E-mail', '', 'type="email" autocomplete="email" maxlength="80"')}${fld('dpc-pass', 'Senha', '', 'type="password" autocomplete="current-password" maxlength="64"')}${check('dpc-terms', 'Li e aceito as regras e a privacidade da comunidade (para criar conta).')}<div class="row" style="gap:8px;flex-wrap:wrap">${B('login', 'Entrar', 'pri')}${B('signup', 'Criar conta')}${B('reset', 'Esqueci a senha')}${B('rules', 'Regras e privacidade')}</div></div>`);
-    page('Minha conta', 'list', `<div class="card stack"><b translate="no">${E(user.email)}</b><span class="fine">${E(T(user.verified ? 'E-mail confirmado.' : 'Confirme seu e-mail: abra o link que enviamos (veja também o spam) e toque em Já confirmei.'))}</span><div class="row" style="gap:8px;flex-wrap:wrap">${user.verified ? '' : B('verified', 'Já confirmei', 'pri') + B('resend', 'Reenviar e-mail')}${B('logout', 'Sair')}${B('delacc', 'Excluir conta')}</div></div>`);
-  }
-  async function signedIn(j) {
-    user = { uid: j.localId, rt: j.refreshToken, email: j.email, verified: false }; tok.user = { id: j.idToken, uid: j.localId, exp: Date.now() + 3500000 };
-    const look = await post('lookup', { idToken: j.idToken }); user.verified = !!(look.users && look.users[0] && look.users[0].emailVerified); store.set('rodix-dpc-user', user); await sync();
-    if (user.verified) return goOn();
-    account(after);
-  }
-  const goOn = () => { const f = after; after = null; if (f) return f(); paint(); };
+  /* ---- conta (telas em account.js) ---- */
+  const save = () => { if (user) store.set('rodix-dpc-user', user.remember === false ? null : user); };
   const logout = () => { user = null; tok = {}; store.set('rodix-dpc-user', null); store.set('rodix-dpc-favpend', null); };
-  async function deleteAccount() {
-    const id = await token('user', true); await load();
-    for (const p of items.filter(x => x.uid === user.uid)) await patch({ ['dp/hist/' + p.id]: null }, id).catch(() => { });
-    const body = {}; for (const p of items.filter(x => x.uid === user.uid)) Object.assign(body, { ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null });
-    if (Object.keys(body).length) await patch(body, id);
-    await patch({ ['dp/fav/' + user.uid]: null }, id).catch(() => { });
-    await post('delete', { idToken: id }); logout(); store.set('rodix-dpc-pubs', null); await load(); paint(); info('Conta e publicações excluídas.');
+  /* publicações antigas passam a mostrar o nome de usuário da conta */
+  async function syncNick() {
+    if (!user || !user.verified || !user.nick) return;
+    try { if (!items) await load(); const body = {}; for (const p of items) if (p.uid === user.uid && p.nick !== user.nick) body['dp/pub/' + p.id + '/nick'] = user.nick; if (!Object.keys(body).length) return; await patch(body, await token('user')); for (const p of items) if (p.uid === user.uid) p.nick = user.nick; } catch (e) { console.warn('autor', e); }
   }
+  async function deleteAccount() {
+    const id = await token('user', true), uid = user.uid; await load(); await A.loadMe();
+    const own = items.filter(x => x.uid === uid);
+    for (const p of own) await patch({ ['dp/hist/' + p.id]: null }, id).catch(() => { });
+    const body = {}; for (const p of own) Object.assign(body, { ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null });
+    if (Object.keys(body).length) await patch(body, id);
+    await patch({ ['dp/fav/' + uid]: null }, id).catch(() => { });
+    if (user.nick) await patch({ ['dp/users/' + uid]: null, ['dp/names/' + user.nick.toLowerCase()]: null }, id);
+    await post('delete', { idToken: id }); logout(); store.set('rodix-dpc-pubs', null); loadedAt = 0;
+  }
+  const A = DPA_MAKE({
+    store, get, post, patch, sync, load, logout, syncNick,
+    user: () => user, save,
+    setUser: (u, idToken) => { user = u; tok.user = { id: idToken, uid: u.uid, exp: Date.now() + 3500000 }; save(); },
+    token: force => token('user', force),
+    page: (title, body) => { shown = null; DPS.shell(null, title, 'data-dpa="back"', body); DPS.top(); },
+    info: m => info(m), rules: () => showRules(), home: () => hub(), covers: () => loadCovers(), card: p => card(p),
+    packsOf: uid => (items || []).filter(p => p.uid === uid && visible(p)).sort((a, b) => b.up - a.up), remove: deleteAccount
+  });
 
   /* ---- publicar ---- */
   const links = () => store.get('rodix-dpc-pubs', {});
@@ -15352,14 +15791,14 @@ const DPC = (() => {
   async function form(key, pubId) {
     await DP.ready; show('s-dp');
     if (!items) { try { await load(); } catch (e) { items = null; return fail(e); } }
-    if (!user || !user.verified) return account(() => form(key, pubId));
+    if (!user || !user.verified || !user.nick) return A.require(() => form(key, pubId), true);
     const mine = DP.list(); if (!mine.length) return info('Crie um DataPack primeiro.');
     const old = items.find(x => x.id === (pubId || links()[key]) && x.uid === user.uid);
     const pk = DP.find(key) || DP.find(Object.keys(links()).find(k => links()[k] === pubId)) || mine[0];
     pub = { key: pk.key, id: old ? old.id : null, cover: '' };
     const m = pk.manifest, nats = [['', T('(nenhum)')]].concat(Object.keys(NATIONS).map(k => [k, NATIONS[k].n]).sort((a, b) => a[1].localeCompare(b[1])));
-    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}${fld('dpc-nick', 'Apelido do criador', old ? old.nick : store.get('rodix-dpc-nick', m.author), 'maxlength="24"')}${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}${old ? fld('dpc-notes', 'Novidades desta versão', '', 'maxlength="300"') : ''}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? (/^\d+$/.test(old.ver) ? String(+old.ver + 1) : old.ver) : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
-    root().onchange = async ev => {
+    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}<div class="row" style="gap:8px;align-items:center"><span class="lbl">${E(T('Autor'))}</span>${A.av(user.uid)}<b translate="no">${E(user.nick)}</b></div>${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}${old ? fld('dpc-notes', 'Novidades desta versão', '', 'maxlength="300"') : ''}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? (/^\d+$/.test(old.ver) ? String(+old.ver + 1) : old.ver) : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
+    A.fill(); root().onchange = async ev => {
       if (ev.target.id === 'dpc-pack') return form(ev.target.value, null);
       if (ev.target.id !== 'dpc-img') return;
       const f = ev.target.files[0]; if (!f) return;
@@ -15379,7 +15818,7 @@ const DPC = (() => {
   }
   async function publish() {
     const pk = DP.find(pub.key), val = id => $('#' + id).value.trim().replace(/[<>]/g, '');
-    const f = { nick: val('dpc-nick'), name: val('dpc-name'), desc: val('dpc-desc'), ver: val('dpc-ver') || '1', authorized: $('#dpc-auth').checked };
+    const f = { nick: user.nick, name: val('dpc-name'), desc: val('dpc-desc'), ver: val('dpc-ver') || '1', authorized: $('#dpc-auth').checked };
     const notes = $('#dpc-notes') ? val('dpc-notes') : '';
     const bad = review(f, pk) || (clean(notes) && !CONTACT.test(notes) ? null : 'O texto tem palavras ou contatos não permitidos.'); if (bad) return info(bad);
     const out = JSON.parse(JSON.stringify(pk)); Object.assign(out.manifest, { name: f.name, author: f.nick, description: f.desc, version: f.ver });
@@ -15395,7 +15834,7 @@ const DPC = (() => {
     try { await patch(body, await token('user', true)); }
     catch (e) { if (/denied|401/i.test(e.message) && !pub.id) return info('Publicação recusada. Espere 10 minutos entre publicações novas.'); throw e; }
     try { await patch({ ['dp/hist/' + id + '/v' + Date.now().toString(36)]: { ver: f.ver, notes, at: NOW } }, await token('user')); } catch (e) { console.warn('histórico', e); }
-    store.set('rodix-dpc-nick', f.nick); const l = links(); l[pub.key] = id; store.set('rodix-dpc-pubs', l); if (pub.cover) covers[id] = pub.cover;
+    const l = links(); l[pub.key] = id; store.set('rodix-dpc-pubs', l); if (pub.cover) covers[id] = pub.cover;
     firstDone(); await load(); view(id); info('Publicado na comunidade!');
   }
 
@@ -15411,12 +15850,12 @@ const DPC = (() => {
   }
   async function refreshBanner() { banner(); checkNew(1800000); if (isDone()) return; try { if (await get('dp/meta/first') === true) firstDone(); } catch (e) { } }
 
-  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu apelido, seus favoritos e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
+  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu nome de usuário, seus favoritos e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
 
   document.addEventListener('click', async ev => {
     const b = ev.target.closest && ev.target.closest('[data-dpc]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
     const a = b.dataset.dpc, k = b.dataset.k, p = items && items.find(x => x.id === k);
-    const email = () => $('#dpc-email').value.trim(), pass = () => $('#dpc-pass').value;
+    A.leave();
     if (a === 'close') return closeModal();
     if (a === 'open') return open();
     if (a === 'reload') return open();
@@ -15428,26 +15867,10 @@ const DPC = (() => {
     if (a === 'see') { tab = k; query = ''; filt = { cat: '', country: '', comp: '' }; return paint(); }
     if (a === 'seecat') { tab = 'all'; query = ''; filt = { cat: k, country: '', comp: '' }; return paint(); }
     if (a === 'cat') { filt.cat = k; return paint(); }
-    if (a === 'tab') { if (k === 'mine') return DPUI.mine(); if (k === 'pubs' && !user) return account(() => { tab = 'pubs'; paint(); }); tab = k; return paint(); }
+    if (a === 'tab') { if (k === 'mine') return DPUI.mine(); if (k === 'pubs' && !user) return A.require(() => { tab = 'pubs'; paint(); }); tab = k; return paint(); }
     if (a === 'view') { from = root().dataset.view; return view(k); }
-    if (a === 'rules') return modal(`<h2>${E(T('Regras e privacidade'))}</h2>${RULES.map(x => `<p style="margin:0 0 6px">${E(T(x))}</p>`).join('')}<div class="row">${B('close', 'Entendi', 'pri')}</div>`);
-    if (a === 'account') return account();
-    if (a === 'login') return once(async () => signedIn(await post('signInWithPassword', { email: email(), password: pass(), returnSecureToken: true })));
-    if (a === 'signup') return once(async () => {
-      if (!$('#dpc-terms').checked) return info('Marque que você aceita as regras para criar a conta.');
-      const j = await post('signUp', { email: email(), password: pass(), returnSecureToken: true });
-      await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken }); await signedIn(j); info('Enviamos um link para o seu e-mail. Confira também a pasta de spam. Confirme para publicar.');
-    });
-    if (a === 'reset') return once(async () => { await post('sendOobCode', { requestType: 'PASSWORD_RESET', email: email() }); info('Se existir uma conta, o e-mail para trocar a senha foi enviado. Confira também a pasta de spam.'); });
-    if (a === 'resend') return once(async () => { await post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await token('user') }); info('E-mail reenviado. Confira também a pasta de spam.'); });
-    if (a === 'verified') return once(async () => {
-      const id = await token('user', true), look = await post('lookup', { idToken: id });
-      if (!(look.users && look.users[0] && look.users[0].emailVerified)) return info('O e-mail ainda não foi confirmado.');
-      user.verified = true; store.set('rodix-dpc-user', user); await token('user', true); goOn();
-    });
-    if (a === 'logout') { logout(); return paint(); }
-    if (a === 'delacc') return modal(`<h2>${E(T('Excluir conta'))}</h2><p>${E(T('Sua conta e todas as suas publicações serão apagadas. Não dá para desfazer.'))}</p><div class="row" style="gap:8px">${B('delacc-ok', 'Excluir conta', 'pri')}${B('close', 'Cancelar')}</div>`);
-    if (a === 'delacc-ok') { closeModal(); return once(deleteAccount); }
+    if (a === 'rules') return showRules();
+    if (a === 'account') { A.leave(); return A.open(); }
     if (a === 'form') return once(() => form(k));
     if (a === 'publish') return once(publish);
     if (a === 'fav') {
@@ -15474,14 +15897,14 @@ const DPC = (() => {
     if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/hist/' + p.id]: null }, await token('user')).catch(() => { }); await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null }, await token('user')); await load(); paint(); }); }
     if (a === 'block') { store.set('rodix-dpc-blocked', blocked().concat(p.uid)); paint(); return info('Você não verá mais os pacotes deste criador.'); }
     if (a === 'star') return once(async () => {
-      if (!user || !user.verified) return account(() => view(p.id));
+      if (!user || !user.verified || !user.nick) return A.require(() => view(p.id), true);
       const n = +b.dataset.n;
       try { await patch({ ['dp/rate/' + p.id + '/' + user.uid]: n, ['dp/pub/' + p.id + '/rsum']: inc(n), ['dp/pub/' + p.id + '/rn']: inc(1) }, await token('user')); }
       catch (e) { if (/denied|401/i.test(e.message)) return info('Você já avaliou este pacote.'); throw e; }
       p.rsum += n; p.rn++; const r = store.get('rodix-dpc-myrate', {}); r[p.id] = n; store.set('rodix-dpc-myrate', r); view(p.id);
     });
     if (a === 'report') {
-      if (!user || !user.verified) return account(() => view(p.id));
+      if (!user || !user.verified || !user.nick) return A.require(() => view(p.id), true);
       return modal(`<h2>${E(T('Denunciar'))}</h2><div class="stack" style="gap:6px">${['Conteúdo ofensivo', 'Usa material sem autorização', 'Arquivo com problema', 'Spam'].map(x => B('report-ok', x, '', `data-k="${E(p.id)}" data-n="${E(x)}"`)).join('')}${B('close', 'Cancelar')}</div>`);
     }
     if (a === 'report-ok') { closeModal(); return once(async () => {
@@ -15490,7 +15913,7 @@ const DPC = (() => {
       p.rep++; info('Denúncia enviada. Obrigado.');
     }); }
   }, true);
-  return { open, hub, form, banner, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
+  return { accountIcon: () => user && user.nick ? A.av(user.uid, 'big') : '', open, hub, form, banner, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
 })();
 /* ---------- DATAPACKS · ligação com o jogo ---------- */
 (() => {

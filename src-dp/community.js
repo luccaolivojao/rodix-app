@@ -373,9 +373,9 @@ const DPC = (() => {
   function firstNotice() {
     const grid = document.querySelector('#s-menu .tilegrid3'); if (!grid) return;
     let el = document.getElementById('dp-banner');
-    if (creatorsDone()) { if (el) el.remove(); return; }
-    if (!el) { grid.insertAdjacentHTML('beforebegin', '<div id="dp-banner" class="card" translate="no" style="margin:4px 0;padding:6px 12px;text-align:center;font-size:12.5px;line-height:1.3"></div>'); el = document.getElementById('dp-banner'); }
-    el.innerHTML = `<b>${E(T('SEJA UM DOS PRIMEIROS CRIADORES!'))}</b> ${E(T('Crie, personalize e compartilhe seus próprios DataPacks com a comunidade Rodix Football!'))}`;
+    if (creatorsDone()) { if (el) el.remove(); DPEV.close(); return; }
+    if (!el) { grid.insertAdjacentHTML('beforebegin', '<div id="dp-banner" translate="no"></div>'); el = document.getElementById('dp-banner'); }
+    DPEV.banner(el);
   }
   function countCreators(packs) {
     if (!creatorsDone() && new Set(Object.values(packs || {}).map(p => p && p.uid).filter(Boolean)).size >= 3) { store.set('rodix-dpc-3creators', 1); firstNotice(); }

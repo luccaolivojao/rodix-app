@@ -64,7 +64,15 @@ with sync_playwright() as p:
         for pat in ['**/*identitytoolkit.googleapis.com/**','**/*securetoken.googleapis.com/**','**/*firebaseio.com/**']: cx.route(pat,fb)
         pg=cx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(5000); quiet(pg); return pg
     a=newpg()
-    check('aviso sem botões no menu', 'PRIMEIROS CRIADORES' in a.inner_text('#dp-banner') and a.locator('#dp-banner button,#s-menu [data-dpc="open"]').count()==0); a.screenshot(path='/tmp/c_menu.png')
+    check('banner do evento no menu', 'primeiros criadores' in a.inner_text('#dp-banner').lower() and a.locator('#s-menu [data-dpc="open"]').count()==0)
+    a.click('#dp-banner [data-dpe="open"]'); a.wait_for_timeout(1200); a.screenshot(path='/tmp/ev.png')
+    check('tela do evento com os dois botões', a.locator('#dpe [data-dpe="create"]').is_visible() and a.locator('#dpe [data-dpe="learn"]').is_visible())
+    for w,h,n in [(667,331,'peq'),(1280,720,'gr'),(390,780,'ret')]:
+        a.set_viewport_size({'width':w,'height':h}); a.wait_for_timeout(900); a.screenshot(path='/tmp/ev_%s.png'%n)
+    a.set_viewport_size({'width':915,'height':412})
+    a.click('#dpe [data-dpe="learn"]'); a.wait_for_timeout(700); check('aprender abre o tutorial', '1/7' in a.inner_text('#modal-box') and a.locator('#dpe').count()==0); quiet(a)
+    a.evaluate("show('s-menu')"); a.click('#dp-banner [data-dpe="open"]'); a.click('#dpe [data-dpe="create"]'); a.wait_for_timeout(900)
+    check('criar abre o editor', a.locator('#ed-name').count()==1 and a.locator('#dpe').count()==0); quiet(a); a.evaluate("show('s-menu')"); a.screenshot(path='/tmp/c_menu.png')
     a.click('#s-menu [data-dp="open"]'); a.wait_for_timeout(900); a.evaluate("DPC.open()"); a.wait_for_timeout(600)
     check('comunidade vazia', 'A comunidade começa com você' in a.inner_text('#dp-root') and a.locator('#dp-root [data-dpc="view"]').count()==0); a.screenshot(path='/tmp/c_empty.png')
     # criar no editor e publicar

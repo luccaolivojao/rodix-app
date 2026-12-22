@@ -94,7 +94,7 @@ with sync_playwright() as p:
     pg.click('#dp-root [data-dp="mine"]')
     with pg.expect_download() as d2: pg.locator('[data-dp="share"]').first.click()
     check('compartilhar gera o arquivo', d2.value.suggested_filename.endswith('.zip'))
-    pg.click('[data-dp="home"]'); pg.click('[data-dp="menu"]'); check('aviso sem botões no menu', pg.locator('#dp-banner').count()==1 and pg.locator('#dp-banner button').count()==0); pg.screenshot(path='/tmp/menu2.png')
+    pg.click('[data-dp="home"]'); pg.click('[data-dp="menu"]'); check('banner do evento no menu', pg.locator('#dp-banner .dpe-ban').count()==1); pg.screenshot(path='/tmp/menu2.png')
     for lg in ['en','es','fr','de','tr','pt']: pg.evaluate(f"setLang('{lg}')")
     # relógio e hora do servidor
     srv_state={'over':401,'ok':200,'off':False}

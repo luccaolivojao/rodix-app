@@ -177,5 +177,5 @@ const DPUI = (() => {
     if (a === 'leave') { root().onchange = null; return home(); }
   }, true);
   document.addEventListener('change', async e => { const f = e.target; if (f.id !== 'dp-file') return; const x = f.files[0]; f.value = ''; if (!x) return; if (x.size > DPZ.LIM.zip) return toast(T('Arquivo grande demais.')); importBuf(await x.arrayBuffer()); });
-  return { open, importBuf, exportPack, sharePack, edit: async pk => { await DP.ready; show('s-dp'); await edit(pk); }, mine: async () => { await DP.ready; show('s-dp'); mine(); } };
+  return { open, importBuf, exportPack, sharePack, tut: () => tutorial(0), edit: async pk => { await DP.ready; show('s-dp'); await edit(pk); }, mine: async () => { await DP.ready; show('s-dp'); mine(); } };
 })();

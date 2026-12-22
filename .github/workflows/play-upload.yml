@@ -8,6 +8,9 @@ on:
       notes:
         description: 'Novidades (pt-BR)'
         default: 'Melhorias e correções.'
+      status:
+        description: 'completed (envia) ou draft (só deixa o rascunho)'
+        default: 'completed'
 permissions:
   id-token: write
   contents: read
@@ -27,6 +30,7 @@ jobs:
         env:
           TRACK: ${{ github.event.inputs.track }}
           NOTES: ${{ github.event.inputs.notes }}
+          STATUS: ${{ github.event.inputs.status }}
         run: |
           pip install -q google-api-python-client google-auth
           python scripts/play_upload.py

@@ -1,8 +1,8 @@
 // Testa as regras sem servidor (simulador targaryen). Uso: npm i --no-save targaryen && node firebase/test_rules.js
 const T = require('targaryen'); const rules = require('./database.rules.json');
 const now = Date.now(), ts = { '.sv': 'timestamp' };
-const ana = { uid: 'ana', email_verified: true, token: { email_verified: true } }, bia = { uid: 'bia', token: { email_verified: true } }, anon = { uid: 'x', token: {} };
-ana.token = { email_verified: true };
+const ana = { uid: 'ana', email_verified: true, token: { email_verified: true } }, bia = { uid: 'bia', token: { email: 'bia@x.com', email_verified: true } }, anon = { uid: 'x', token: {} };
+ana.token = { email: 'ana@x.com', email_verified: true };
 const pub = o => Object.assign({ uid: 'ana', nick: 'Ana', name: 'Pacote', desc: '', cat: 'times', ver: '1', size: 100, up: ts, ok: true, dl: 0, rsum: 0, rn: 0, rep: 0 }, o);
 let fails = 0; const has = { dp: { users: { ana: { nick: 'Ana', av: 0, at: now - 5000 } }, names: { ana: 'ana' }, pub: { p1: pub({ up: now - 1000 }) }, file: { p1: 'abc' }, cover: {} } };
 const db = d => T.database(rules, d, now);
@@ -63,6 +63,10 @@ check('excluir conta libera o nome', up(has, me('ana', true), { 'dp/users/ana': 
 check('não libera nome alheio', up(has, me('bia', true), { 'dp/names/ana': null }), false);
 check('troca o avatar', up(has, me('ana', true), { 'dp/users/ana/av': 7 }), true);
 check('não mexe no perfil alheio', up(has, me('bia', true), { 'dp/users/ana/av': 7 }), false);
+const nome = n => ({ uid: 'u1', token: { email: n + '@jogador.rodix.invalid', email_verified: false } });
+check('conta com nome e senha cria o perfil', up({}, nome('craque'), claim('u1', 'Craque')), true);
+check('nome tem de ser o mesmo do login', up({}, nome('craque'), claim('u1', 'Outro')), false);
+check('conta com nome e senha publica', up({ dp: { users: has.dp.users, names: has.dp.names } }, { uid: 'ana', token: { email: 'ana@jogador.rodix.invalid', email_verified: false } }, create('ana', 'p1')), true);
 check('e-mail não entra no perfil', up(has, me('ana', true), { 'dp/users/ana/email': 'a@x.com' }), false);
 check('autor é sempre o nome da conta', up(has, me('ana', true), { 'dp/pub/p1/nick': 'Famoso' }), false);
 check('perfil é público', db(has).as(null).read('dp/users/ana'), true);

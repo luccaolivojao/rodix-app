@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Gera database.rules.json (Realtime Database do projeto rodix-football-5790f): só a Central da Comunidade, em dp."""
 import json
-V="auth != null && auth.token.email_verified === true"
+# conta com nome e senha (o Firebase guarda como e-mail interno); visitante anônimo não tem e-mail
+V="auth != null && auth.token.email != null"
+DOMAIN="@jogador.rodix.invalid"
 OWN="root.child('dp/pub/'+$id+'/uid').val() === auth.uid"
 def inc(node,delta,extra):
     mark="newData.parent().parent().parent().child('%s/'+$id+'/'+auth.uid)"%node
@@ -19,7 +21,8 @@ NICK=("(!data.exists() || newData.val() === data.val()) && newData.isString() &&
  " && !%s.matches(/(rodix|admin|moderad|suporte|support|oficial|official|equipe|staff|system|sistema)/)"
  " && !%s.matches(/(porra|caralho|buceta|boceta|xoxota|piroca|punheta|arrombad|putaria|nazi|hitler|estupr|pedofil|porn|xvideos|fuck|shit|nigg|viado|cuzao|vagabund|merda)/)"
  " && !%s.matches(/^(puta|puto|cu|mod|root|fdp)$/)"
- " && newData.parent().parent().parent().child('names/'+newData.val().toLowerCase()).val() === auth.uid")%(NORM,NORM,NORM)
+ " && (!auth.token.email.endsWith('%s') || auth.token.email === newData.val().toLowerCase() + '%s')"
+ " && newData.parent().parent().parent().child('names/'+newData.val().toLowerCase()).val() === auth.uid")%(NORM,NORM,NORM,DOMAIN,DOMAIN)
 rules={"rules":{
  
  # hora do servidor para o fim das Novidades 1.4: 'over' só abre em 29/12/2026 00:00 de Brasília; 'ok' prova que as regras estão publicadas

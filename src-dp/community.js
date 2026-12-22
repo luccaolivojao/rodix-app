@@ -284,7 +284,7 @@ const DPC = (() => {
   const logout = () => { user = null; tok = {}; store.set('rodix-dpc-user', null); store.set('rodix-dpc-favpend', null); };
   /* publicações antigas passam a mostrar o nome de usuário da conta */
   async function syncNick() {
-    if (!user || !user.verified || !user.nick) return;
+    if (!user || !user.nick) return;
     try { if (!items) await load(); const body = {}; for (const p of items) if (p.uid === user.uid && p.nick !== user.nick) body['dp/pub/' + p.id + '/nick'] = user.nick; if (!Object.keys(body).length) return; await patch(body, await token('user')); for (const p of items) if (p.uid === user.uid) p.nick = user.nick; } catch (e) { console.warn('autor', e); }
   }
   async function deleteAccount() {
@@ -313,7 +313,7 @@ const DPC = (() => {
   async function form(key, pubId) {
     await DP.ready; show('s-dp');
     if (!items) { try { await load(); } catch (e) { items = null; return fail(e); } }
-    if (!user || !user.verified || !user.nick) return A.require(() => form(key, pubId), true);
+    if (!user || !user.nick) return A.require(() => form(key, pubId));
     const mine = DP.list(); if (!mine.length) return info('Crie um DataPack primeiro.');
     const old = items.find(x => x.id === (pubId || links()[key]) && x.uid === user.uid);
     const pk = DP.find(key) || DP.find(Object.keys(links()).find(k => links()[k] === pubId)) || mine[0];
@@ -370,7 +370,7 @@ const DPC = (() => {
   }
   async function refreshBanner() { banner(); checkNew(1800000); }
 
-  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu nome de usuário, seus favoritos e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
+  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu nome de usuário, seus favoritos e o que você publicar. Não pedimos e-mail.', 'Para apagar tudo: Minha conta, Excluir conta.'];
 
   document.addEventListener('click', async ev => {
     const b = ev.target.closest && ev.target.closest('[data-dpc]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
@@ -417,14 +417,14 @@ const DPC = (() => {
     if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/hist/' + p.id]: null }, await token('user')).catch(() => { }); await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null }, await token('user')); await load(); paint(); }); }
     if (a === 'block') { store.set('rodix-dpc-blocked', blocked().concat(p.uid)); paint(); return info('Você não verá mais os pacotes deste criador.'); }
     if (a === 'star') return once(async () => {
-      if (!user || !user.verified || !user.nick) return A.require(() => view(p.id), true);
+      if (!user || !user.nick) return A.require(() => view(p.id));
       const n = +b.dataset.n;
       try { await patch({ ['dp/rate/' + p.id + '/' + user.uid]: n, ['dp/pub/' + p.id + '/rsum']: inc(n), ['dp/pub/' + p.id + '/rn']: inc(1) }, await token('user')); }
       catch (e) { if (/denied|401/i.test(e.message)) return info('Você já avaliou este pacote.'); throw e; }
       p.rsum += n; p.rn++; const r = store.get('rodix-dpc-myrate', {}); r[p.id] = n; store.set('rodix-dpc-myrate', r); view(p.id);
     });
     if (a === 'report') {
-      if (!user || !user.verified || !user.nick) return A.require(() => view(p.id), true);
+      if (!user || !user.nick) return A.require(() => view(p.id));
       return modal(`<h2>${E(T('Denunciar'))}</h2><div class="stack" style="gap:6px">${['Conteúdo ofensivo', 'Usa material sem autorização', 'Arquivo com problema', 'Spam'].map(x => B('report-ok', x, '', `data-k="${E(p.id)}" data-n="${E(x)}"`)).join('')}${B('close', 'Cancelar')}</div>`);
     }
     if (a === 'report-ok') { closeModal(); return once(async () => {

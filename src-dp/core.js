@@ -107,9 +107,15 @@ const DP = (() => {
   const find = key => packs.find(p => p.key === key);
   const add = (pk, on) => change('instalar ' + pk.manifest.name, async () => {
     pk.on = on ? Date.now() : 0; const dup = packs.find(p => p.manifest.id === pk.manifest.id); if (dup) pk.key = dup.key;
+    /* veio da comunidade por cima de outra versão: guarda a anterior (só uma) */
+    if (dup && pk.comm && (!dup.comm || dup.comm.up !== pk.comm.up)) pk.prev = Object.assign({}, dup, { prev: undefined });
     await save(pk); packs = packs.filter(p => p.key !== pk.key).concat(pk);
   });
   const toggle = (key, on) => change((on ? 'ativar ' : 'desativar ') + key, async () => { const p = find(key); p.on = on ? Date.now() : 0; await save(p); });
+  const revert = key => change('voltar versão ' + key, async () => {
+    const cur = find(key), old = Object.assign({}, cur.prev, { key, on: cur.on, prev: Object.assign({}, cur, { prev: undefined }) });
+    await save(old); packs = packs.map(p => p.key === key ? old : p);
+  });
   const remove = key => change('excluir ' + key, async () => { await idb('packs', 'readwrite', s => s.delete(key)); packs = packs.filter(p => p.key !== key); });
   const restoreOriginal = () => change('restaurar originais', async () => { for (const p of packs) { p.on = 0; await save(p); } });
 
@@ -200,6 +206,6 @@ const DP = (() => {
   }
   const blank = name => ({ key: 'dp' + Date.now().toString(36), on: 0, manifest: { id: 'pack.user-' + Date.now().toString(36), name, author: '', description: '', version: '1', gameVersions: [GAMEVER], created: new Date().toISOString().slice(0, 10), cover: '' }, teams: [], players: { edits: [], transfers: [], squads: {} }, competitions: [], stadiums: [], images: {} });
 
-  return { ready, list: () => packs.slice().sort((a, b) => a.manifest.name.localeCompare(b.manifest.name)), find, add, toggle, remove, restoreOriginal, conflicts, stats, parse, toZip, blank, image, apply, strip, structural, backups, restoreBackup,
+  return { ready, list: () => packs.slice().sort((a, b) => a.manifest.name.localeCompare(b.manifest.name)), find, add, revert, toggle, remove, restoreOriginal, conflicts, stats, parse, toZip, blank, image, apply, strip, structural, backups, restoreBackup,
     logo: id => logos[id] || null, logos: () => logos, orig: n => REV[n] || n, comps: compIds, compObj, clubs: () => Object.keys(BYID), idOf: clubId, current: () => curG };
 })();

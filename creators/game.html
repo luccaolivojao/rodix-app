@@ -1878,7 +1878,7 @@ const COIN_PACKS = [['Mini', 'R$ 1,29', 200, 'rodix_coins_200'], ['Básico', 'R$
 /* Pacotes de moedas ficam ocultos no iOS até o Acordo de Apps Pagos estar ativo e as compras aprovadas. */
 /* Modo gravação: recurso interno (só para o criador). Ativa apenas com localStorage rodix_dev_rec = '1'. */
 const CREATOR = true; /* true = Edição Creators (build separado) */
-const RX_BUILD=313;
+const RX_BUILD=314;
 const REC_MODE_OK = CREATOR || (function () { try { return localStorage.getItem('rodix_dev_rec') === '1'; } catch (e) { return false; } })();
 const HIDE_PACKS = (function () { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } })();
 const IAP = { prices: {}, ready: false, tried: false, busy: false };
@@ -12259,7 +12259,7 @@ function openControls() {
   $('#modal-box').oninput = cfgInput;
 }
 function openAbout() {
-  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 313. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
+  modal(`<h2>Sobre</h2><p>Rodix Football · Edição Creators · build 314. Jogo de futebol 2D focado na carreira de um jogador.</p><p class="mut"><b style="color:var(--fg)">Conteúdo:</b> todos os clubes, ligas, competições, jogadores, atributos, distintivos e uniformes são fictícios e gerados pelo jogo. As seleções usam apenas nomes de países. Formatos simplificados: Copa das Nações de 48 seleções a cada 4 anos.<br><b style="color:var(--fg)">Licenciado:</b> nada. Nenhum arquivo, logo ou código de outros jogos.</p><p><a href="https://lighthearted-zabaione-997778.netlify.app" target="_blank" rel="noopener" style="color:var(--fg);text-decoration:underline">Política de Privacidade</a></p><button class="btn pri" data-act="close-modal">Fechar</button>`);
 }
 async function openProfiles() {
   const all = await refreshSaves();
@@ -14493,6 +14493,30 @@ const DPT = {
 'avaliações':['rating','valoración','note','Bewertung','puan'],
 'Tamanho':['Size','Tamaño','Taille','Größe','Boyut'],
 'Exportar':['Export','Exportar','Exporter','Exportieren','Dışa aktar'],
+'Favoritar':['Favorite','Favorito','Favori','Favorit','Favorilere ekle'],
+'Atualização disponível':['Update available','Actualización disponible','Mise à jour disponible','Update verfügbar','Güncelleme var'],
+'Atualizado':['Updated','Actualizado','Mis à jour','Aktualisiert','Güncellendi'],
+'Atualizações de DataPacks disponíveis':['DataPack updates available','Actualizaciones de DataPacks disponibles','Mises à jour de DataPacks disponibles','DataPack-Updates verfügbar','DataPack güncellemeleri var'],
+'Um favorito seu recebeu atualização.':['One of your favorites was updated.','Se actualizó uno de tus favoritos.','Un de vos favoris a été mis à jour.','Ein Favorit wurde aktualisiert.','Favorilerinden biri güncellendi.'],
+'Atualizar todos':['Update all','Actualizar todo','Tout mettre à jour','Alle aktualisieren','Tümünü güncelle'],
+'Ver':['View','Ver','Voir','Ansehen','Gör'],
+'Voltar à versão anterior':['Restore previous version','Volver a la versión anterior','Revenir à la version précédente','Vorherige Version','Önceki sürüme dön'],
+'Histórico de versões':['Version history','Historial de versiones','Historique des versions','Versionsverlauf','Sürüm geçmişi'],
+'Novidades desta versão':['What is new in this version','Novedades de esta versión','Nouveautés de cette version','Neu in dieser Version','Bu sürümdeki yenilikler'],
+'Adicionado aos favoritos.':['Added to favorites.','Añadido a favoritos.','Ajouté aux favoris.','Zu Favoriten hinzugefügt.','Favorilere eklendi.'],
+'Removido dos favoritos.':['Removed from favorites.','Eliminado de favoritos.','Retiré des favoris.','Aus Favoriten entfernt.','Favorilerden çıkarıldı.'],
+'A versão atual fica guardada e você pode voltar a ela. Mudanças que você fez neste pacote serão substituídas. Suas carreiras não são apagadas.':['The current version is kept and you can go back to it. Your own changes to this pack will be replaced. Your careers are not deleted.','La versión actual se guarda y puedes volver a ella. Tus cambios en este paquete se reemplazarán. Tus carreras no se borran.','La version actuelle est conservée. Vos modifications de ce pack seront remplacées. Vos carrières ne sont pas supprimées.','Die aktuelle Version wird gespeichert. Eigene Änderungen am Paket werden ersetzt. Deine Karrieren bleiben erhalten.','Mevcut sürüm saklanır ve geri dönebilirsin. Pakette yaptığın değişiklikler silinir. Kariyerlerin silinmez.'],
+'A versão atual de cada pacote fica guardada. Mudanças que você fez neles serão substituídas. Suas carreiras não são apagadas.':['The current version of each pack is kept. Your own changes to them will be replaced. Your careers are not deleted.','La versión actual de cada paquete se guarda. Tus cambios se reemplazarán. Tus carreras no se borran.','La version actuelle de chaque pack est conservée. Vos modifications seront remplacées. Vos carrières ne sont pas supprimées.','Die aktuelle Version jedes Pakets wird gespeichert. Eigene Änderungen werden ersetzt. Deine Karrieren bleiben erhalten.','Her paketin mevcut sürümü saklanır. Yaptığın değişiklikler silinir. Kariyerlerin silinmez.'],
+'Atualizando…':['Updating…','Actualizando…','Mise à jour…','Aktualisieren…','Güncelleniyor…'],
+'Atualização concluída.':['Update complete.','Actualización completada.','Mise à jour terminée.','Update abgeschlossen.','Güncelleme tamamlandı.'],
+'Alguns pacotes não puderam ser atualizados. Eles continuam como estavam.':['Some packs could not be updated. They were left as they were.','Algunos paquetes no se pudieron actualizar. Siguen como estaban.','Certains packs n\'ont pas pu être mis à jour. Ils restent inchangés.','Einige Pakete konnten nicht aktualisiert werden. Sie bleiben unverändert.','Bazı paketler güncellenemedi. Olduğu gibi kaldılar.'],
+'O pacote volta a como era antes da última atualização. Suas carreiras não são apagadas.':['The pack goes back to how it was before the last update. Your careers are not deleted.','El paquete vuelve a como estaba antes de la última actualización. Tus carreras no se borran.','Le pack revient à son état précédent. Vos carrières ne sont pas supprimées.','Das Paket wird wie vor dem letzten Update. Deine Karrieren bleiben erhalten.','Paket son güncellemeden önceki haline döner. Kariyerlerin silinmez.'],
+'Versão anterior restaurada.':['Previous version restored.','Versión anterior restaurada.','Version précédente restaurée.','Vorherige Version wiederhergestellt.','Önceki sürüm geri yüklendi.'],
+'Instalados':['Installed','Instalados','Installés','Installiert','Yüklü'],
+'Favoritos':['Favorites','Favoritos','Favoris','Favoriten','Favoriler'],
+'Nenhum favorito ainda.':['No favorites yet.','Aún no hay favoritos.','Aucun favori.','Noch keine Favoriten.','Henüz favori yok.'],
+'Toque no coração de um DataPack para guardar aqui.':['Tap the heart on a DataPack to keep it here.','Toca el corazón de un DataPack para guardarlo aquí.','Touchez le cœur d\'un DataPack pour le garder ici.','Tippe auf das Herz eines DataPacks.','Bir DataPack\'i burada tutmak için kalbe dokun.'],
+'Guardamos seu e-mail para o login, seu apelido, seus favoritos e o que você publicar.':['We keep your email for sign-in, your nickname, your favorites and what you publish.','Guardamos tu correo para entrar, tu apodo, tus favoritos y lo que publiques.','Nous conservons votre e-mail, votre pseudo, vos favoris et vos publications.','Wir speichern E-Mail, Spitznamen, Favoriten und Veröffentlichungen.','E-postanı, takma adını, favorilerini ve yayınlarını saklarız.'],
 };
 const DPL = ['en', 'es', 'fr', 'de', 'tr'];
 const T = s => { const i = DPL.indexOf(typeof LANG === 'string' ? LANG : 'pt'); return i < 0 || !DPT[s] ? s : DPT[s][i]; };
@@ -14605,9 +14629,15 @@ const DP = (() => {
   const find = key => packs.find(p => p.key === key);
   const add = (pk, on) => change('instalar ' + pk.manifest.name, async () => {
     pk.on = on ? Date.now() : 0; const dup = packs.find(p => p.manifest.id === pk.manifest.id); if (dup) pk.key = dup.key;
+    /* veio da comunidade por cima de outra versão: guarda a anterior (só uma) */
+    if (dup && pk.comm && (!dup.comm || dup.comm.up !== pk.comm.up)) pk.prev = Object.assign({}, dup, { prev: undefined });
     await save(pk); packs = packs.filter(p => p.key !== pk.key).concat(pk);
   });
   const toggle = (key, on) => change((on ? 'ativar ' : 'desativar ') + key, async () => { const p = find(key); p.on = on ? Date.now() : 0; await save(p); });
+  const revert = key => change('voltar versão ' + key, async () => {
+    const cur = find(key), old = Object.assign({}, cur.prev, { key, on: cur.on, prev: Object.assign({}, cur, { prev: undefined }) });
+    await save(old); packs = packs.map(p => p.key === key ? old : p);
+  });
   const remove = key => change('excluir ' + key, async () => { await idb('packs', 'readwrite', s => s.delete(key)); packs = packs.filter(p => p.key !== key); });
   const restoreOriginal = () => change('restaurar originais', async () => { for (const p of packs) { p.on = 0; await save(p); } });
 
@@ -14698,7 +14728,7 @@ const DP = (() => {
   }
   const blank = name => ({ key: 'dp' + Date.now().toString(36), on: 0, manifest: { id: 'pack.user-' + Date.now().toString(36), name, author: '', description: '', version: '1', gameVersions: [GAMEVER], created: new Date().toISOString().slice(0, 10), cover: '' }, teams: [], players: { edits: [], transfers: [], squads: {} }, competitions: [], stadiums: [], images: {} });
 
-  return { ready, list: () => packs.slice().sort((a, b) => a.manifest.name.localeCompare(b.manifest.name)), find, add, toggle, remove, restoreOriginal, conflicts, stats, parse, toZip, blank, image, apply, strip, structural, backups, restoreBackup,
+  return { ready, list: () => packs.slice().sort((a, b) => a.manifest.name.localeCompare(b.manifest.name)), find, add, revert, toggle, remove, restoreOriginal, conflicts, stats, parse, toZip, blank, image, apply, strip, structural, backups, restoreBackup,
     logo: id => logos[id] || null, logos: () => logos, orig: n => REV[n] || n, comps: compIds, compObj, clubs: () => Object.keys(BYID), idOf: clubId, current: () => curG };
 })();
 /* ---------- escudos fictícios originais (SVG leve, desenhado a partir do ID do clube) ---------- */
@@ -14790,6 +14820,18 @@ const DPS = (() => {
 .dpx-hero .dpx-art{justify-items:end;padding-right:9%}
 .dpx-title{margin:0 0 12px;font:900 34px/1.05 'Big Shoulders Display',sans-serif}
 .dpx-page .dpx-cv{max-height:56vh}
+.dpx-w{position:relative;display:grid;min-width:0}
+.dpx-fav{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;padding:0;background:rgba(6,14,10,.74);color:#fff;font-size:20px;line-height:1;cursor:pointer;flex:none}
+.dpx-fav::after{content:'♡'}
+.dpx-fav[aria-pressed=true]{color:#ff5d7a}
+.dpx-fav[aria-pressed=true]::after{content:'♥'}
+.dpx-btns .dpx-fav,.dpx-favline .dpx-fav{position:static}
+.dpx-favline{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px}
+.dpx-seal{position:absolute;top:8px;left:8px;z-index:1;background:var(--info);color:#04121f;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;max-width:calc(100% - 62px)}
+.dpx-upd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--info);background:var(--panel);border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.dpx-ver{border-left:3px solid var(--line2);padding:2px 0 2px 12px;margin-bottom:10px}
+.dpx-ver small{color:var(--mut)}
+.dpx-ver p{margin:4px 0 0;white-space:pre-wrap}
 @media (max-height:500px){.dpx-top{margin-bottom:8px;padding:8px 0}.dpx-top h2{font-size:26px}.dpx-hero{min-height:150px}.dpx-hero .dpx-in{padding:14px 18px;gap:6px}.dpx-hero .dpx-in h3{font-size:30px}.dpx-acts{margin-top:8px}.dpx-act{padding:7px 10px}.dpx-act i{width:32px;height:32px}.dpx-h{margin:12px 0 8px}}
 @media (max-width:760px){.dpx-hero .dpx-art{place-items:start end;padding:18px}.dpx-acts{grid-template-columns:repeat(2,minmax(0,1fr))}.dpx-page{grid-template-columns:1fr}.dpx-row{grid-auto-columns:72%}.dpx-three{grid-template-columns:1fr}.dpx-nav{order:3;width:100%;justify-content:space-between}.dpx-nav button{padding:8px 10px}}
 `;
@@ -14829,12 +14871,22 @@ const DPUI = (() => {
   async function open() { await DP.ready; show('s-dp'); home(); }
   const coverOf = p => { const c = p.manifest.cover && p.images[p.manifest.cover]; return c ? DPS.art(' ') + `<img class="dpx-badge" src="${c}" alt="">` : DPS.art(p.manifest.name); };
   const pb = (a, label, k, cls) => `<button type="button" class="dpx-b ${cls || ''}" data-dp="${a}" data-k="${E(k)}">${E(T(label))}</button>`;
+  let msub = 'inst';
   function mine(mode) {
-    const list = DP.list();
-    const cards = list.map(p => { const s = DP.stats(p), m = p.manifest;
-      return `<div class="dpx-card" style="cursor:default"><span class="dpx-cv">${coverOf(p)}${p.on ? `<span class="dpx-pill"><i style="background:var(--good)">${E(T('ativo'))}</i></span>` : ''}</span><span class="dpx-tx"><span style="display:flex;gap:10px;align-items:center"><span style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b><small>v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''}</small></span>${mode === 'export' ? '' : `<button type="button" class="dpx-sw" role="switch" aria-checked="${!!p.on}" aria-label="${E(T(p.on ? 'Desativar' : 'Ativar'))}" data-dp="${p.on ? 'off' : 'on'}" data-k="${E(p.key)}"></button>`}</span><small>${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</small><span class="dpx-btns" style="margin-top:10px">${mode === 'export' ? pb('dl', 'Exportar DataPack', p.key, 'pri') : pb('edit', 'Editar', p.key) + `<button type="button" class="dpx-b pri" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + pb('share', 'Compartilhar', p.key) + pb('dl', 'Exportar', p.key, 'ghost') + pb('del', 'Excluir', p.key, 'ghost')}</span></span></div>`; }).join('');
-    DPS.shell('mine', T(mode === 'export' ? 'Exportar DataPack' : 'Meus DataPacks'), 'data-dp="home"', list.length ? `<div class="dpx-grid">${cards}</div>` : `<div class="dpx-empty"><b>${E(T('Nenhum DataPack instalado.'))}</b><div class="dpx-btns">${pb('create', 'Criar DataPack', '', 'pri')}${pb('import', 'Importar DataPack', '')}${pb('demo', 'Instalar pacote de demonstração', '')}</div></div>`);
-    DPS.top();
+    if (mode !== 'export' && mode) msub = mode;
+    const exp = mode === 'export', fav = !exp && msub === 'fav', all = DP.list(), cf = fav ? DPC.favCards() : { html: '', ids: [] };
+    const list = fav ? all.filter(p => DPC.isFav(DPC.favId(p)) && !cf.ids.includes(DPC.favId(p))) : all;
+    const cards = list.map(p => { const s = DP.stats(p), m = p.manifest, old = !exp && DPC.outdated(p);
+      return `<div class="dpx-w"><div class="dpx-card" style="cursor:default"><span class="dpx-cv">${coverOf(p)}${p.on ? `<span class="dpx-pill"><i style="background:var(--good)">${E(T('ativo'))}</i></span>` : ''}${old ? `<span class="dpx-seal">${E(T('Atualização disponível'))}</span>` : ''}</span><span class="dpx-tx"><span style="display:flex;gap:10px;align-items:center"><span style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b><small>v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''}</small></span>${mode === 'export' ? '' : `<button type="button" class="dpx-sw" role="switch" aria-checked="${!!p.on}" aria-label="${E(T(p.on ? 'Desativar' : 'Ativar'))}" data-dp="${p.on ? 'off' : 'on'}" data-k="${E(p.key)}"></button>`}</span><small>${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</small><span class="dpx-btns" style="margin-top:10px">${exp ? pb('dl', 'Exportar DataPack', p.key, 'pri') : (old ? `<button type="button" class="dpx-b pri" data-dpc="upd" data-k="${E(p.key)}">${E(T('Atualizar'))}</button>` : '') + pb('edit', 'Editar', p.key) + `<button type="button" class="dpx-b pri" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + pb('share', 'Compartilhar', p.key) + pb('dl', 'Exportar', p.key, 'ghost') + pb('del', 'Excluir', p.key, 'ghost') + (p.prev ? `<button type="button" class="dpx-b ghost" data-dpc="rev" data-k="${E(p.key)}">${E(T('Voltar à versão anterior'))}</button>` : '')}</span></span></div>${exp ? '' : DPC.heart(DPC.favId(p))}</div>`; }).join('');
+    const chip = (k, l) => `<button type="button" data-dp="msub" data-k="${k}" aria-pressed="${msub === k}">${E(T(l))}</button>`;
+    const n = DPC.pendingList().length;
+    const head = exp ? '' : `<div class="dpx-chips" style="margin-top:0">${chip('inst', 'Instalados')}${chip('fav', 'Favoritos')}</div>${n && !fav ? `<div class="dpx-upd"><b>${E(T('Atualização disponível'))} (${n})</b><button type="button" class="dpx-b pri" data-dpc="upd-all">${E(T('Atualizar todos'))}</button></div>` : ''}`;
+    const none = fav ? `<div class="dpx-empty"><b>${E(T('Nenhum favorito ainda.'))}</b><span>${E(T('Toque no coração de um DataPack para guardar aqui.'))}</span><button type="button" class="dpx-b pri" data-dpc="explore">${E(T('Explorar'))}</button></div>`
+      : `<div class="dpx-empty"><b>${E(T('Nenhum DataPack instalado.'))}</b><div class="dpx-btns">${pb('create', 'Criar DataPack', '', 'pri')}${pb('import', 'Importar DataPack', '')}${pb('demo', 'Instalar pacote de demonstração', '')}</div></div>`;
+    const scroll = document.querySelector('#s-dp'), same = $('#dp-root').dataset.view === 'mine' && !mode, y = scroll.scrollTop;
+    DPS.shell('mine', T(exp ? 'Exportar DataPack' : 'Meus DataPacks'), 'data-dp="home"', head + (cf.html || cards ? `<div class="dpx-grid">${cf.html}${cards}</div>` : none));
+    if (same) scroll.scrollTop = y; else DPS.top();
+    if (fav) { DPC.paintCovers(); DPC.ensure().then(ch => { if (ch && $('#dp-root').dataset.view === 'mine') mine(); }); }
   }
   const conflictHtml = list => list.length ? `<div class="card stack"><b>${E(T('Conflitos com pacotes ativos'))} (${list.length})</b>${list.slice(0, 8).map(c => `<div class="fine">${E(c.with)}: ${E(c.field)}</div>`).join('')}<div class="fine">${E(T('O pacote ativado por último terá prioridade.'))}</div></div>` : '';
   function preview(pk) {
@@ -14843,9 +14895,9 @@ const DPUI = (() => {
     modal(`<h2>${E(T('Prévia das alterações'))}</h2>${cover ? `<img src="${cover}" alt="" style="display:block;margin:0 auto;width:auto;height:110px;max-width:100%;object-fit:contain">` : ''}<p style="margin:0"><b translate="no">${E(m.name)}</b> v${E(m.version)} ${m.author ? E(T('por')) + ' ' + E(m.author) : ''}</p><p style="margin:0">${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}${s.unknown ? ` · ${s.unknown} ${E(T('IDs desconhecidos (ignorados)'))}` : ''}</p>${names}${conflictHtml(c)}<p class="fine">${E(T('Elencos e transferências valem para novas carreiras. Nomes, escudos, cores e uniformes também valem para as já iniciadas.'))}</p><div class="row" style="flex-wrap:wrap;gap:8px">${B('install-on', c.length ? 'Aplicar mesmo assim' : 'Instalar e ativar', 'pri')}${B('install', 'Instalar')}${B('close', 'Cancelar')}</div>`);
   }
   const bar = () => { modal(`<h2>${E(T('Lendo o arquivo…'))}</h2><div style="height:12px;background:var(--line);border-radius:6px;overflow:hidden"><i id="dp-bar" style="display:block;height:100%;width:4%;background:var(--acc)"></i></div>`); return f => { const b = $('#dp-bar'); if (b) b.style.width = Math.round(4 + f * 96) + '%'; }; };
-  async function importBuf(buf) {
+  async function importBuf(buf, comm) {
     const p = bar(); await new Promise(r => setTimeout(r, 30));
-    try { preview(await DP.parse(buf, p)); } catch (e) { console.warn(e); modal(`<h2>DataPacks</h2><p>${E(errText(e))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`); }
+    try { const pk = await DP.parse(buf, p); if (comm) pk.comm = comm; preview(pk); } catch (e) { console.warn(e); modal(`<h2>DataPacks</h2><p>${E(errText(e))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`); }
   }
   async function exportPack(pk, text) {
     const bytes = DP.toZip(pk), name = (pk.manifest.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'datapack') + '.zip';
@@ -14948,6 +15000,7 @@ const DPUI = (() => {
     const b = e.target.closest && e.target.closest('[data-dp]'); if (!b) return; e.preventDefault(); e.stopPropagation();
     const a = b.dataset.dp, k = b.dataset.k;
     if (a === 'open') return open();
+    if (a === 'msub') { msub = k; return mine(); }
     if (a === 'menu') return show('s-menu');
     if (a === 'home') return home();
     if (a === 'close') { pending = null; return closeModal(); }
@@ -14996,7 +15049,7 @@ const DPC = (() => {
     set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   };
   let user = store.get('rodix-dpc-user', null), anon = store.get('rodix-dpc-anon', null), tok = {};
-  let items = null, tab = 'all', query = '', filt = { cat: '', country: '', comp: '' }, after = null, shown = null, busy = false, from = '';
+  let items = null, tab = 'all', query = '', filt = { cat: '', country: '', comp: '' }, after = null, shown = null, busy = false, from = '', loadedAt = 0;
   const covers = {};
 
   /* ---- rede ---- */
@@ -15044,6 +15097,94 @@ const DPC = (() => {
     return null;
   }
 
+  /* ---- favoritos: no aparelho e, com conta, no Firebase ---- */
+  const favs = () => store.get('rodix-dpc-fav', {}), pend = () => store.get('rodix-dpc-favpend', {});
+  const latest = () => store.get('rodix-dpc-latest', {});
+  const isFav = id => Object.prototype.hasOwnProperty.call(favs(), id);
+  const favId = pk => (pk.comm && pk.comm.id) || store.get('rodix-dpc-pubs', {})[pk.key] || 'local:' + pk.key;
+  function setFav(id, on) {
+    const f = favs(); if (on) f[id] = latest()[id] || 0; else delete f[id]; store.set('rodix-dpc-fav', f);
+    if (!id.startsWith('local:')) { const q = pend(); q[id] = on ? 1 : 0; store.set('rodix-dpc-favpend', q); }
+  }
+  let syncing = null;
+  function sync() {
+    if (!user) return Promise.resolve();
+    return syncing || (syncing = (async () => {
+      try {
+        const uid = user.uid, auth = await token('user'), sent = pend(), remote = await get('dp/fav/' + uid, auth) || {};
+        const body = {}; for (const id in sent) body['dp/fav/' + uid + '/' + id] = sent[id] ? true : null;
+        if (Object.keys(body).length) await patch(body, auth);
+        if (!user || user.uid !== uid) return;
+        const q = pend(); for (const id in sent) if (q[id] === sent[id]) delete q[id]; store.set('rodix-dpc-favpend', q);
+        const ids = new Set(Object.keys(remote)), old = favs(), out = {};
+        for (const set of [sent, q]) for (const id in set) set[id] ? ids.add(id) : ids.delete(id);
+        for (const id of ids) out[id] = old[id] || latest()[id] || 0;
+        for (const id in old) if (id.startsWith('local:')) out[id] = 0;
+        store.set('rodix-dpc-fav', out);
+      } catch (e) { console.warn('favoritos', e); /* fica no aparelho e tenta depois */ }
+    })().finally(() => { syncing = null; }));
+  }
+  const heart = id => `<button type="button" class="dpx-fav" data-dpc="fav" data-k="${E(id)}" aria-pressed="${isFav(id)}" aria-label="${E(T('Favoritar'))}"></button>`;
+
+  /* ---- atualizações: nunca instala nada sem o jogador tocar ---- */
+  const installed = id => DP.list().find(p => p.comm && p.comm.id === id);
+  const outdated = pk => !!(pk && pk.comm && latest()[pk.comm.id] > pk.comm.up);
+  const pendingList = () => DP.list().filter(outdated);
+  const favUpdated = id => { const seen = favs()[id]; return !!seen && latest()[id] > seen && !installed(id); };
+  const seal = id => { const p = installed(id); return p && outdated(p) ? `<span class="dpx-seal">${E(T('Atualização disponível'))}</span>` : favUpdated(id) ? `<span class="dpx-seal">${E(T('Atualizado'))}</span>` : ''; };
+  const watched = () => [...new Set(DP.list().filter(p => p.comm).map(p => p.comm.id).concat(Object.keys(favs()).filter(k => !k.startsWith('local:'))))];
+  function remember(ups) {
+    const l = latest(), f = favs();
+    for (const id in ups) { if (ups[id]) l[id] = ups[id]; else delete l[id]; if (f[id] === 0 && ups[id]) f[id] = ups[id]; }
+    store.set('rodix-dpc-latest', l); store.set('rodix-dpc-fav', f);
+  }
+  let told = '';
+  function notify() {
+    banner();
+    const n = pendingList().length, f = Object.keys(favs()).filter(favUpdated).length, sig = n + '/' + f;
+    if (sig === told || (!n && !f)) return; told = sig;
+    toast(n ? T('Atualizações de DataPacks disponíveis') + ': ' + n : T('Um favorito seu recebeu atualização.'));
+  }
+  /* consulta leve: só a data de cada pacote instalado ou favorito, no máximo a cada meia hora */
+  async function checkNew(minAge) {
+    await DP.ready;
+    const ids = watched().slice(0, 40), last = store.get('rodix-dpc-checked', {});
+    if (ids.length && (Date.now() - (last.at || 0) >= minAge || ids.some(i => !(last.ids || []).includes(i)))) {
+      try {
+        await sync(); const ups = {};
+        for (const id of watched().slice(0, 40)) ups[id] = await get('dp/pub/' + encodeURIComponent(id) + '/up');
+        remember(ups); store.set('rodix-dpc-checked', { at: Date.now(), ids: Object.keys(ups) });
+      } catch (e) { /* sem internet: usa o que já sabia */ }
+    }
+    notify();
+  }
+  window.addEventListener('online', () => checkNew(600000));
+  async function install(key) {
+    const old = DP.find(key), id = old.comm.id;
+    const meta = await get('dp/pub/' + encodeURIComponent(id)); if (!meta) return false;
+    const { pk } = await fetchPack({ id }); pk.manifest.id = old.manifest.id; pk.comm = { id, up: meta.up, ver: meta.ver };
+    remember({ [id]: meta.up }); return DP.add(pk, !!old.on);
+  }
+  const ask = (title, msg, ok, key) => modal(`<h2>${E(T(title))}</h2><p>${E(T(msg))}</p><div class="row" style="gap:8px">${B(ok, title, 'pri', `data-k="${E(key)}"`)}${B('close', 'Cancelar')}</div>`);
+  function refresh() {
+    const v = root().dataset.view;
+    if (shown) view(shown); else if (v === 'home') paintHub(items ? 'ok' : 'off'); else if (v === 'explore' && items) paint(); else if (v === 'mine') DPUI.mine();
+  }
+  /* para "Meus": busca a lista só quando a aba de favoritos precisa dela */
+  async function ensure() {
+    if (items || !Object.keys(favs()).some(k => !k.startsWith('local:'))) return false;
+    try { await load(); return true; } catch (e) { return false; }
+  }
+  const favCards = () => { const l = (items || []).filter(p => visible(p) && isFav(p.id)); return { html: l.map(p => card(p)).join(''), ids: l.map(p => p.id) }; };
+
+  const hist = {};
+  async function history(p) {
+    const key = p.id + ':' + p.up;
+    if (!hist[key]) { try { hist[key] = Object.values(await get('dp/hist/' + encodeURIComponent(p.id)) || {}).filter(h => h && clean(h.ver) && clean(h.notes || '')).sort((a, b) => b.at - a.at).slice(0, 20); } catch (e) { return; } }
+    const el = $('#dpc-hist'); if (!el || el.dataset.k !== p.id || !hist[key].length) return;
+    el.innerHTML = `<div class="dpx-h"><b>${E(T('Histórico de versões'))}</b></div>` + hist[key].map(h => `<div class="dpx-ver"><b translate="no">v${E(h.ver)}</b> <small>${E(new Date(h.at).toLocaleDateString())}</small><p translate="no">${E(h.notes || '—')}</p></div>`).join('');
+  }
+
   /* ---- telas ---- */
   const E = v => esc(v), B = (a, label, cls, extra) => `<button type="button" class="btn ${cls || ''}" data-dpc="${a}" ${extra || ''}>${E(T(label))}</button>`;
   const X = (a, label, cls, extra) => `<button type="button" class="dpx-b ${cls || ''}" data-dpc="${a}" ${extra || ''}>${E(T(label))}</button>`;
@@ -15071,6 +15212,7 @@ const DPC = (() => {
   async function load() {
     const j = await get('dp/pub') || {};
     items = Object.entries(j).map(([id, p]) => Object.assign({ id }, p)).filter(p => p && p.name && p.uid);
+    loadedAt = Date.now(); const ups = {}; for (const id of watched()) ups[id] = null; for (const p of items) ups[p.id] = p.up; remember(ups);
     if (items.length) firstDone();
   }
   const TABS = [['week', 'Destaques da semana'], ['dl', 'Mais baixados'], ['new', 'Mais recentes'], ['rate', 'Mais bem avaliados'], ['all', 'Todas as criações'], ['mine', 'Meus DataPacks'], ['pubs', 'Minhas publicações']];
@@ -15087,7 +15229,7 @@ const DPC = (() => {
     else l.sort((a, b) => b.up - a.up);
     return l;
   }
-  const card = (p, rank) => `<button type="button" class="dpx-card" data-dpc="view" data-k="${E(p.id)}"><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span><span class="dpx-pill"><i>⬇ ${+p.dl || 0}</i><i>★ ${p.rn ? avg(p).toFixed(1) : '–'}</i></span>${rank ? `<span class="dpx-rank">${rank}</span>` : ''}</span><span class="dpx-tx"><b translate="no">${E(p.name)}</b><small translate="no">${E(p.nick)} · ${E(catName(p.cat))}</small></span></button>`;
+  const card = (p, rank) => `<div class="dpx-w"><button type="button" class="dpx-card" data-dpc="view" data-k="${E(p.id)}"><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span><span class="dpx-pill"><i>⬇ ${+p.dl || 0}</i><i>★ ${p.rn ? avg(p).toFixed(1) : '–'}</i></span>${rank ? `<span class="dpx-rank">${rank}</span>` : ''}${seal(p.id)}</span><span class="dpx-tx"><b translate="no">${E(p.name)}</b><small translate="no">${E(p.nick)} · ${E(catName(p.cat))}</small></span></button>${heart(p.id)}</div>`;
   async function cover(id) {
     if (covers[id] === undefined) { try { const d = await get('dp/cover/' + encodeURIComponent(id)); covers[id] = typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) ? d : ''; } catch (e) { return; } }
     if (covers[id]) document.querySelectorAll('#dp-root [data-cover]').forEach(el => { if (el.dataset.cover === id && !el.querySelector('img')) el.innerHTML = `<img src="${covers[id]}" alt="">`; });
@@ -15102,7 +15244,7 @@ const DPC = (() => {
     const week = all.filter(p => p.up > Date.now() - 7 * 864e5), score = p => p.dl + avg(p) * Math.min(p.rn, 20) * 2;
     const top = (week.length ? week : all).slice().sort((a, b) => score(b) - score(a))[0];
     const hero = top
-      ? `<div class="dpx-hero"><span class="dpx-bg"><span data-cover="${E(top.id)}">${DPS.art(top.name)}</span></span><div class="dpx-in"><span class="dpx-tag">${E(T('Destaque'))}</span><h3 translate="no">${E(top.name)}</h3><p><span translate="no">${E(top.nick)}</span> · ⬇ ${+top.dl || 0} · ${E(stars(top))}</p><div class="dpx-btns">${X('view', 'Ver pacote', 'pri', `data-k="${E(top.id)}"`)}${X('explore', 'Explorar')}</div></div></div>`
+      ? `<div class="dpx-hero"><span class="dpx-bg"><span data-cover="${E(top.id)}">${DPS.art(top.name)}</span></span><div class="dpx-in"><span class="dpx-tag">${E(T('Destaque'))}</span><h3 translate="no">${E(top.name)}</h3><p><span translate="no">${E(top.nick)}</span> · ⬇ ${+top.dl || 0} · ${E(stars(top))}</p><div class="dpx-btns">${X('view', 'Ver pacote', 'pri', `data-k="${E(top.id)}"`)}${X('explore', 'Explorar')}${heart(top.id)}</div></div></div>`
       : `<div class="dpx-hero"><span class="dpx-bg">${DPS.art('Rodix Football', 145)}</span><div class="dpx-in"><span class="dpx-tag">DataPacks</span><h3>${E(T('Seu futebol, do seu jeito'))}</h3><p>${E(T('Crie clubes, escudos, uniformes e elencos, e compartilhe com a comunidade.'))}</p><div class="dpx-btns"><button type="button" class="dpx-b pri" data-dp="create">${E(T('Criar DataPack'))}</button><button type="button" class="dpx-b" data-dp="demo">${E(T('Testar pacote demo'))}</button></div></div></div>`;
     const act = (attr, icon, label) => `<button type="button" class="dpx-act" ${attr}><i>${ico(icon, 20)}</i><span>${E(T(label))}</span></button>`;
     const acts = `<div class="dpx-acts">${act('data-dp="create"', 'shield', 'Criar DataPack')}${act('data-dp="import"', 'folder', 'Importar .zip')}${act('data-dp="demo"', 'ball', 'Pacote demo')}${act('data-dp="tut"', 'boot', 'Tutorial')}</div>`;
@@ -15116,12 +15258,13 @@ const DPC = (() => {
       + row('Recém-publicados', all.slice().sort((a, b) => b.up - a.up).slice(0, 10), 'new')
       + `<div class="dpx-h"><b>${E(T('Categorias'))}</b></div><div class="dpx-chips">${CATS.map(([k, n]) => `<button type="button" data-dpc="seecat" data-k="${k}">${E(T(n))}</button>`).join('')}</div>`;
     const tool = (a, label) => `<button type="button" data-dp="${a}">${E(T(label))}</button>`;
-    return hero + acts + community + `<div class="dpx-tools">${tool('editor', 'Editor de equipes')}${tool('export', 'Exportar DataPack')}${tool('restore', 'Restaurar dados originais')}${tool('backups', 'Restaurar backup')}${tool('how', 'Como funciona?')}<button type="button" data-dpc="rules">${E(T('Regras e privacidade'))}</button></div>`;
+    const n = pendingList().length, upd = n ? `<div class="dpx-upd"><b>${E(T('Atualização disponível'))} (${n})</b><div class="dpx-btns">${X('updates', 'Ver')}${X('upd-all', 'Atualizar todos', 'pri')}</div></div>` : '';
+    return upd + hero + acts + community + `<div class="dpx-tools">${tool('editor', 'Editor de equipes')}${tool('export', 'Exportar DataPack')}${tool('restore', 'Restaurar dados originais')}${tool('backups', 'Restaurar backup')}${tool('how', 'Como funciona?')}<button type="button" data-dpc="rules">${E(T('Regras e privacidade'))}</button></div>`;
   }
   function paintHub(state) { DPS.shell('home', 'DataPacks', 'data-dp="menu"', hubBody(state)); loadCovers(); }
   async function hub() {
     shown = null; paintHub(items ? 'ok' : 'loading'); DPS.top();
-    let state = 'ok'; try { await load(); } catch (e) { state = items ? 'ok' : 'off'; }
+    let state = 'ok'; try { if (!items || Date.now() - loadedAt > 180000) { await load(); await sync(); } notify(); } catch (e) { state = items ? 'ok' : 'off'; }
     const s = document.querySelector('#s-dp'), y = s.scrollTop;
     if (root().dataset.view === 'home') { paintHub(state); s.scrollTop = y; }
   }
@@ -15150,7 +15293,7 @@ const DPC = (() => {
   async function open() {
     await DP.ready; show('s-dp');
     DPS.shell('explore', T('Explorar'), 'data-dp="home"', `<p class="mut">${E(T('Carregando…'))}</p>`); DPS.top();
-    try { await load(); paint(); }
+    try { await load(); await sync(); paint(); notify(); }
     catch (e) { console.warn(e); DPS.shell('explore', T('Explorar'), 'data-dp="home"', offline()); }
   }
 
@@ -15159,8 +15302,11 @@ const DPC = (() => {
     const p = items.find(x => x.id === id); if (!p) return paint();
     const mine = user && p.uid === user.uid, pid = `data-k="${E(p.id)}"`, mn = store.get('rodix-dpc-myrate', {})[p.id] || 0;
     const stat = (v, l) => `<div><b>${E(v)}</b><small>${E(T(l))}</small></div>`;
-    page('Página do pacote', 'list', `<h3 class="dpx-title" translate="no">${E(p.name)}</h3><div class="dpx-page"><div><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span></span><p class="mut" style="margin:12px 0 0" translate="no">${E(T('por'))} ${E(p.nick)} · v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</p><p style="white-space:pre-wrap" translate="no">${E(p.desc)}</p><p class="fine">${E(T('Compatível com Rodix Football 1.4'))}</p>${p.rep >= HIDE ? `<p class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</p>` : ''}</div><div><div class="dpx-btns" style="flex-direction:column;align-items:stretch">${X('apply', 'Aplicar', 'pri', pid)}${X('get', 'Baixar gratuitamente', '', pid)}${X('share', 'Compartilhar', '', pid)}</div><div class="dpx-stats">${stat(+p.dl || 0, 'downloads')}${stat(p.rn ? avg(p).toFixed(1) + ' ★' : '–', 'avaliações')}${stat(kb(p.size), 'Tamanho')}${stat(date(p), 'Atualizado em')}${stat(+p.clubs || 0, 'clubes')}${stat(+p.players || 0, 'jogadores')}</div>${mine ? `<div class="dpx-btns">${X('update', 'Atualizar publicação', '', pid)}${X('unpub', 'Excluir publicação', 'ghost', pid)}</div>` : `<div class="dpx-btns"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="dpx-star ${n <= mn ? 'on' : ''}" data-dpc="star" data-k="${E(p.id)}" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div><div class="dpx-btns" style="margin-top:8px">${X('report', 'Denunciar', 'ghost', pid)}${X('block', 'Ocultar criador', 'ghost', pid)}</div>`}</div></div>`);
-    shown = id; cover(id);
+    const inst = installed(p.id), old = inst && outdated(inst);
+    const main = (old ? X('upd', 'Atualizar', 'pri', `data-k="${E(inst.key)}"`) : X('apply', 'Aplicar', 'pri', pid) + X('get', 'Baixar gratuitamente', '', pid)) + X('share', 'Compartilhar', '', pid) + (inst && inst.prev ? X('rev', 'Voltar à versão anterior', '', `data-k="${E(inst.key)}"`) : '') + `<div class="dpx-favline">${heart(p.id)}<span>${E(T('Favoritar'))}</span></div>`;
+    page('Página do pacote', 'list', `<h3 class="dpx-title" translate="no">${E(p.name)}</h3><div class="dpx-page"><div><span class="dpx-cv"><span data-cover="${E(p.id)}">${DPS.art(p.name)}</span></span><p class="mut" style="margin:12px 0 0" translate="no">${E(T('por'))} ${E(p.nick)} · v${E(p.ver)} · ${E(catName(p.cat))}${natName(p.country) ? ' · ' + E(natName(p.country)) : ''}${compName2(p.comp) ? ' · ' + E(compName2(p.comp)) : ''}</p><p style="white-space:pre-wrap" translate="no">${E(p.desc)}</p><p class="fine">${E(T('Compatível com Rodix Football 1.4'))}</p>${old ? `<p><span class="dpx-seal" style="position:static">${E(T('Atualização disponível'))}</span></p>` : ''}<div id="dpc-hist" data-k="${E(p.id)}"></div>${p.rep >= HIDE ? `<p class="fine">${E(T('Oculto por denúncias. Só você vê.'))}</p>` : ''}</div><div><div class="dpx-btns" style="flex-direction:column;align-items:stretch">${main}</div><div class="dpx-stats">${stat(+p.dl || 0, 'downloads')}${stat(p.rn ? avg(p).toFixed(1) + ' ★' : '–', 'avaliações')}${stat(kb(p.size), 'Tamanho')}${stat(date(p), 'Atualizado em')}${stat(+p.clubs || 0, 'clubes')}${stat(+p.players || 0, 'jogadores')}</div>${mine ? `<div class="dpx-btns">${X('update', 'Atualizar publicação', '', pid)}${X('unpub', 'Excluir publicação', 'ghost', pid)}</div>` : `<div class="dpx-btns"><span class="lbl">${E(T('Sua nota'))}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="dpx-star ${n <= mn ? 'on' : ''}" data-dpc="star" data-k="${E(p.id)}" data-n="${n}" aria-label="${n}">★</button>`).join('')}</div><div class="dpx-btns" style="margin-top:8px">${X('report', 'Denunciar', 'ghost', pid)}${X('block', 'Ocultar criador', 'ghost', pid)}</div>`}</div></div>`);
+    shown = id; cover(id); history(p);
+    if (isFav(id)) { const f = favs(); f[id] = p.up; store.set('rodix-dpc-fav', f); }
   }
   async function fetchPack(p) {
     const b64 = await get('dp/file/' + encodeURIComponent(p.id), user ? await token('user') : null);
@@ -15181,16 +15327,18 @@ const DPC = (() => {
   }
   async function signedIn(j) {
     user = { uid: j.localId, rt: j.refreshToken, email: j.email, verified: false }; tok.user = { id: j.idToken, uid: j.localId, exp: Date.now() + 3500000 };
-    const look = await post('lookup', { idToken: j.idToken }); user.verified = !!(look.users && look.users[0] && look.users[0].emailVerified); store.set('rodix-dpc-user', user);
+    const look = await post('lookup', { idToken: j.idToken }); user.verified = !!(look.users && look.users[0] && look.users[0].emailVerified); store.set('rodix-dpc-user', user); await sync();
     if (user.verified) return goOn();
     account(after);
   }
   const goOn = () => { const f = after; after = null; if (f) return f(); paint(); };
-  const logout = () => { user = null; tok = {}; store.set('rodix-dpc-user', null); };
+  const logout = () => { user = null; tok = {}; store.set('rodix-dpc-user', null); store.set('rodix-dpc-favpend', null); };
   async function deleteAccount() {
     const id = await token('user', true); await load();
+    for (const p of items.filter(x => x.uid === user.uid)) await patch({ ['dp/hist/' + p.id]: null }, id).catch(() => { });
     const body = {}; for (const p of items.filter(x => x.uid === user.uid)) Object.assign(body, { ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null });
     if (Object.keys(body).length) await patch(body, id);
+    await patch({ ['dp/fav/' + user.uid]: null }, id).catch(() => { });
     await post('delete', { idToken: id }); logout(); store.set('rodix-dpc-pubs', null); await load(); paint(); info('Conta e publicações excluídas.');
   }
 
@@ -15206,7 +15354,7 @@ const DPC = (() => {
     const pk = DP.find(key) || DP.find(Object.keys(links()).find(k => links()[k] === pubId)) || mine[0];
     pub = { key: pk.key, id: old ? old.id : null, cover: '' };
     const m = pk.manifest, nats = [['', T('(nenhum)')]].concat(Object.keys(NATIONS).map(k => [k, NATIONS[k].n]).sort((a, b) => a[1].localeCompare(b[1])));
-    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}${fld('dpc-nick', 'Apelido do criador', old ? old.nick : store.get('rodix-dpc-nick', m.author), 'maxlength="24"')}${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? old.ver : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
+    page(old ? 'Atualizar publicação' : 'Publicar na comunidade', 'list', `<div class="card stack">${sel('dpc-pack', 'DataPack', mine.map(x => [x.key, x.manifest.name]), pk.key)}${fld('dpc-name', 'Nome do pacote', old ? old.name : m.name, 'maxlength="40"')}${fld('dpc-nick', 'Apelido do criador', old ? old.nick : store.get('rodix-dpc-nick', m.author), 'maxlength="24"')}${fld('dpc-desc', 'Descrição', old ? old.desc : m.description, 'maxlength="300"')}${old ? fld('dpc-notes', 'Novidades desta versão', '', 'maxlength="300"') : ''}<div class="grid2">${sel('dpc-fcat', 'Categoria', CATS.map(([k, n]) => [k, T(n)]), old ? old.cat : 'full')}${fld('dpc-ver', 'Versão', old ? (/^\d+$/.test(old.ver) ? String(+old.ver + 1) : old.ver) : m.version, 'maxlength="10"')}${sel('dpc-fnat', 'País', nats, old ? old.country : '')}${sel('dpc-fcomp', 'Campeonato', [['', T('(nenhum)')]].concat(DP.comps().map(i => [i, DP.compObj(i).n])), old ? old.comp : '')}</div><label class="stack" style="gap:4px"><span class="lbl">${E(T('Imagem de capa'))}</span><input type="file" id="dpc-img" accept="image/png,image/jpeg,image/webp"><span id="dpc-prev"></span></label>${check('dpc-auth', 'Declaro que criei este conteúdo ou tenho autorização para publicá-lo.')}<div class="row">${B('publish', 'Publicar na comunidade', 'pri')}</div><p class="fine">${E(T('Seu apelido e o pacote ficam públicos. Seu e-mail não aparece.'))}</p></div>`);
     root().onchange = async ev => {
       if (ev.target.id === 'dpc-pack') return form(ev.target.value, null);
       if (ev.target.id !== 'dpc-img') return;
@@ -15228,7 +15376,8 @@ const DPC = (() => {
   async function publish() {
     const pk = DP.find(pub.key), val = id => $('#' + id).value.trim().replace(/[<>]/g, '');
     const f = { nick: val('dpc-nick'), name: val('dpc-name'), desc: val('dpc-desc'), ver: val('dpc-ver') || '1', authorized: $('#dpc-auth').checked };
-    const bad = review(f, pk); if (bad) return info(bad);
+    const notes = $('#dpc-notes') ? val('dpc-notes') : '';
+    const bad = review(f, pk) || (clean(notes) && !CONTACT.test(notes) ? null : 'O texto tem palavras ou contatos não permitidos.'); if (bad) return info(bad);
     const out = JSON.parse(JSON.stringify(pk)); Object.assign(out.manifest, { name: f.name, author: f.nick, description: f.desc, version: f.ver });
     const bytes = DP.toZip(out); if (bytes.length > MAXZIP) return info('Pacote grande demais para publicar (máximo 1 MB). Use imagens menores.');
     await DP.parse(bytes); /* mesma validação de quem vai baixar */
@@ -15241,6 +15390,7 @@ const DPC = (() => {
     else { body['dp/pub/' + id] = Object.assign(data, { dl: 0, rsum: 0, rn: 0, rep: 0 }); body['dp/last/' + user.uid] = NOW; }
     try { await patch(body, await token('user', true)); }
     catch (e) { if (/denied|401/i.test(e.message) && !pub.id) return info('Publicação recusada. Espere 10 minutos entre publicações novas.'); throw e; }
+    try { await patch({ ['dp/hist/' + id + '/v' + Date.now().toString(36)]: { ver: f.ver, notes, at: NOW } }, await token('user')); } catch (e) { console.warn('histórico', e); }
     store.set('rodix-dpc-nick', f.nick); const l = links(); l[pub.key] = id; store.set('rodix-dpc-pubs', l); if (pub.cover) covers[id] = pub.cover;
     firstDone(); await load(); view(id); info('Publicado na comunidade!');
   }
@@ -15252,10 +15402,12 @@ const DPC = (() => {
     const el = document.getElementById('dp-banner'); if (!el) return;
     el.innerHTML = isDone() ? B('open', 'Central da Comunidade', 'dark', 'style="width:100%"')
       : `<div class="card" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;padding:8px 12px"><div style="flex:1 1 320px;font-size:13px"><b>${E(T('SEJA UM DOS PRIMEIROS CRIADORES!'))}</b><br>${E(T('Crie, personalize e compartilhe seus próprios DataPacks com a comunidade Rodix Football!'))}</div><div class="row" style="gap:6px">${B('create', 'Criar DataPack', 'pri sm')}${B('open', 'Explorar comunidade', 'sm')}</div></div>`;
+    const n = pendingList().length;
+    if (n) el.insertAdjacentHTML('beforeend', `<button type="button" class="btn pri" data-dpc="updates" style="width:100%;margin-top:6px">${E(T('Atualização disponível'))} (${n})</button>`);
   }
-  async function refreshBanner() { banner(); if (isDone()) return; try { if (await get('dp/meta/first') === true) firstDone(); } catch (e) { } }
+  async function refreshBanner() { banner(); checkNew(1800000); if (isDone()) return; try { if (await get('dp/meta/first') === true) firstDone(); } catch (e) { } }
 
-  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu apelido e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
+  const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias de pessoas diferentes ocultam o pacote automaticamente.', 'Guardamos seu e-mail para o login, seu apelido, seus favoritos e o que você publicar.', 'Para apagar tudo: Minha conta, Excluir conta.'];
 
   document.addEventListener('click', async ev => {
     const b = ev.target.closest && ev.target.closest('[data-dpc]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
@@ -15294,13 +15446,28 @@ const DPC = (() => {
     if (a === 'delacc-ok') { closeModal(); return once(deleteAccount); }
     if (a === 'form') return once(() => form(k));
     if (a === 'publish') return once(publish);
+    if (a === 'fav') {
+      const on = !isFav(k); setFav(k, on); document.querySelectorAll('[data-dpc="fav"]').forEach(x => { if (x.dataset.k === k) x.setAttribute('aria-pressed', on); });
+      toast(T(on ? 'Adicionado aos favoritos.' : 'Removido dos favoritos.')); if (root().dataset.view === 'mine') DPUI.mine(); sync(); return;
+    }
+    if (a === 'updates') { show('s-dp'); return DPUI.mine('inst'); }
+    if (a === 'upd') return ask('Atualizar', 'A versão atual fica guardada e você pode voltar a ela. Mudanças que você fez neste pacote serão substituídas. Suas carreiras não são apagadas.', 'upd-ok', k);
+    if (a === 'upd-all') return ask('Atualizar todos', 'A versão atual de cada pacote fica guardada. Mudanças que você fez neles serão substituídas. Suas carreiras não são apagadas.', 'upd-ok', '*');
+    if (a === 'upd-ok') { closeModal(); return once(async () => {
+      const keys = k === '*' ? pendingList().map(x => x.key) : [k]; let done = 0;
+      modal(`<p>${E(T('Atualizando…'))}</p>`);
+      for (const key of keys) { try { if (await install(key)) done++; } catch (e) { console.warn(e); } }
+      refresh(); banner(); info(done === keys.length ? 'Atualização concluída.' : 'Alguns pacotes não puderam ser atualizados. Eles continuam como estavam.');
+    }); }
+    if (a === 'rev') return ask('Voltar à versão anterior', 'O pacote volta a como era antes da última atualização. Suas carreiras não são apagadas.', 'rev-ok', k);
+    if (a === 'rev-ok') { closeModal(); return once(async () => { const ok = await DP.revert(k); refresh(); banner(); info(ok ? 'Versão anterior restaurada.' : 'Não foi possível concluir. Tente de novo.'); }); }
     if (!p) return;
-    if (a === 'get') return once(async () => { const { pk } = await fetchPack(p); if (await DP.add(pk, false)) { await countDownload(p); view(p.id); info('Baixado. Está em Meus DataPacks.'); } else info('Não foi possível concluir. Tente de novo.'); });
-    if (a === 'apply') return once(async () => { const { bytes } = await fetchPack(p); await countDownload(p); await DPUI.importBuf(bytes); });
+    if (a === 'get') return once(async () => { const { pk } = await fetchPack(p); pk.comm = { id: p.id, up: p.up, ver: p.ver }; remember({ [p.id]: p.up }); if (await DP.add(pk, false)) { await countDownload(p); view(p.id); info('Baixado. Está em Meus DataPacks.'); } else info('Não foi possível concluir. Tente de novo.'); });
+    if (a === 'apply') return once(async () => { const { bytes } = await fetchPack(p); await countDownload(p); remember({ [p.id]: p.up }); await DPUI.importBuf(bytes, { id: p.id, up: p.up, ver: p.ver }); });
     if (a === 'share') return once(async () => { const { pk } = await fetchPack(p); toast(T('Código do pacote') + ': ' + p.id); await DPUI.sharePack(pk, 'Rodix Football · ' + p.name + ' · ' + T('Código do pacote') + ': ' + p.id); });
     if (a === 'update') return once(() => form(null, p.id));
     if (a === 'unpub') return modal(`<h2>${E(T('Excluir publicação'))}</h2><p>${E(T('O pacote sai da comunidade. A cópia no seu aparelho continua.'))}</p><div class="row" style="gap:8px">${B('unpub-ok', 'Excluir publicação', 'pri', `data-k="${E(p.id)}"`)}${B('close', 'Cancelar')}</div>`);
-    if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null }, await token('user')); await load(); paint(); }); }
+    if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/hist/' + p.id]: null }, await token('user')).catch(() => { }); await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null }, await token('user')); await load(); paint(); }); }
     if (a === 'block') { store.set('rodix-dpc-blocked', blocked().concat(p.uid)); paint(); return info('Você não verá mais os pacotes deste criador.'); }
     if (a === 'star') return once(async () => {
       if (!user || !user.verified) return account(() => view(p.id));
@@ -15319,7 +15486,7 @@ const DPC = (() => {
       p.rep++; info('Denúncia enviada. Obrigado.');
     }); }
   }, true);
-  return { open, hub, form, banner, refreshBanner };
+  return { open, hub, form, banner, refreshBanner, heart, favId, isFav, outdated, pendingList, favCards, ensure, paintCovers: loadCovers };
 })();
 /* ---------- DATAPACKS · ligação com o jogo ---------- */
 (() => {

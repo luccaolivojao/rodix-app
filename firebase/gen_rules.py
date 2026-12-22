@@ -16,6 +16,9 @@ owned=lambda n:".write"
 rules={"rules":{
  
  "dp":{
+  "fav":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth.uid === $uid","$id":{".validate":"newData.val() === true && $id.length <= 40"}}},
+  "hist":{"$id":{".read":"root.child('dp/pub/'+$id+'/rep').val() < 3",".write":"%s && %s"%(V,OWN),
+     "$v":{".validate":"newData.hasChildren(['ver','at']) && $v.length <= 20","ver":S(10),"notes":S(300,0),"at":{".validate":"newData.val() === now"},"$other":{".validate":False}}}},
   "meta":{"first":{".read":True,".write":V,".validate":"newData.val() === true"}},
   "last":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":"%s && auth.uid === $uid"%V,".validate":"newData.val() === now"}},
   "pub":{".read":True,"$id":{

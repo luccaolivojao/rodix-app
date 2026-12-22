@@ -5,7 +5,7 @@ Publicar numa página com URL pública e informar o endereço no Google Play e n
 ## Texto
 O Rodix Football funciona sem internet e sem conta. A conta é opcional e só serve para publicar, avaliar e denunciar DataPacks na Central da Comunidade.
 
-**O que guardamos:** e-mail e senha (a senha é tratada pelo Firebase Authentication, do Google; não temos acesso a ela), apelido de criador, pacotes e capas publicados, notas, denúncias e um identificador técnico usado para contar downloads.
+**O que guardamos:** e-mail e senha (a senha é tratada pelo Firebase Authentication, do Google; não temos acesso a ela), apelido de criador, pacotes e capas publicados, notas, favoritos (só quem tem conta; visíveis apenas para você), denúncias e um identificador técnico usado para contar downloads.
 
 **O que fica público:** apelido, pacote, capa, descrição, data, downloads e avaliações. O e-mail nunca aparece.
 

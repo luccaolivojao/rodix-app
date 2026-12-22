@@ -34,4 +34,13 @@ const hid = { dp: { pub: { p1: pub({ up: now, rep: 3 }) }, file: { p1: 'abc' } }
 check('3 denúncias ocultam o arquivo', db(hid).as(bia).read('dp/file/p1'), false);
 check('ligas não existem mais', db({}).as(anon).write('ligas/abc', { a: 1 }), false);
 check('raiz continua fechada', db(has).as(ana).read('/'), false);
+check('favorito próprio', up(has, bia, { 'dp/fav/bia/p1': true }), true);
+check('não favorita por outro', up(has, bia, { 'dp/fav/ana/p1': true }), false);
+check('não lê favoritos alheios', db(has).as(bia).read('dp/fav/ana'), false);
+check('lê os próprios favoritos', db(has).as(bia).read('dp/fav/bia'), true);
+check('favorito com lixo recusado', up(has, bia, { 'dp/fav/bia/p1': 'xxxx' }), false);
+check('dono grava histórico', up(has, ana, { 'dp/hist/p1/v1': { ver: '2', notes: 'novo', at: ts } }), true);
+check('outro não grava histórico', up(has, bia, { 'dp/hist/p1/v1': { ver: '2', notes: 'x', at: ts } }), false);
+check('histórico com campo estranho', up(has, ana, { 'dp/hist/p1/v1': { ver: '2', at: ts, hack: 1 } }), false);
+check('histórico é público', db(has).as(null).read('dp/hist/p1'), true);
 console.log('falhas:', fails); process.exit(fails ? 1 : 0);

@@ -13,12 +13,22 @@ const DPUI = (() => {
   async function open() { await DP.ready; show('s-dp'); home(); }
   const coverOf = p => { const c = p.manifest.cover && p.images[p.manifest.cover]; return c ? DPS.art(' ') + `<img class="dpx-badge" src="${c}" alt="">` : DPS.art(p.manifest.name); };
   const pb = (a, label, k, cls) => `<button type="button" class="dpx-b ${cls || ''}" data-dp="${a}" data-k="${E(k)}">${E(T(label))}</button>`;
+  let msub = 'inst';
   function mine(mode) {
-    const list = DP.list();
-    const cards = list.map(p => { const s = DP.stats(p), m = p.manifest;
-      return `<div class="dpx-card" style="cursor:default"><span class="dpx-cv">${coverOf(p)}${p.on ? `<span class="dpx-pill"><i style="background:var(--good)">${E(T('ativo'))}</i></span>` : ''}</span><span class="dpx-tx"><span style="display:flex;gap:10px;align-items:center"><span style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b><small>v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''}</small></span>${mode === 'export' ? '' : `<button type="button" class="dpx-sw" role="switch" aria-checked="${!!p.on}" aria-label="${E(T(p.on ? 'Desativar' : 'Ativar'))}" data-dp="${p.on ? 'off' : 'on'}" data-k="${E(p.key)}"></button>`}</span><small>${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</small><span class="dpx-btns" style="margin-top:10px">${mode === 'export' ? pb('dl', 'Exportar DataPack', p.key, 'pri') : pb('edit', 'Editar', p.key) + `<button type="button" class="dpx-b pri" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + pb('share', 'Compartilhar', p.key) + pb('dl', 'Exportar', p.key, 'ghost') + pb('del', 'Excluir', p.key, 'ghost')}</span></span></div>`; }).join('');
-    DPS.shell('mine', T(mode === 'export' ? 'Exportar DataPack' : 'Meus DataPacks'), 'data-dp="home"', list.length ? `<div class="dpx-grid">${cards}</div>` : `<div class="dpx-empty"><b>${E(T('Nenhum DataPack instalado.'))}</b><div class="dpx-btns">${pb('create', 'Criar DataPack', '', 'pri')}${pb('import', 'Importar DataPack', '')}${pb('demo', 'Instalar pacote de demonstração', '')}</div></div>`);
-    DPS.top();
+    if (mode !== 'export' && mode) msub = mode;
+    const exp = mode === 'export', fav = !exp && msub === 'fav', all = DP.list(), cf = fav ? DPC.favCards() : { html: '', ids: [] };
+    const list = fav ? all.filter(p => DPC.isFav(DPC.favId(p)) && !cf.ids.includes(DPC.favId(p))) : all;
+    const cards = list.map(p => { const s = DP.stats(p), m = p.manifest, old = !exp && DPC.outdated(p);
+      return `<div class="dpx-w"><div class="dpx-card" style="cursor:default"><span class="dpx-cv">${coverOf(p)}${p.on ? `<span class="dpx-pill"><i style="background:var(--good)">${E(T('ativo'))}</i></span>` : ''}${old ? `<span class="dpx-seal">${E(T('Atualização disponível'))}</span>` : ''}</span><span class="dpx-tx"><span style="display:flex;gap:10px;align-items:center"><span style="flex:1;min-width:0"><b translate="no">${E(m.name)}</b><small>v${E(m.version)}${m.author ? ' · ' + E(T('por')) + ' ' + E(m.author) : ''}</small></span>${mode === 'export' ? '' : `<button type="button" class="dpx-sw" role="switch" aria-checked="${!!p.on}" aria-label="${E(T(p.on ? 'Desativar' : 'Ativar'))}" data-dp="${p.on ? 'off' : 'on'}" data-k="${E(p.key)}"></button>`}</span><small>${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}</small><span class="dpx-btns" style="margin-top:10px">${exp ? pb('dl', 'Exportar DataPack', p.key, 'pri') : (old ? `<button type="button" class="dpx-b pri" data-dpc="upd" data-k="${E(p.key)}">${E(T('Atualizar'))}</button>` : '') + pb('edit', 'Editar', p.key) + `<button type="button" class="dpx-b pri" data-dpc="form" data-k="${E(p.key)}">${E(T('Publicar'))}</button>` + pb('share', 'Compartilhar', p.key) + pb('dl', 'Exportar', p.key, 'ghost') + pb('del', 'Excluir', p.key, 'ghost') + (p.prev ? `<button type="button" class="dpx-b ghost" data-dpc="rev" data-k="${E(p.key)}">${E(T('Voltar à versão anterior'))}</button>` : '')}</span></span></div>${exp ? '' : DPC.heart(DPC.favId(p))}</div>`; }).join('');
+    const chip = (k, l) => `<button type="button" data-dp="msub" data-k="${k}" aria-pressed="${msub === k}">${E(T(l))}</button>`;
+    const n = DPC.pendingList().length;
+    const head = exp ? '' : `<div class="dpx-chips" style="margin-top:0">${chip('inst', 'Instalados')}${chip('fav', 'Favoritos')}</div>${n && !fav ? `<div class="dpx-upd"><b>${E(T('Atualização disponível'))} (${n})</b><button type="button" class="dpx-b pri" data-dpc="upd-all">${E(T('Atualizar todos'))}</button></div>` : ''}`;
+    const none = fav ? `<div class="dpx-empty"><b>${E(T('Nenhum favorito ainda.'))}</b><span>${E(T('Toque no coração de um DataPack para guardar aqui.'))}</span><button type="button" class="dpx-b pri" data-dpc="explore">${E(T('Explorar'))}</button></div>`
+      : `<div class="dpx-empty"><b>${E(T('Nenhum DataPack instalado.'))}</b><div class="dpx-btns">${pb('create', 'Criar DataPack', '', 'pri')}${pb('import', 'Importar DataPack', '')}${pb('demo', 'Instalar pacote de demonstração', '')}</div></div>`;
+    const scroll = document.querySelector('#s-dp'), same = $('#dp-root').dataset.view === 'mine' && !mode, y = scroll.scrollTop;
+    DPS.shell('mine', T(exp ? 'Exportar DataPack' : 'Meus DataPacks'), 'data-dp="home"', head + (cf.html || cards ? `<div class="dpx-grid">${cf.html}${cards}</div>` : none));
+    if (same) scroll.scrollTop = y; else DPS.top();
+    if (fav) { DPC.paintCovers(); DPC.ensure().then(ch => { if (ch && $('#dp-root').dataset.view === 'mine') mine(); }); }
   }
   const conflictHtml = list => list.length ? `<div class="card stack"><b>${E(T('Conflitos com pacotes ativos'))} (${list.length})</b>${list.slice(0, 8).map(c => `<div class="fine">${E(c.with)}: ${E(c.field)}</div>`).join('')}<div class="fine">${E(T('O pacote ativado por último terá prioridade.'))}</div></div>` : '';
   function preview(pk) {
@@ -27,9 +37,9 @@ const DPUI = (() => {
     modal(`<h2>${E(T('Prévia das alterações'))}</h2>${cover ? `<img src="${cover}" alt="" style="display:block;margin:0 auto;width:auto;height:110px;max-width:100%;object-fit:contain">` : ''}<p style="margin:0"><b translate="no">${E(m.name)}</b> v${E(m.version)} ${m.author ? E(T('por')) + ' ' + E(m.author) : ''}</p><p style="margin:0">${s.clubs} ${E(T('clubes'))} · ${s.players} ${E(T('jogadores'))} · ${s.comps} ${E(T('campeonatos'))}${s.unknown ? ` · ${s.unknown} ${E(T('IDs desconhecidos (ignorados)'))}` : ''}</p>${names}${conflictHtml(c)}<p class="fine">${E(T('Elencos e transferências valem para novas carreiras. Nomes, escudos, cores e uniformes também valem para as já iniciadas.'))}</p><div class="row" style="flex-wrap:wrap;gap:8px">${B('install-on', c.length ? 'Aplicar mesmo assim' : 'Instalar e ativar', 'pri')}${B('install', 'Instalar')}${B('close', 'Cancelar')}</div>`);
   }
   const bar = () => { modal(`<h2>${E(T('Lendo o arquivo…'))}</h2><div style="height:12px;background:var(--line);border-radius:6px;overflow:hidden"><i id="dp-bar" style="display:block;height:100%;width:4%;background:var(--acc)"></i></div>`); return f => { const b = $('#dp-bar'); if (b) b.style.width = Math.round(4 + f * 96) + '%'; }; };
-  async function importBuf(buf) {
+  async function importBuf(buf, comm) {
     const p = bar(); await new Promise(r => setTimeout(r, 30));
-    try { preview(await DP.parse(buf, p)); } catch (e) { console.warn(e); modal(`<h2>DataPacks</h2><p>${E(errText(e))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`); }
+    try { const pk = await DP.parse(buf, p); if (comm) pk.comm = comm; preview(pk); } catch (e) { console.warn(e); modal(`<h2>DataPacks</h2><p>${E(errText(e))}</p><div class="row">${B('close', 'Entendi', 'pri')}</div>`); }
   }
   async function exportPack(pk, text) {
     const bytes = DP.toZip(pk), name = (pk.manifest.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'datapack') + '.zip';
@@ -132,6 +142,7 @@ const DPUI = (() => {
     const b = e.target.closest && e.target.closest('[data-dp]'); if (!b) return; e.preventDefault(); e.stopPropagation();
     const a = b.dataset.dp, k = b.dataset.k;
     if (a === 'open') return open();
+    if (a === 'msub') { msub = k; return mine(); }
     if (a === 'menu') return show('s-menu');
     if (a === 'home') return home();
     if (a === 'close') { pending = null; return closeModal(); }

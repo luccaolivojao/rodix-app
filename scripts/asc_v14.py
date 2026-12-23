@@ -42,13 +42,13 @@ sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))
 MODE=os.environ.get('MODE','inspect')
 VS='1.4.1'; MINB=int(os.environ.get('MINB') or 0) or 10**9  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
 WNS={
- 'pt':'Community Update!\n• DataPacks: crie ou importe equipes, jogadores, competições, escudos e uniformes.\n• Central da Comunidade: publique, baixe, avalie e favorite pacotes de outros jogadores.\n• Conta opcional com usuário e senha.\n• Novo tutorial interativo.\n• Novos nomes e escudos fictícios, melhorias e correções.',
- 'en':'Community Update!\n• DataPacks: create or import teams, players, competitions, crests and kits.\n• Community Center: publish, download, rate and favorite packs from other players.\n• Optional account with username and password.\n• New interactive tutorial.\n• New fictional names and crests, improvements and fixes.',
- 'es':'Community Update\n• DataPacks: crea o importa equipos, jugadores, competiciones, escudos y uniformes.\n• Centro de la Comunidad: publica, descarga, valora y guarda paquetes de otros jugadores.\n• Cuenta opcional con usuario y contraseña.\n• Nuevo tutorial interactivo.\n• Nuevos nombres y escudos ficticios, mejoras y correcciones.'}
+ 'pt':'• Nova tela de jogadores bloqueados, com opção de desbloquear.\n• Denúncias feitas somente dentro do jogo.\n• Pequenos ajustes.',
+ 'en':'• New blocked players screen, with the option to unblock.\n• Reports are now made only inside the game.\n• Small adjustments.',
+ 'es':'• Nueva pantalla de jugadores bloqueados, con opción de desbloquear.\n• Las denuncias se hacen solo dentro del juego.\n• Pequeños ajustes.'}
 RN=('Version 1.4 adds user-generated content (DataPacks in a Community Center). No account is needed to play or browse. '
- 'An age screen is shown first (users under 13 need a parent or guardian), then a safety notice; parents can turn the community off; any player can block another player. To publish, rate or report, open DataPacks, then Community Center, and create a free account with any username and password (no e-mail needed). '
+ 'An age screen is shown first (users under 13 need a parent or guardian), then a safety notice; parents can turn the community off; any player can block another player. To publish or rate, open DataPacks, then Community Center, and create a free account with any username and password (no e-mail needed). '
  'Moderation: terms shown before publishing; on-device filter blocks explicit images; offensive words and contact data are blocked; '
- 'any player can report a pack and three reports from different accounts and devices hide it automatically; accounts older than 24 hours can report in-app, '
+ 'players can report a pack and three reports from different accounts and devices hide it automatically; '
  'reporting is available inside the app to accounts older than 24 hours (anti-abuse measure); the support page address is shown in the app; blocked players can be listed and unblocked inside the app. Account deletion: DataPacks, My account, Delete account. No special code is needed.')
 vs=api('GET',f'/v1/apps/{APP}/appStoreVersions?limit=10')['data']
 for v in vs: L('V',v['id'],v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('releaseType'))

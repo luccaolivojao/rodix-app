@@ -170,6 +170,11 @@ const DPC = (() => {
   const date = p => new Date(p.up).toLocaleDateString();
   const kb = n => n > 999999 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
   const blocked = () => store.get('rodix-dpc-blocked', []);
+  const showBlocked = () => {
+    const nicks = store.get('rodix-dpc-blocknick', {}), nick = id => nicks[id] || ((items || []).find(x => x.uid === id) || {}).nick || T('Jogador');
+    const list = blocked().filter((id, i, l) => l.indexOf(id) === i);
+    modal(`<h2>${E(T('Jogadores bloqueados'))}</h2>${list.length ? list.map(id => `<div class="row" style="gap:8px;justify-content:space-between;align-items:center;margin:0 0 8px"><b translate="no">${E(nick(id))}</b>${B('unblock-one', 'Desbloquear', '', `data-k="${E(id)}"`)}</div>`).join('') : `<p>${E(T('Você não bloqueou ninguém.'))}</p>`}<div class="row">${B('close', 'Fechar', 'pri')}</div>`);
+  };
   const visible = p => (!store.get('rodix-dpa-safe', {}).off || (user && p.uid === user.uid)) && (p.rep < HIDE || (user && p.uid === user.uid)) && !blocked().includes(p.uid) && clean(p.name) && clean(p.nick) && clean(p.desc || '');
 
   async function load() {
@@ -221,7 +226,7 @@ const DPC = (() => {
       + `<div class="dpx-h"><b>${E(T('Categorias'))}</b></div><div class="dpx-chips">${CATS.map(([k, n]) => `<button type="button" data-dpc="seecat" data-k="${k}">${E(T(n))}</button>`).join('')}</div>`;
     const tool = (a, label) => `<button type="button" data-dp="${a}">${E(T(label))}</button>`;
     const n = pendingList().length, upd = n ? `<div class="dpx-upd"><b>${E(T('Atualização disponível'))} (${n})</b><div class="dpx-btns">${X('updates', 'Ver')}${X('upd-all', 'Atualizar todos', 'pri')}</div></div>` : '';
-    return upd + hero + acts + community + `<div class="dpx-tools">${tool('editor', 'Editor de equipes')}${tool('export', 'Exportar DataPack')}${tool('restore', 'Restaurar dados originais')}${tool('backups', 'Restaurar backup')}${tool('how', 'Como funciona?')}<button type="button" data-dpc="rules">${E(T('Regras e privacidade'))}</button></div>`;
+    return upd + hero + acts + community + `<div class="dpx-tools">${tool('editor', 'Editor de equipes')}${tool('export', 'Exportar DataPack')}${tool('restore', 'Restaurar dados originais')}${tool('backups', 'Restaurar backup')}${tool('how', 'Como funciona?')}<button type="button" data-dpc="blocked">${E(T('Jogadores bloqueados'))}</button><button type="button" data-dpc="rules">${E(T('Regras e privacidade'))}</button></div>`;
   }
   function paintHub(state) { DPS.shell('home', 'DataPacks', 'data-dp="menu"', hubBody(state)); loadCovers(); }
   async function hub() {
@@ -307,7 +312,7 @@ const DPC = (() => {
     setUser: (u, idToken) => { user = u; tok.user = { id: idToken, uid: u.uid, exp: Date.now() + 3500000 }; save(); },
     token: force => token('user', force),
     page: (title, body) => { shown = null; DPS.shell(null, title, 'data-dpa="back"', body); DPS.top(); },
-    info: m => info(m), rules: () => showRules(), home: () => hub(), covers: () => loadCovers(), card: p => card(p),
+    info: m => info(m), rules: () => showRules(), blocked: () => showBlocked(), home: () => hub(), covers: () => loadCovers(), card: p => card(p),
     packsOf: uid => (items || []).filter(p => p.uid === uid && visible(p)).sort((a, b) => b.up - a.up), remove: deleteAccount
   });
 
@@ -419,10 +424,10 @@ const DPC = (() => {
   }
 
   /* contato público para denúncias e pedidos (exigência das lojas para conteúdo de usuários) */
-  const CONTACT_LINE = 'Denúncias e contato: luccagomescarvalho@gmail.com';
+  const CONTACT_LINE = 'Suporte: rodix.com.br/legal-rodix-k7q2/suporte.html';
   const RULES = ['Publique só o que você criou ou tem autorização para usar.', 'Nada de ofensas, conteúdo sexual, ódio, violência, links ou contatos.', 'Três denúncias, de contas e aparelhos diferentes, ocultam o pacote. Contas novas podem denunciar depois de 24 horas.', 'Guardamos seu nome de usuário, seus favoritos e o que você publicar. Não pedimos e-mail.', 'Para apagar tudo: Minha conta, Excluir conta.', 'Crie pacotes sem dados pessoais. Menores de 13 anos precisam de um adulto para ter conta.', CONTACT_LINE];
 
-  const WAIT = 'Contas novas podem denunciar depois de 24 horas. Para denunciar agora, escreva para luccagomescarvalho@gmail.com.';
+  const WAIT = 'Contas novas podem denunciar depois de 24 horas.';
   const young = () => !user.at || Date.now() - user.at < MINAGE;
 
   document.addEventListener('click', async ev => {
@@ -443,6 +448,8 @@ const DPC = (() => {
     if (a === 'tab') { if (k === 'mine') return DPUI.mine(); if (k === 'pubs' && !user) return A.require(() => { tab = 'pubs'; paint(); }); tab = k; return paint(); }
     if (a === 'view') { from = root().dataset.view; return view(k); }
     if (a === 'rules') return showRules();
+    if (a === 'blocked') return showBlocked();
+    if (a === 'unblock-one') { store.set('rodix-dpc-blocked', blocked().filter(x => x !== k)); paint(); return showBlocked(); }
     if (a === 'account') { A.leave(); return A.open(); }
     if (a === 'form') return once(() => form(k));
     if (a === 'publish') return once(publish);
@@ -469,7 +476,7 @@ const DPC = (() => {
     if ((a === 'unpub' || a === 'unpub-ok' || a === 'update') && p.rep >= HIDE) { closeModal(); return info(FROZEN); }
     if (a === 'unpub') return modal(`<h2>${E(T('Excluir publicação'))}</h2><p>${E(T('O pacote sai da comunidade. A cópia no seu aparelho continua.'))}</p><div class="row" style="gap:8px">${B('unpub-ok', 'Excluir publicação', 'pri', `data-k="${E(p.id)}"`)}${B('close', 'Cancelar')}</div>`);
     if (a === 'unpub-ok') { closeModal(); return once(async () => { await patch({ ['dp/hist/' + p.id]: null }, await token('user')).catch(() => { }); await patch({ ['dp/pub/' + p.id]: null, ['dp/file/' + p.id]: null, ['dp/cover/' + p.id]: null, ...(p.h ? { ['dp/hash/' + p.h]: null } : {}) }, await token('user')); await load(); paint(); }); }
-    if (a === 'block') { store.set('rodix-dpc-blocked', blocked().concat(p.uid)); paint(); return info('Você não verá mais os pacotes deste criador.'); }
+    if (a === 'block') { store.set('rodix-dpc-blocked', blocked().concat(p.uid)); store.set('rodix-dpc-blocknick', Object.assign(store.get('rodix-dpc-blocknick', {}), { [p.uid]: p.nick })); paint(); return info('Você não verá mais os pacotes deste criador.'); }
     if (a === 'star') return once(async () => {
       if (!user || !user.nick) return A.require(() => view(p.id));
       const n = +b.dataset.n;

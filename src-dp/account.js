@@ -280,7 +280,7 @@ const DPA_MAKE = ctx => {
   }
   function parentsBox() {
     const off = !!safe().off;
-    modal(`<h2>${E(T('Controle dos pais'))}</h2><p>${E(T(off ? 'A comunidade está desligada neste aparelho.' : 'A comunidade está ligada neste aparelho.'))}</p><div class="row" style="gap:8px;flex-wrap:wrap">${btn('social', off ? 'Ligar a comunidade' : 'Desligar a comunidade', 'btn pri')}${btn('unblock', 'Desbloquear jogadores', 'btn')}${btn('close', 'Fechar', 'btn')}</div>`);
+    modal(`<h2>${E(T('Controle dos pais'))}</h2><p>${E(T(off ? 'A comunidade está desligada neste aparelho.' : 'A comunidade está ligada neste aparelho.'))}</p><div class="row" style="gap:8px;flex-wrap:wrap">${btn('social', off ? 'Ligar a comunidade' : 'Desligar a comunidade', 'btn pri')}${btn('blocked', 'Jogadores bloqueados', 'btn')}${btn('close', 'Fechar', 'btn')}</div>`);
   }
   function tipBox() {
     modal(`<h2>${E(T('Fique seguro na internet'))}</h2><p>${E(T('Nunca publique seu nome verdadeiro, endereço, escola, telefone, senhas ou fotos suas. Pessoas na internet podem não ser quem dizem. Se algo incomodar, denuncie, bloqueie e conte a um adulto.'))}</p><div class="row" style="gap:8px">${btn('close', 'Cancelar', 'btn')}${btn('tip-ok', 'Entendi', 'btn pri')}</div>`);
@@ -334,7 +334,7 @@ const DPA_MAKE = ctx => {
       + (own && !u.nick ? `<div class="dpx-upd" style="margin-top:12px"><b>${E(T('Falta escolher seu nome de jogador.'))}</b>${btn('nickname', 'Escolher nome', 'dpx-b pri')}</div>` : '')
       + `<div class="dpx-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${stat(list.length, 'DataPacks publicados')}${stat(dl, 'downloads recebidos')}${stat(rn ? (rs / rn).toFixed(1) + ' ★' : '–', 'média das avaliações')}</div>`
       + `<div class="dpx-h"><b>${E(T('Publicações'))}</b></div>` + (list.length ? `<div class="dpx-grid">${list.map(x => ctx.card(x)).join('')}</div>` : `<div class="dpx-empty"><span>${E(T('Nenhuma publicação ainda.'))}</span></div>`)
-      + (own ? `<div class="dpx-h"><b>${E(T('Configurações da conta'))}</b></div><div class="dpa-box">${internal(u) ? '' : `<span class="mut" style="font-size:13px">${E(T('E-mail (só você vê):'))} <span translate="no">${E(u.email)}</span></span>`}<div class="dpa-set">${btn('change-pass', 'Trocar senha', 'dpa-alt')}${btn('rules', 'Regras e privacidade', 'dpa-alt')}${btn('parents', 'Controle dos pais', 'dpa-alt')}${btn('logout', 'Sair', 'dpa-alt')}${btn('delete', 'Excluir conta', 'dpa-link')}</div></div>` : ''));
+      + (own ? `<div class="dpx-h"><b>${E(T('Configurações da conta'))}</b></div><div class="dpa-box">${internal(u) ? '' : `<span class="mut" style="font-size:13px">${E(T('E-mail (só você vê):'))} <span translate="no">${E(u.email)}</span></span>`}<div class="dpa-set">${btn('change-pass', 'Trocar senha', 'dpa-alt')}${btn('rules', 'Regras e privacidade', 'dpa-alt')}${btn('blocked', 'Jogadores bloqueados', 'dpa-alt')}${btn('parents', 'Controle dos pais', 'dpa-alt')}${btn('logout', 'Sair', 'dpa-alt')}${btn('delete', 'Excluir conta', 'dpa-link')}</div></div>` : ''));
     ctx.covers(); fill();
   }
   const me = () => showProfile(U().uid);
@@ -379,7 +379,7 @@ const DPA_MAKE = ctx => {
     if (a === 'tip-ok') { setSafe({ tip: 1 }); return gate(after); }
     if (a === 'parents') return ageBox('parents');
     if (a === 'social') { setSafe({ off: safe().off ? 0 : 1 }); closeModal(); back(); return ctx.info(safe().off ? 'A comunidade está desligada neste aparelho.' : 'A comunidade está ligada neste aparelho.'); }
-    if (a === 'unblock') { S.set('rodix-dpc-blocked', []); closeModal(); back(); return ctx.info('Jogadores desbloqueados.'); }
+    if (a === 'blocked') return ctx.blocked();
     if (a === 'delete') { modal(`<h2>${E(T('Excluir conta'))}</h2><p>${E(T(DELWARN))}</p><form class="dpa-del" data-act="delete" novalidate>${pwd('dpa-delpw', 'Senha atual', 'current-password')}<div class="dpa-msg" id="dpa-delmsg" role="alert"></div><div class="row" style="gap:8px">${btn('close', 'Cancelar', 'btn')}<button type="submit" class="btn pri" data-dpa="delete-ok">${E(T('Excluir definitivamente'))}</button></div></form>`); return; }
     if (a === 'delete-ok') return remove_(b);
     run(a, b);

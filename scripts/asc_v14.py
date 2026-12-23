@@ -40,7 +40,7 @@ def do_upload(created,fpath,patch_path,rtype):
 import traceback
 sys.excepthook=lambda t,v,tb:L('EXC',''.join(traceback.format_exception(t,v,tb))[-1500:])
 MODE=os.environ.get('MODE','inspect')
-VS='1.4.0'; MINB=int(os.environ.get('MINB') or 0) or 10**9  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
+VS='1.4.1'; MINB=int(os.environ.get('MINB') or 0) or 10**9  # builds 52 a 68 e 73 = Edição Creators (só TestFlight), nunca enviar para revisão
 WNS={
  'pt':'Community Update!\n• DataPacks: crie ou importe equipes, jogadores, competições, escudos e uniformes.\n• Central da Comunidade: publique, baixe, avalie e favorite pacotes de outros jogadores.\n• Conta opcional com usuário e senha.\n• Novo tutorial interativo.\n• Novos nomes e escudos fictícios, melhorias e correções.',
  'en':'Community Update!\n• DataPacks: create or import teams, players, competitions, crests and kits.\n• Community Center: publish, download, rate and favorite packs from other players.\n• Optional account with username and password.\n• New interactive tutorial.\n• New fictional names and crests, improvements and fixes.',
